@@ -74,11 +74,11 @@ class Output:
         >>> 'target="_top"' in doc.to_string()
         False
         """
-        return self.root.__dict__.get(LINK_TARGET_KEY)
+        return vars(self.root).get(LINK_TARGET_KEY)
 
     @link_target.setter
     def link_target(self, value: str | None) -> None:
-        self.root.__dict__[LINK_TARGET_KEY] = value
+        vars(self.root)[LINK_TARGET_KEY] = value
 
     @contextmanager
     def _targeted(self) -> Generator[None, None, None]:

@@ -28,6 +28,7 @@ class Theming:
 
     if TYPE_CHECKING:
         def _sized(self) -> AbstractContextManager[None]: ...
+        def _targeted(self) -> AbstractContextManager[None]: ...
 
     @property
     def theme(self) -> Theme:
