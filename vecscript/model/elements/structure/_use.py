@@ -67,7 +67,7 @@ def _symbol_outline(symbol: Element, use: Element) -> PathData:
 
 def _symbol_box(symbol: Element, use: Element) -> BBox | None:
     """The box of what a ``<symbol>`` draws in *use*, before ``x``/``y``, cut to the viewport unless it overflows."""
-    from .._behavior._transformable import children_bbox
+    from .._behavior import children_bbox
 
     content = children_bbox(symbol)
     if content is None:

@@ -169,8 +169,8 @@ def overwritten(owner: type, name: str, value: Any, parameter: str) -> TypeError
     --------
     >>> import vecscript as vs
     >>> from vecscript.model.elements.core._spelled import overwritten
-    >>> print(overwritten(vs.elements.FeGaussianBlur, "stdDeviation", 3, "std_deviation"))
-    FeGaussianBlur() got attributes={'stdDeviation': 3}, which the std_deviation parameter writes over; use std_deviation=3
+    >>> print(overwritten(vs.elements.FeFuncR, "type", "linear", "type"))
+    FeFuncR() got attributes={'type': 'linear'}, which the type parameter writes over; use type='linear'
     """
     shown = reprlib.repr(value)
     return TypeError(f"{owner.__name__}() got attributes={{{name!r}: {shown}}}, which the {parameter} parameter "
