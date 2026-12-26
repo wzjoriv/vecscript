@@ -18,6 +18,8 @@ import vecscript as vs
 from vecscript.model.elements._behavior._measure import Measurement
 from vecscript.model.transform.matrix import Matrix
 
+from .conftest import public_modules
+
 ALIASES = {
     "AlphaLike", "Anchor", "GroundShadow", "Cutter", "LayerOperation", "AngleLike", "ArrayLike", "AttributeType", "BlendModeName", "Cap", "Child", "ClipboardPlatform", "Clock", "Copyable", "CRSLike", "DataFrameLike", "TableRows", "TimelineEvents",
     "ColorLike", "ColorSpaceName", "ProfileLike", "Coordinates", "CornerFilter", "Drawable", "EaseLike", "EaseName", "EffectFunction",
@@ -145,9 +147,12 @@ ENTRY_TYPES = {"ColorSpaceDefinition", "Event"}
 KEYWORD_TYPES = {"StyleKeywords"}
 """Typed dicts of keyword arguments, defined beside the elements that take them."""
 
+THEME_TYPES = {"Role"}
+"""Objects a theme hands out, for annotating code that takes them."""
+
 
 def test_types_exports_every_alias():
-    assert set(vs.types.__all__) == ALIASES | ENTRY_TYPES | KEYWORD_TYPES
+    assert set(vs.types.__all__) == ALIASES | ENTRY_TYPES | KEYWORD_TYPES | THEME_TYPES
     assert "types" in vs.__all__
     for name in ALIASES:
         assert getattr(vs.types, name) is not None
@@ -184,17 +189,16 @@ def test_type_checkers_see_every_name():
 
 @pytest.mark.parametrize("name", sorted(ALIASES))
 def test_aliases_live_only_in_types(name):
-    import vecscript.model.attributes
-    import vecscript.model.color
-    import vecscript.model.elements
-    import vecscript.model.elements.filters
-    import vecscript.model.theme
+    alias = getattr(vs.types, name)
+    for module in public_modules():
+        if module is vs.types:
+            continue
+        assert name not in getattr(module, "__all__", ()), module.__name__
+        assert getattr(module, name, None) is not alias, module.__name__
 
-    modules = (vs, vecscript.model.attributes, vecscript.model.color, vecscript.model.elements,
-               vecscript.model.elements.filters, vs.ops, vs.video, vecscript.model.theme)
-    for module in modules:
-        assert name not in getattr(module, "__all__", ())
-        assert not hasattr(module, name)
+
+def test_role_type_is_what_theme_roles_gives():
+    assert type(vs.themes.get("default").roles.line) is vs.types.Role
 
 
 def test_point_alias_covers_point():
