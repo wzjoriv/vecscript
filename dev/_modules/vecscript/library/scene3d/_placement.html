@@ -539,15 +539,16 @@
 
     <span class="nd">@moves</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">place</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">point</span><span class="p">:</span> <span class="n">Point3DLike</span><span class="p">,</span> <span class="o">/</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">at</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Move the node so its origin, or the named point *at* of its box, lands on *point*; return ``self``.</span>
+<span class="w">        </span><span class="sd">"""Move the node so its :attr:`anchor`, or the named point *at* of its box, lands on *point*; return ``self``.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        point : (float, float, float)</span>
-<span class="sd">            The target in the parent's coordinates; coordinates may be lengths (``"2cm"``).</span>
+<span class="sd">            The target in the parent's coordinates; coordinates may be lengths (``"2cm"``). A point read from</span>
+<span class="sd">            another node (``crate.top_center``) converts from that node's coordinates.</span>
 <span class="sd">        at : str, optional</span>
 <span class="sd">            A point name of :attr:`bbox` (``"bottom"``, ``"top_left_front"``; see</span>
-<span class="sd">            :meth:`BBox3D.point &lt;vecscript.scene3d.BBox3D.point&gt;`). Defaults to None, the origin.</span>
+<span class="sd">            :meth:`BBox3D.point &lt;vecscript.scene3d.BBox3D.point&gt;`). Defaults to None, the :attr:`anchor`.</span>
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -558,7 +559,9 @@
 <span class="sd">        &gt;&gt;&gt; vase.bbox.bottom, vase.bbox.top</span>
 <span class="sd">        (1.0, 1.6)</span>
 <span class="sd">        """</span>
-        <span class="n">goal</span> <span class="o">=</span> <span class="n">as_point_3d</span><span class="p">(</span><span class="n">point</span><span class="p">,</span> <span class="s2">"target"</span><span class="p">)</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">._spaced</span><span class="w"> </span><span class="kn">import</span> <span class="n">convert</span>
+
+        <span class="n">goal</span> <span class="o">=</span> <span class="n">convert</span><span class="p">(</span><span class="n">point</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="p">)</span>
         <span class="n">here</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">position</span> <span class="k">if</span> <span class="n">at</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">_point</span><span class="p">(</span><span class="n">at</span><span class="p">))</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">translate</span><span class="p">(</span><span class="o">*</span><span class="p">(</span><span class="n">goal</span> <span class="o">-</span> <span class="n">here</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">())</span>
 
@@ -598,6 +601,7 @@
 <span class="sd">        &gt;&gt;&gt; ball.bbox.center</span>
 <span class="sd">        Point3D(x=3.0, y=1.25, z=0.0)</span>
 <span class="sd">        """</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">._spaced</span><span class="w"> </span><span class="kn">import</span> <span class="n">convert</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">.bbox</span><span class="w"> </span><span class="kn">import</span> <span class="n">BBox3D</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">.world</span><span class="w"> </span><span class="kn">import</span> <span class="n">Node</span>
 
@@ -607,9 +611,9 @@
                 <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"align() needs a target that shows something, </span><span class="si">{</span><span class="n">target</span><span class="si">!r}</span><span class="s2"> has nothing to measure"</span><span class="p">)</span>
             <span class="n">goal</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_from_world</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">box</span><span class="o">.</span><span class="n">point</span><span class="p">(</span><span class="n">to</span> <span class="ow">or</span> <span class="n">at</span><span class="p">)))</span>
         <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">BBox3D</span><span class="p">):</span>
-            <span class="n">goal</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">target</span><span class="o">.</span><span class="n">point</span><span class="p">(</span><span class="n">to</span> <span class="ow">or</span> <span class="n">at</span><span class="p">))</span>
+            <span class="n">goal</span> <span class="o">=</span> <span class="n">convert</span><span class="p">(</span><span class="n">target</span><span class="o">.</span><span class="n">point</span><span class="p">(</span><span class="n">to</span> <span class="ow">or</span> <span class="n">at</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">goal</span> <span class="o">=</span> <span class="n">as_point_3d</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="s2">"target"</span><span class="p">)</span>
+            <span class="n">goal</span> <span class="o">=</span> <span class="n">convert</span><span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">bbox</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"align() needs a node that shows something, </span><span class="si">{</span><span class="bp">self</span><span class="si">!r}</span><span class="s2"> has nothing to measure"</span><span class="p">)</span>
         <span class="n">shift</span> <span class="o">=</span> <span class="n">goal</span> <span class="o">+</span> <span class="n">as_point_3d</span><span class="p">(</span><span class="n">offset</span><span class="p">,</span> <span class="s2">"offset"</span><span class="p">)</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_point</span><span class="p">(</span><span class="n">at</span><span class="p">))</span>

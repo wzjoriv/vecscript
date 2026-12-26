@@ -506,10 +506,12 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">._files</span><span class="w"> </span><span class="kn">import</span> <span class="n">NodeFiles</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._math</span><span class="w"> </span><span class="kn">import</span> <span class="n">transform_points</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._moves</span><span class="w"> </span><span class="kn">import</span> <span class="n">NodeMoves</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._node_points</span><span class="w"> </span><span class="kn">import</span> <span class="n">NodePoints</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._node_units</span><span class="w"> </span><span class="kn">import</span> <span class="n">NodeUnits</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._placement</span><span class="w"> </span><span class="kn">import</span> <span class="n">NodePlacement</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._spaced</span><span class="w"> </span><span class="kn">import</span> <span class="n">spaced_box</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._units</span><span class="w"> </span><span class="kn">import</span> <span class="n">unit_name</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">.bbox</span><span class="w"> </span><span class="kn">import</span> <span class="n">BBox3D</span><span class="p">,</span> <span class="n">Point3D</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.bbox</span><span class="w"> </span><span class="kn">import</span> <span class="n">BBox3D</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">.ground</span><span class="w"> </span><span class="kn">import</span> <span class="n">Ground</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
@@ -524,15 +526,16 @@
 
 <div class="viewcode-block" id="Node">
 <a class="viewcode-back" href="../../../../reference/scene3d.html#vecscript.library.scene3d.Node">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">Node</span><span class="p">(</span><span class="n">NodeUnits</span><span class="p">,</span> <span class="n">NodeMoves</span><span class="p">,</span> <span class="n">NodePlacement</span><span class="p">,</span> <span class="n">NodeFiles</span><span class="p">,</span> <span class="n">Pictured</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Node</span><span class="p">(</span><span class="n">NodePoints</span><span class="p">,</span> <span class="n">NodeUnits</span><span class="p">,</span> <span class="n">NodeMoves</span><span class="p">,</span> <span class="n">NodePlacement</span><span class="p">,</span> <span class="n">NodeFiles</span><span class="p">,</span> <span class="n">Pictured</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Anything placed in a 3D world: a transform :attr:`t` relative to its parent, and children.</span>
 
 <span class="sd">    The transform and placement methods change the node in place and return it, like those of 2D elements:</span>
 <span class="sd">    ``translate``, ``rotate_x``/``y``/``z``, ``rotate3d``, ``scale``, ``flip_x``/``y``/``z``, ``apply``,</span>
 <span class="sd">    ``reset``, ``look_at``, ``place``, ``align``, ``right_of``, ``left_of``, ``above``, ``below``,</span>
-<span class="sd">    ``in_front_of`` and ``behind``. Turns, scales and mirrors pivot on the node's own origin</span>
-<span class="sd">    (:attr:`position`), so a moved box spins where it stands, or on ``about=``: a point name of its</span>
-<span class="sd">    :attr:`bbox` or a point.</span>
+<span class="sd">    ``in_front_of`` and ``behind``. Turns, scales and mirrors pivot on the node's :attr:`anchor` (its own</span>
+<span class="sd">    origin unless set), so a moved box spins where it stands, or on ``about=``: a point name of its</span>
+<span class="sd">    :attr:`bbox` or a point. The six edges (``top``, ``left``...) and 27 named points (``top_center``...) of</span>
+<span class="sd">    its box read and assign like those of a 2D element: ``lamp.bottom_center = crate.top_center``.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -749,7 +752,7 @@
 <span class="sd">        """</span>
         <span class="n">slot</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">_slot</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
         <span class="n">placed</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">eye</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span> <span class="k">if</span> <span class="n">slot</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">slot</span>
-        <span class="k">return</span> <span class="n">_box</span><span class="p">(</span><span class="n">mesh_points</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">placed</span><span class="p">),</span> <span class="n">placed</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">_to_parent</span><span class="p">())</span>
+        <span class="k">return</span> <span class="n">spaced_box</span><span class="p">(</span><span class="n">_box</span><span class="p">(</span><span class="n">mesh_points</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">placed</span><span class="p">),</span> <span class="n">placed</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">_to_parent</span><span class="p">()),</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="p">)</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">world_bbox</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BBox3D</span><span class="p">:</span>
@@ -779,7 +782,10 @@
         <span class="n">slot</span> <span class="o">=</span> <span class="n">parent</span><span class="o">.</span><span class="n">_slot</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
         <span class="n">base</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">parent</span><span class="o">.</span><span class="n">world_matrix</span><span class="p">)</span>
         <span class="n">placed</span> <span class="o">=</span> <span class="n">base</span> <span class="k">if</span> <span class="n">slot</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">base</span> <span class="o">@</span> <span class="n">slot</span>
-        <span class="k">return</span> <span class="n">_box</span><span class="p">(</span><span class="n">mesh_points</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">placed</span><span class="p">),</span> <span class="n">placed</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">_to_parent</span><span class="p">())</span>
+        <span class="n">root</span> <span class="o">=</span> <span class="n">parent</span>
+        <span class="k">while</span> <span class="n">root</span><span class="o">.</span><span class="n">parent</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">root</span> <span class="o">=</span> <span class="n">root</span><span class="o">.</span><span class="n">parent</span>
+        <span class="k">return</span> <span class="n">spaced_box</span><span class="p">(</span><span class="n">_box</span><span class="p">(</span><span class="n">mesh_points</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">placed</span><span class="p">),</span> <span class="n">placed</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">_to_parent</span><span class="p">()),</span> <span class="n">root</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_local_bbox</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BBox3D</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""The box in the node's own coordinates, before its transform."""</span>
@@ -843,39 +849,7 @@
         <span class="n">slots</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_slots</span><span class="p">()</span>
         <span class="k">if</span> <span class="n">slots</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>
-        <span class="k">return</span> <span class="nb">next</span><span class="p">(</span><span class="n">slot</span> <span class="k">for</span> <span class="n">each</span><span class="p">,</span> <span class="n">slot</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">children</span><span class="p">,</span> <span class="n">slots</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">if</span> <span class="n">each</span> <span class="ow">is</span> <span class="n">child</span><span class="p">)</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">position</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Point3D</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Where the node's origin sits in its parent's coordinates.</span>
-
-<span class="sd">        Examples</span>
-<span class="sd">        --------</span>
-<span class="sd">        &gt;&gt;&gt; from vecscript import scene3d</span>
-<span class="sd">        &gt;&gt;&gt; scene3d.Node().translate(2, 0, -1).position</span>
-<span class="sd">        Point3D(x=2.0, y=0.0, z=-1.0)</span>
-<span class="sd">        """</span>
-        <span class="n">values</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">t</span><span class="o">.</span><span class="n">values</span>
-        <span class="k">return</span> <span class="n">Point3D</span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">+</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">values</span><span class="p">[</span><span class="mi">7</span><span class="p">]</span> <span class="o">+</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">values</span><span class="p">[</span><span class="mi">11</span><span class="p">]</span> <span class="o">+</span> <span class="mf">0.0</span><span class="p">)</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">world_position</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Point3D</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Where the node's origin sits in the world, after every ancestor's transform and layout.</span>
-
-<span class="sd">        See Also</span>
-<span class="sd">        --------</span>
-<span class="sd">        position : The same point in the parent's coordinates.</span>
-<span class="sd">        world_bbox : The node's box in the world.</span>
-
-<span class="sd">        Examples</span>
-<span class="sd">        --------</span>
-<span class="sd">        &gt;&gt;&gt; from vecscript import scene3d</span>
-<span class="sd">        &gt;&gt;&gt; outer = scene3d.Group3D().translate(1, 0, 0)</span>
-<span class="sd">        &gt;&gt;&gt; outer.add(scene3d.Node().translate(0, 2, 0)).world_position</span>
-<span class="sd">        Point3D(x=1.0, y=2.0, z=0.0)</span>
-<span class="sd">        """</span>
-        <span class="n">values</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">world_matrix</span><span class="o">.</span><span class="n">values</span>
-        <span class="k">return</span> <span class="n">Point3D</span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">+</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">values</span><span class="p">[</span><span class="mi">7</span><span class="p">]</span> <span class="o">+</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">values</span><span class="p">[</span><span class="mi">11</span><span class="p">]</span> <span class="o">+</span> <span class="mf">0.0</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="nb">next</span><span class="p">(</span><span class="n">slot</span> <span class="k">for</span> <span class="n">each</span><span class="p">,</span> <span class="n">slot</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">children</span><span class="p">,</span> <span class="n">slots</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">if</span> <span class="n">each</span> <span class="ow">is</span> <span class="n">child</span><span class="p">)</span></div>
 
 
 

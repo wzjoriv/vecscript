@@ -511,6 +511,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">..materials</span><span class="w"> </span><span class="kn">import</span> <span class="n">Material</span><span class="p">,</span> <span class="n">as_material</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..world</span><span class="w"> </span><span class="kn">import</span> <span class="n">Node</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._smooth</span><span class="w"> </span><span class="kn">import</span> <span class="n">smooth_normals</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">._winding</span><span class="w"> </span><span class="kn">import</span> <span class="n">MeshNormals</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sequence</span>
@@ -526,7 +527,7 @@
 
 <div class="viewcode-block" id="Mesh">
 <a class="viewcode-back" href="../../../../reference/scene3d.html#vecscript.library.scene3d.Mesh">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">Mesh</span><span class="p">(</span><span class="n">Node</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Mesh</span><span class="p">(</span><span class="n">MeshNormals</span><span class="p">,</span> <span class="n">Node</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""A surface made of flat polygons, painted with a material.</span>
 
 <span class="sd">    Faces list vertex indices counter-clockwise as seen from outside; that side is the front, and</span>
@@ -848,7 +849,8 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">centroid</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Point3D</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""The middle of the mesh's mass: of its volume when :attr:`closed`, else of its surface.</span>
+<span class="w">        </span><span class="sd">"""The middle of the mesh's mass: of its volume when :attr:`closed`, else of its surface, in the mesh's own</span>
+<span class="sd">        coordinates (assigning it to another node's point converts it, as for :attr:`bbox` points).</span>
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -856,6 +858,7 @@
 <span class="sd">        &gt;&gt;&gt; [round(v, 6) + 0.0 for v in scene3d.cone(1, 2).centroid]</span>
 <span class="sd">        [0.0, -0.5, 0.0]</span>
 <span class="sd">        """</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.._spaced</span><span class="w"> </span><span class="kn">import</span> <span class="n">spaced_point</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">..bbox</span><span class="w"> </span><span class="kn">import</span> <span class="n">Point3D</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">._measures</span><span class="w"> </span><span class="kn">import</span> <span class="n">surface_centroid</span><span class="p">,</span> <span class="n">volume_and_centroid</span>
 
@@ -865,7 +868,7 @@
             <span class="n">point</span> <span class="o">=</span> <span class="n">volume_and_centroid</span><span class="p">(</span><span class="n">mesh</span><span class="o">.</span><span class="n">_vertices</span><span class="p">,</span> <span class="n">found</span><span class="o">.</span><span class="n">triangles</span><span class="p">)[</span><span class="mi">1</span><span class="p">]</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">point</span> <span class="o">=</span> <span class="n">surface_centroid</span><span class="p">(</span><span class="n">mesh</span><span class="o">.</span><span class="n">_vertices</span><span class="p">,</span> <span class="n">found</span><span class="o">.</span><span class="n">triangles</span><span class="p">,</span> <span class="n">mesh</span><span class="o">.</span><span class="n">face_normals</span><span class="p">[</span><span class="n">found</span><span class="o">.</span><span class="n">owners</span><span class="p">])</span>
-        <span class="k">return</span> <span class="n">Point3D</span><span class="p">(</span><span class="o">*</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.0</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">point</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">spaced_point</span><span class="p">(</span><span class="n">Point3D</span><span class="p">(</span><span class="o">*</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.0</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">point</span><span class="p">)),</span> <span class="bp">self</span><span class="p">)</span>
 
 <div class="viewcode-block" id="Mesh.section">
 <a class="viewcode-back" href="../../../../reference/scene3d.html#vecscript.library.scene3d.Mesh.section">[docs]</a>

@@ -720,14 +720,15 @@ the unit of the world the group is in.</p></li>
 <dl class="py class">
 <dt class="sig sig-object py" id="vecscript.library.scene3d.Node">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">Node</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">visible</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/vecscript/library/scene3d/world.html#Node"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#vecscript.library.scene3d.Node" title="Link to this definition">¶</a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">NodeUnits</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">NodeMoves</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">NodePlacement</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">NodeFiles</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">Pictured</span></code></p>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">NodePoints</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">NodeUnits</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">NodeMoves</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">NodePlacement</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">NodeFiles</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">Pictured</span></code></p>
 <p>Anything placed in a 3D world: a transform <a class="reference internal" href="#vecscript.library.scene3d.Node.t" title="vecscript.library.scene3d.Node.t"><code class="xref py py-attr docutils literal notranslate"><span class="pre">t</span></code></a> relative to its parent, and children.</p>
 <p>The transform and placement methods change the node in place and return it, like those of 2D elements:
 <code class="docutils literal notranslate"><span class="pre">translate</span></code>, <code class="docutils literal notranslate"><span class="pre">rotate_x</span></code>/<code class="docutils literal notranslate"><span class="pre">y</span></code>/<code class="docutils literal notranslate"><span class="pre">z</span></code>, <code class="docutils literal notranslate"><span class="pre">rotate3d</span></code>, <code class="docutils literal notranslate"><span class="pre">scale</span></code>, <code class="docutils literal notranslate"><span class="pre">flip_x</span></code>/<code class="docutils literal notranslate"><span class="pre">y</span></code>/<code class="docutils literal notranslate"><span class="pre">z</span></code>, <code class="docutils literal notranslate"><span class="pre">apply</span></code>,
 <code class="docutils literal notranslate"><span class="pre">reset</span></code>, <code class="docutils literal notranslate"><span class="pre">look_at</span></code>, <code class="docutils literal notranslate"><span class="pre">place</span></code>, <code class="docutils literal notranslate"><span class="pre">align</span></code>, <code class="docutils literal notranslate"><span class="pre">right_of</span></code>, <code class="docutils literal notranslate"><span class="pre">left_of</span></code>, <code class="docutils literal notranslate"><span class="pre">above</span></code>, <code class="docutils literal notranslate"><span class="pre">below</span></code>,
-<code class="docutils literal notranslate"><span class="pre">in_front_of</span></code> and <code class="docutils literal notranslate"><span class="pre">behind</span></code>. Turns, scales and mirrors pivot on the node’s own origin
-(<a class="reference internal" href="#vecscript.library.scene3d.Node.position" title="vecscript.library.scene3d.Node.position"><code class="xref py py-attr docutils literal notranslate"><span class="pre">position</span></code></a>), so a moved box spins where it stands, or on <code class="docutils literal notranslate"><span class="pre">about=</span></code>: a point name of its
-<a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a> or a point.</p>
+<code class="docutils literal notranslate"><span class="pre">in_front_of</span></code> and <code class="docutils literal notranslate"><span class="pre">behind</span></code>. Turns, scales and mirrors pivot on the node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.anchor" title="vecscript.library.scene3d.Node.anchor"><code class="xref py py-attr docutils literal notranslate"><span class="pre">anchor</span></code></a> (its own
+origin unless set), so a moved box spins where it stands, or on <code class="docutils literal notranslate"><span class="pre">about=</span></code>: a point name of its
+<a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a> or a point. The six edges (<code class="docutils literal notranslate"><span class="pre">top</span></code>, <code class="docutils literal notranslate"><span class="pre">left</span></code>…) and 27 named points (<code class="docutils literal notranslate"><span class="pre">top_center</span></code>…) of
+its box read and assign like those of a 2D element: <code class="docutils literal notranslate"><span class="pre">lamp.bottom_center</span> <span class="pre">=</span> <span class="pre">crate.top_center</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -952,43 +953,6 @@ does the same.</p>
 </figure>
 </dd></dl>
 
-<dl class="py property">
-<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.position">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">position</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#vecscript.library.scene3d.Point3D" title="vecscript.library.scene3d.bbox.Point3D"><span class="pre">Point3D</span></a></span><a class="headerlink" href="#vecscript.library.scene3d.Node.position" title="Link to this definition">¶</a></dt>
-<dd><p>Where the node’s origin sits in its parent’s coordinates.</p>
-<p class="rubric">Examples</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">vecscript</span><span class="w"> </span><span class="kn">import</span> <span class="n">scene3d</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">scene3d</span><span class="o">.</span><span class="n">Node</span><span class="p">()</span><span class="o">.</span><span class="n">translate</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">position</span>
-<span class="go">Point3D(x=2.0, y=0.0, z=-1.0)</span>
-</pre></div>
-</div>
-</dd></dl>
-
-<dl class="py property">
-<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.world_position">
-<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">world_position</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#vecscript.library.scene3d.Point3D" title="vecscript.library.scene3d.bbox.Point3D"><span class="pre">Point3D</span></a></span><a class="headerlink" href="#vecscript.library.scene3d.Node.world_position" title="Link to this definition">¶</a></dt>
-<dd><p>Where the node’s origin sits in the world, after every ancestor’s transform and layout.</p>
-<div class="admonition seealso">
-<p class="admonition-title">See also</p>
-<dl class="simple">
-<dt><a class="reference internal" href="#vecscript.library.scene3d.Node.position" title="vecscript.library.scene3d.Node.position"><code class="xref py py-obj docutils literal notranslate"><span class="pre">position</span></code></a></dt><dd><p>The same point in the parent’s coordinates.</p>
-</dd>
-<dt><a class="reference internal" href="#vecscript.library.scene3d.Node.world_bbox" title="vecscript.library.scene3d.Node.world_bbox"><code class="xref py py-obj docutils literal notranslate"><span class="pre">world_bbox</span></code></a></dt><dd><p>The node’s box in the world.</p>
-</dd>
-</dl>
-</div>
-<p class="rubric">Examples</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">vecscript</span><span class="w"> </span><span class="kn">import</span> <span class="n">scene3d</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">outer</span> <span class="o">=</span> <span class="n">scene3d</span><span class="o">.</span><span class="n">Group3D</span><span class="p">()</span><span class="o">.</span><span class="n">translate</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">outer</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">scene3d</span><span class="o">.</span><span class="n">Node</span><span class="p">()</span><span class="o">.</span><span class="n">translate</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span><span class="o">.</span><span class="n">world_position</span>
-<span class="go">Point3D(x=1.0, y=2.0, z=0.0)</span>
-</pre></div>
-</div>
-<figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-15-0-0.svg" />
-</figure>
-</dd></dl>
-
 <dl class="py method">
 <dt class="sig sig-object py" id="vecscript.library.scene3d.Node.above">
 <span class="sig-name descname"><span class="pre">above</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">target</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#vecscript.library.scene3d.Node" title="vecscript.library.scene3d.Node"><span class="pre">Node</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="#vecscript.library.scene3d.BBox3D" title="vecscript.library.scene3d.BBox3D"><span class="pre">BBox3D</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">gap</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="types.html#vecscript.types.LengthLike" title="vecscript.types.LengthLike"><span class="pre">LengthLike</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">align</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'center'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.above" title="Link to this definition">¶</a></dt>
@@ -1036,10 +1000,39 @@ one level and <code class="docutils literal notranslate"><span class="pre">a.ali
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-17-0-0.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-17-0-1.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-17-0-2.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-15-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-15-0-1.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-15-0-2.svg" />
 </figcaption>
+</figure>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.anchor">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">anchor</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#vecscript.library.scene3d.Point3D" title="vecscript.library.scene3d.bbox.Point3D"><span class="pre">Point3D</span></a></span><a class="headerlink" href="#vecscript.library.scene3d.Node.anchor" title="Link to this definition">¶</a></dt>
+<dd><p>The pivot of turns, scales and mirrors, and the point <a class="reference internal" href="#vecscript.library.scene3d.Node.position" title="vecscript.library.scene3d.Node.position"><code class="xref py py-attr docutils literal notranslate"><span class="pre">position</span></code></a> and <a class="reference internal" href="#vecscript.library.scene3d.Node.place" title="vecscript.library.scene3d.Node.place"><code class="xref py py-meth docutils literal notranslate"><span class="pre">place()</span></code></a> move, in the
+node’s own coordinates; its origin unless set.</p>
+<p>Assign a point name of the node’s own box (<code class="docutils literal notranslate"><span class="pre">&quot;bottom&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;top_left_front&quot;</span></code>; see
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">BBox3D.point</span></code>), read on the box each time so it follows the
+geometry, a point in the node’s own coordinates, or <code class="docutils literal notranslate"><span class="pre">&quot;origin&quot;</span></code> or None to go back to the origin.
+<code class="docutils literal notranslate"><span class="pre">about=</span></code> on a single move overrides it. A saved view keeps it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – On assigning an unknown name.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">vecscript</span><span class="w"> </span><span class="kn">import</span> <span class="n">scene3d</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lamp</span> <span class="o">=</span> <span class="n">scene3d</span><span class="o">.</span><span class="n">cylinder</span><span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lamp</span><span class="o">.</span><span class="n">anchor</span>
+<span class="go">Point3D(x=0.0, y=0.0, z=0.0)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lamp</span><span class="o">.</span><span class="n">anchor</span> <span class="o">=</span> <span class="s2">"bottom"</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lamp</span><span class="o">.</span><span class="n">anchor</span><span class="p">,</span> <span class="n">lamp</span><span class="o">.</span><span class="n">rotate_z</span><span class="p">(</span><span class="mi">90</span><span class="p">)</span><span class="o">.</span><span class="n">bbox</span><span class="o">.</span><span class="n">left</span>
+<span class="go">(Point3D(x=0.0, y=-0.5, z=0.0), -1.0)</span>
+</pre></div>
+</div>
+<figure class="snippet-result align-default">
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-16-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -1065,6 +1058,12 @@ one level and <code class="docutils literal notranslate"><span class="pre">a.ali
 </div>
 </dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.back">
+<span class="sig-name descname"><span class="pre">back</span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.back" title="Link to this definition">¶</a></dt>
+<dd><p>One side of a node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a> (<code class="docutils literal notranslate"><span class="pre">top</span></code> is its highest y); assigning moves the node along that axis.</p>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="vecscript.library.scene3d.Node.behind">
 <span class="sig-name descname"><span class="pre">behind</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">target</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#vecscript.library.scene3d.Node" title="vecscript.library.scene3d.Node"><span class="pre">Node</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="#vecscript.library.scene3d.BBox3D" title="vecscript.library.scene3d.BBox3D"><span class="pre">BBox3D</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">gap</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="types.html#vecscript.types.LengthLike" title="vecscript.types.LengthLike"><span class="pre">LengthLike</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">align</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'center'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.behind" title="Link to this definition">¶</a></dt>
@@ -1087,6 +1086,120 @@ one level and <code class="docutils literal notranslate"><span class="pre">a.ali
 <span class="go">-0.5</span>
 </pre></div>
 </div>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.bottom">
+<span class="sig-name descname"><span class="pre">bottom</span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.bottom" title="Link to this definition">¶</a></dt>
+<dd><p>One side of a node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a> (<code class="docutils literal notranslate"><span class="pre">top</span></code> is its highest y); assigning moves the node along that axis.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.bottom_center">
+<span class="sig-name descname"><span class="pre">bottom_center</span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.bottom_center" title="Link to this definition">¶</a></dt>
+<dd><p>A named point of a node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a>, in the parent’s coordinates; assigning moves the node there.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.bottom_center_back">
+<span class="sig-name descname"><span class="pre">bottom_center_back</span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.bottom_center_back" title="Link to this definition">¶</a></dt>
+<dd><p>A named point of a node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a>, in the parent’s coordinates; assigning moves the node there.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.bottom_center_front">
+<span class="sig-name descname"><span class="pre">bottom_center_front</span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.bottom_center_front" title="Link to this definition">¶</a></dt>
+<dd><p>A named point of a node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a>, in the parent’s coordinates; assigning moves the node there.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.bottom_left">
+<span class="sig-name descname"><span class="pre">bottom_left</span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.bottom_left" title="Link to this definition">¶</a></dt>
+<dd><p>A named point of a node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a>, in the parent’s coordinates; assigning moves the node there.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.bottom_left_back">
+<span class="sig-name descname"><span class="pre">bottom_left_back</span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.bottom_left_back" title="Link to this definition">¶</a></dt>
+<dd><p>A named point of a node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a>, in the parent’s coordinates; assigning moves the node there.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.bottom_left_front">
+<span class="sig-name descname"><span class="pre">bottom_left_front</span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.bottom_left_front" title="Link to this definition">¶</a></dt>
+<dd><p>A named point of a node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a>, in the parent’s coordinates; assigning moves the node there.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.bottom_right">
+<span class="sig-name descname"><span class="pre">bottom_right</span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.bottom_right" title="Link to this definition">¶</a></dt>
+<dd><p>A named point of a node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a>, in the parent’s coordinates; assigning moves the node there.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.bottom_right_back">
+<span class="sig-name descname"><span class="pre">bottom_right_back</span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.bottom_right_back" title="Link to this definition">¶</a></dt>
+<dd><p>A named point of a node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a>, in the parent’s coordinates; assigning moves the node there.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.bottom_right_front">
+<span class="sig-name descname"><span class="pre">bottom_right_front</span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.bottom_right_front" title="Link to this definition">¶</a></dt>
+<dd><p>A named point of a node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a>, in the parent’s coordinates; assigning moves the node there.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.center">
+<span class="sig-name descname"><span class="pre">center</span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.center" title="Link to this definition">¶</a></dt>
+<dd><p>A named point of a node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a>, in the parent’s coordinates; assigning moves the node there.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.center_center_back">
+<span class="sig-name descname"><span class="pre">center_center_back</span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.center_center_back" title="Link to this definition">¶</a></dt>
+<dd><p>A named point of a node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a>, in the parent’s coordinates; assigning moves the node there.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.center_center_front">
+<span class="sig-name descname"><span class="pre">center_center_front</span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.center_center_front" title="Link to this definition">¶</a></dt>
+<dd><p>A named point of a node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a>, in the parent’s coordinates; assigning moves the node there.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.center_left">
+<span class="sig-name descname"><span class="pre">center_left</span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.center_left" title="Link to this definition">¶</a></dt>
+<dd><p>A named point of a node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a>, in the parent’s coordinates; assigning moves the node there.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.center_left_back">
+<span class="sig-name descname"><span class="pre">center_left_back</span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.center_left_back" title="Link to this definition">¶</a></dt>
+<dd><p>A named point of a node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a>, in the parent’s coordinates; assigning moves the node there.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.center_left_front">
+<span class="sig-name descname"><span class="pre">center_left_front</span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.center_left_front" title="Link to this definition">¶</a></dt>
+<dd><p>A named point of a node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a>, in the parent’s coordinates; assigning moves the node there.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.center_right">
+<span class="sig-name descname"><span class="pre">center_right</span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.center_right" title="Link to this definition">¶</a></dt>
+<dd><p>A named point of a node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a>, in the parent’s coordinates; assigning moves the node there.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.center_right_back">
+<span class="sig-name descname"><span class="pre">center_right_back</span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.center_right_back" title="Link to this definition">¶</a></dt>
+<dd><p>A named point of a node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a>, in the parent’s coordinates; assigning moves the node there.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.center_right_front">
+<span class="sig-name descname"><span class="pre">center_right_front</span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.center_right_front" title="Link to this definition">¶</a></dt>
+<dd><p>A named point of a node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a>, in the parent’s coordinates; assigning moves the node there.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -1120,7 +1233,7 @@ one level and <code class="docutils literal notranslate"><span class="pre">a.ali
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>about</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>(</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>)</em><em>, </em><em>optional</em>) – A point on the mirror, as for <a class="reference internal" href="#vecscript.library.scene3d.Node.rotate_x" title="vecscript.library.scene3d.Node.rotate_x"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rotate_x()</span></code></a>. Defaults to the node’s origin.</p></li>
+<li><p><strong>about</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>(</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>)</em><em>, </em><em>optional</em>) – A point on the mirror, as for <a class="reference internal" href="#vecscript.library.scene3d.Node.rotate_x" title="vecscript.library.scene3d.Node.rotate_x"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rotate_x()</span></code></a>. Defaults to the node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.anchor" title="vecscript.library.scene3d.Node.anchor"><code class="xref py py-attr docutils literal notranslate"><span class="pre">anchor</span></code></a>.</p></li>
 <li><p><strong>local</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Mirror along the node’s own x axis. Defaults to False.</p></li>
 </ul>
 </dd>
@@ -1144,7 +1257,7 @@ one level and <code class="docutils literal notranslate"><span class="pre">a.ali
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>about</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>(</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>)</em><em>, </em><em>optional</em>) – A point on the mirror, as for <a class="reference internal" href="#vecscript.library.scene3d.Node.rotate_x" title="vecscript.library.scene3d.Node.rotate_x"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rotate_x()</span></code></a>. Defaults to the node’s origin.</p></li>
+<li><p><strong>about</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>(</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>)</em><em>, </em><em>optional</em>) – A point on the mirror, as for <a class="reference internal" href="#vecscript.library.scene3d.Node.rotate_x" title="vecscript.library.scene3d.Node.rotate_x"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rotate_x()</span></code></a>. Defaults to the node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.anchor" title="vecscript.library.scene3d.Node.anchor"><code class="xref py py-attr docutils literal notranslate"><span class="pre">anchor</span></code></a>.</p></li>
 <li><p><strong>local</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Mirror along the node’s own y axis. Defaults to False.</p></li>
 </ul>
 </dd>
@@ -1164,7 +1277,7 @@ one level and <code class="docutils literal notranslate"><span class="pre">a.ali
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>about</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>(</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>)</em><em>, </em><em>optional</em>) – A point on the mirror, as for <a class="reference internal" href="#vecscript.library.scene3d.Node.rotate_x" title="vecscript.library.scene3d.Node.rotate_x"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rotate_x()</span></code></a>. Defaults to the node’s origin.</p></li>
+<li><p><strong>about</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>(</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>)</em><em>, </em><em>optional</em>) – A point on the mirror, as for <a class="reference internal" href="#vecscript.library.scene3d.Node.rotate_x" title="vecscript.library.scene3d.Node.rotate_x"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rotate_x()</span></code></a>. Defaults to the node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.anchor" title="vecscript.library.scene3d.Node.anchor"><code class="xref py py-attr docutils literal notranslate"><span class="pre">anchor</span></code></a>.</p></li>
 <li><p><strong>local</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Mirror along the node’s own z axis. Defaults to False.</p></li>
 </ul>
 </dd>
@@ -1175,6 +1288,12 @@ one level and <code class="docutils literal notranslate"><span class="pre">a.ali
 <span class="go">-2.0</span>
 </pre></div>
 </div>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.front">
+<span class="sig-name descname"><span class="pre">front</span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.front" title="Link to this definition">¶</a></dt>
+<dd><p>One side of a node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a> (<code class="docutils literal notranslate"><span class="pre">top</span></code> is its highest y); assigning moves the node along that axis.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -1189,6 +1308,12 @@ one level and <code class="docutils literal notranslate"><span class="pre">a.ali
 <span class="go">1.0</span>
 </pre></div>
 </div>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.left">
+<span class="sig-name descname"><span class="pre">left</span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.left" title="Link to this definition">¶</a></dt>
+<dd><p>One side of a node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a> (<code class="docutils literal notranslate"><span class="pre">top</span></code> is its highest y); assigning moves the node along that axis.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -1228,20 +1353,21 @@ any scale.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-27-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-26-0-0.svg" />
 </figure>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="vecscript.library.scene3d.Node.place">
 <span class="sig-name descname"><span class="pre">place</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">point</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="types.html#vecscript.types.Point3DLike" title="vecscript.types.Point3DLike"><span class="pre">Point3DLike</span></a></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">at</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.place" title="Link to this definition">¶</a></dt>
-<dd><p>Move the node so its origin, or the named point <em>at</em> of its box, lands on <em>point</em>; return <code class="docutils literal notranslate"><span class="pre">self</span></code>.</p>
+<dd><p>Move the node so its <a class="reference internal" href="#vecscript.library.scene3d.Node.anchor" title="vecscript.library.scene3d.Node.anchor"><code class="xref py py-attr docutils literal notranslate"><span class="pre">anchor</span></code></a>, or the named point <em>at</em> of its box, lands on <em>point</em>; return <code class="docutils literal notranslate"><span class="pre">self</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>point</strong> (<em>(</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>)</em>) – The target in the parent’s coordinates; coordinates may be lengths (<code class="docutils literal notranslate"><span class="pre">&quot;2cm&quot;</span></code>).</p></li>
+<li><p><strong>point</strong> (<em>(</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>)</em>) – The target in the parent’s coordinates; coordinates may be lengths (<code class="docutils literal notranslate"><span class="pre">&quot;2cm&quot;</span></code>). A point read from
+another node (<code class="docutils literal notranslate"><span class="pre">crate.top_center</span></code>) converts from that node’s coordinates.</p></li>
 <li><p><strong>at</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – A point name of <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a> (<code class="docutils literal notranslate"><span class="pre">&quot;bottom&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;top_left_front&quot;</span></code>; see
-<code class="xref py py-meth docutils literal notranslate"><span class="pre">BBox3D.point</span></code>). Defaults to None, the origin.</p></li>
+<code class="xref py py-meth docutils literal notranslate"><span class="pre">BBox3D.point</span></code>). Defaults to None, the <a class="reference internal" href="#vecscript.library.scene3d.Node.anchor" title="vecscript.library.scene3d.Node.anchor"><code class="xref py py-attr docutils literal notranslate"><span class="pre">anchor</span></code></a>.</p></li>
 </ul>
 </dd>
 </dl>
@@ -1255,9 +1381,9 @@ any scale.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-28-0-0.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-28-0-1.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-28-0-2.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-27-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-27-0-1.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-27-0-2.svg" />
 </figcaption>
 </figure>
 </dd></dl>
@@ -1303,7 +1429,7 @@ origin.</p></li>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-29-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-28-0-0.svg" />
 </figure>
 <p>A fence of posts along a path drawn in 2D, laid on the floor:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">world</span> <span class="o">=</span> <span class="n">scene3d</span><span class="o">.</span><span class="n">World</span><span class="p">()</span>
@@ -1314,9 +1440,29 @@ origin.</p></li>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-29-1-0.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-29-1-1.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-28-1-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-28-1-1.svg" />
 </figcaption>
+</figure>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.position">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">position</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#vecscript.library.scene3d.Point3D" title="vecscript.library.scene3d.bbox.Point3D"><span class="pre">Point3D</span></a></span><a class="headerlink" href="#vecscript.library.scene3d.Node.position" title="Link to this definition">¶</a></dt>
+<dd><p>Where the node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.anchor" title="vecscript.library.scene3d.Node.anchor"><code class="xref py py-attr docutils literal notranslate"><span class="pre">anchor</span></code></a> (its origin unless set) sits in its parent’s coordinates; assign to move
+it there.</p>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">vecscript</span><span class="w"> </span><span class="kn">import</span> <span class="n">scene3d</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">post</span> <span class="o">=</span> <span class="n">scene3d</span><span class="o">.</span><span class="n">Node</span><span class="p">()</span><span class="o">.</span><span class="n">translate</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">post</span><span class="o">.</span><span class="n">position</span>
+<span class="go">Point3D(x=2.0, y=0.0, z=-1.0)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">post</span><span class="o">.</span><span class="n">position</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">post</span><span class="o">.</span><span class="n">position</span>
+<span class="go">Point3D(x=0.0, y=1.0, z=0.0)</span>
+</pre></div>
+</div>
+<figure class="snippet-result align-default">
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-29-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -1330,6 +1476,12 @@ origin.</p></li>
 <span class="go">True</span>
 </pre></div>
 </div>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.right">
+<span class="sig-name descname"><span class="pre">right</span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.right" title="Link to this definition">¶</a></dt>
+<dd><p>One side of a node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a> (<code class="docutils literal notranslate"><span class="pre">top</span></code> is its highest y); assigning moves the node along that axis.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -1374,7 +1526,7 @@ origin.</p></li>
 <li><p><strong>y</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Axis direction; its length does not matter.</p></li>
 <li><p><strong>z</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Axis direction; its length does not matter.</p></li>
 <li><p><strong>degrees</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="units.html#vecscript.model.units.Angle" title="vecscript.model.units.Angle"><em>Angle</em></a>) – Angle (numbers are degrees); counter-clockwise looking down the axis towards the origin.</p></li>
-<li><p><strong>about</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>(</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>)</em><em>, </em><em>optional</em>) – Pivot, as for <a class="reference internal" href="#vecscript.library.scene3d.Node.rotate_x" title="vecscript.library.scene3d.Node.rotate_x"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rotate_x()</span></code></a>. Defaults to the node’s origin.</p></li>
+<li><p><strong>about</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>(</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>)</em><em>, </em><em>optional</em>) – Pivot, as for <a class="reference internal" href="#vecscript.library.scene3d.Node.rotate_x" title="vecscript.library.scene3d.Node.rotate_x"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rotate_x()</span></code></a>. Defaults to the node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.anchor" title="vecscript.library.scene3d.Node.anchor"><code class="xref py py-attr docutils literal notranslate"><span class="pre">anchor</span></code></a>.</p></li>
 <li><p><strong>local</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Read the axis in the node’s own frame. Defaults to False.</p></li>
 </ul>
 </dd>
@@ -1400,7 +1552,7 @@ origin.</p></li>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>degrees</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="units.html#vecscript.model.units.Angle" title="vecscript.model.units.Angle"><em>Angle</em></a>) – Angle (numbers are degrees).</p></li>
 <li><p><strong>about</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>(</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>)</em><em>, </em><em>optional</em>) – Pivot: a point name of the node’s box (see <code class="xref py py-meth docutils literal notranslate"><span class="pre">BBox3D.point</span></code>)
-or a point in the parent’s coordinates (the node’s own with <em>local</em>). Defaults to the node’s origin.</p></li>
+or a point in the parent’s coordinates (the node’s own with <em>local</em>). Defaults to the node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.anchor" title="vecscript.library.scene3d.Node.anchor"><code class="xref py py-attr docutils literal notranslate"><span class="pre">anchor</span></code></a>.</p></li>
 <li><p><strong>local</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Turn about the node’s own x axis. Defaults to False.</p></li>
 </ul>
 </dd>
@@ -1426,7 +1578,7 @@ or a point in the parent’s coordinates (the node’s own with <em>local</em>).
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>degrees</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="units.html#vecscript.model.units.Angle" title="vecscript.model.units.Angle"><em>Angle</em></a>) – Angle (numbers are degrees).</p></li>
-<li><p><strong>about</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>(</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>)</em><em>, </em><em>optional</em>) – Pivot, as for <a class="reference internal" href="#vecscript.library.scene3d.Node.rotate_x" title="vecscript.library.scene3d.Node.rotate_x"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rotate_x()</span></code></a>. Defaults to the node’s origin.</p></li>
+<li><p><strong>about</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>(</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>)</em><em>, </em><em>optional</em>) – Pivot, as for <a class="reference internal" href="#vecscript.library.scene3d.Node.rotate_x" title="vecscript.library.scene3d.Node.rotate_x"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rotate_x()</span></code></a>. Defaults to the node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.anchor" title="vecscript.library.scene3d.Node.anchor"><code class="xref py py-attr docutils literal notranslate"><span class="pre">anchor</span></code></a>.</p></li>
 <li><p><strong>local</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Turn about the node’s own y axis. Defaults to False.</p></li>
 </ul>
 </dd>
@@ -1457,7 +1609,7 @@ or a point in the parent’s coordinates (the node’s own with <em>local</em>).
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>degrees</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> or </em><a class="reference internal" href="units.html#vecscript.model.units.Angle" title="vecscript.model.units.Angle"><em>Angle</em></a>) – Angle (numbers are degrees).</p></li>
-<li><p><strong>about</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>(</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>)</em><em>, </em><em>optional</em>) – Pivot, as for <a class="reference internal" href="#vecscript.library.scene3d.Node.rotate_x" title="vecscript.library.scene3d.Node.rotate_x"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rotate_x()</span></code></a>. Defaults to the node’s origin.</p></li>
+<li><p><strong>about</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>(</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>)</em><em>, </em><em>optional</em>) – Pivot, as for <a class="reference internal" href="#vecscript.library.scene3d.Node.rotate_x" title="vecscript.library.scene3d.Node.rotate_x"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rotate_x()</span></code></a>. Defaults to the node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.anchor" title="vecscript.library.scene3d.Node.anchor"><code class="xref py py-attr docutils literal notranslate"><span class="pre">anchor</span></code></a>.</p></li>
 <li><p><strong>local</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Turn about the node’s own z axis. Defaults to False.</p></li>
 </ul>
 </dd>
@@ -1522,7 +1674,7 @@ Defaults to None, from the extension.</p></li>
 <li><p><strong>sx</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – Factor along x, a plain number (a length raises: move by lengths with <a class="reference internal" href="#vecscript.library.scene3d.Node.translate" title="vecscript.library.scene3d.Node.translate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">translate()</span></code></a>).</p></li>
 <li><p><strong>sy</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Factors along y and z. Default to <em>sx</em>.</p></li>
 <li><p><strong>sz</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Factors along y and z. Default to <em>sx</em>.</p></li>
-<li><p><strong>about</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>(</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>)</em><em>, </em><em>optional</em>) – Fixed point, as for <a class="reference internal" href="#vecscript.library.scene3d.Node.rotate_x" title="vecscript.library.scene3d.Node.rotate_x"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rotate_x()</span></code></a>. Defaults to the node’s origin.</p></li>
+<li><p><strong>about</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>(</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>)</em><em>, </em><em>optional</em>) – Fixed point, as for <a class="reference internal" href="#vecscript.library.scene3d.Node.rotate_x" title="vecscript.library.scene3d.Node.rotate_x"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rotate_x()</span></code></a>. Defaults to the node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.anchor" title="vecscript.library.scene3d.Node.anchor"><code class="xref py py-attr docutils literal notranslate"><span class="pre">anchor</span></code></a>.</p></li>
 <li><p><strong>local</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – Scale along the node’s own axes. Defaults to False.</p></li>
 </ul>
 </dd>
@@ -1580,6 +1732,66 @@ own bytes (and the files it named beside it), so nothing is lost on the way back
 </figure>
 </dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.top">
+<span class="sig-name descname"><span class="pre">top</span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.top" title="Link to this definition">¶</a></dt>
+<dd><p>One side of a node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a> (<code class="docutils literal notranslate"><span class="pre">top</span></code> is its highest y); assigning moves the node along that axis.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.top_center">
+<span class="sig-name descname"><span class="pre">top_center</span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.top_center" title="Link to this definition">¶</a></dt>
+<dd><p>A named point of a node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a>, in the parent’s coordinates; assigning moves the node there.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.top_center_back">
+<span class="sig-name descname"><span class="pre">top_center_back</span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.top_center_back" title="Link to this definition">¶</a></dt>
+<dd><p>A named point of a node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a>, in the parent’s coordinates; assigning moves the node there.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.top_center_front">
+<span class="sig-name descname"><span class="pre">top_center_front</span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.top_center_front" title="Link to this definition">¶</a></dt>
+<dd><p>A named point of a node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a>, in the parent’s coordinates; assigning moves the node there.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.top_left">
+<span class="sig-name descname"><span class="pre">top_left</span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.top_left" title="Link to this definition">¶</a></dt>
+<dd><p>A named point of a node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a>, in the parent’s coordinates; assigning moves the node there.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.top_left_back">
+<span class="sig-name descname"><span class="pre">top_left_back</span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.top_left_back" title="Link to this definition">¶</a></dt>
+<dd><p>A named point of a node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a>, in the parent’s coordinates; assigning moves the node there.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.top_left_front">
+<span class="sig-name descname"><span class="pre">top_left_front</span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.top_left_front" title="Link to this definition">¶</a></dt>
+<dd><p>A named point of a node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a>, in the parent’s coordinates; assigning moves the node there.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.top_right">
+<span class="sig-name descname"><span class="pre">top_right</span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.top_right" title="Link to this definition">¶</a></dt>
+<dd><p>A named point of a node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a>, in the parent’s coordinates; assigning moves the node there.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.top_right_back">
+<span class="sig-name descname"><span class="pre">top_right_back</span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.top_right_back" title="Link to this definition">¶</a></dt>
+<dd><p>A named point of a node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a>, in the parent’s coordinates; assigning moves the node there.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.top_right_front">
+<span class="sig-name descname"><span class="pre">top_right_front</span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.top_right_front" title="Link to this definition">¶</a></dt>
+<dd><p>A named point of a node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.bbox" title="vecscript.library.scene3d.Node.bbox"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code></a>, in the parent’s coordinates; assigning moves the node there.</p>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="vecscript.library.scene3d.Node.translate">
 <span class="sig-name descname"><span class="pre">translate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="types.html#vecscript.types.LengthLike" title="vecscript.types.LengthLike"><span class="pre">LengthLike</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">dy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="types.html#vecscript.types.LengthLike" title="vecscript.types.LengthLike"><span class="pre">LengthLike</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dz</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="types.html#vecscript.types.LengthLike" title="vecscript.types.LengthLike"><span class="pre">LengthLike</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">local</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#vecscript.library.scene3d.Node.translate" title="Link to this definition">¶</a></dt>
@@ -1627,6 +1839,31 @@ unit, so it keeps its size: a view scales it into the world’s unit.</p>
 <dd class="field-odd"><p>The unit of this node’s plain numbers when it sets one, else None</p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="vecscript.library.scene3d.Node.world_position">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">world_position</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#vecscript.library.scene3d.Point3D" title="vecscript.library.scene3d.bbox.Point3D"><span class="pre">Point3D</span></a></span><a class="headerlink" href="#vecscript.library.scene3d.Node.world_position" title="Link to this definition">¶</a></dt>
+<dd><p>Where the node’s <a class="reference internal" href="#vecscript.library.scene3d.Node.anchor" title="vecscript.library.scene3d.Node.anchor"><code class="xref py py-attr docutils literal notranslate"><span class="pre">anchor</span></code></a> sits in the world, after every ancestor’s transform and layout.</p>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<dl class="simple">
+<dt><a class="reference internal" href="#vecscript.library.scene3d.Node.position" title="vecscript.library.scene3d.Node.position"><code class="xref py py-obj docutils literal notranslate"><span class="pre">position</span></code></a></dt><dd><p>The same point in the parent’s coordinates.</p>
+</dd>
+<dt><a class="reference internal" href="#vecscript.library.scene3d.Node.world_bbox" title="vecscript.library.scene3d.Node.world_bbox"><code class="xref py py-obj docutils literal notranslate"><span class="pre">world_bbox</span></code></a></dt><dd><p>The node’s box in the world.</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">vecscript</span><span class="w"> </span><span class="kn">import</span> <span class="n">scene3d</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">outer</span> <span class="o">=</span> <span class="n">scene3d</span><span class="o">.</span><span class="n">Group3D</span><span class="p">()</span><span class="o">.</span><span class="n">translate</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">outer</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">scene3d</span><span class="o">.</span><span class="n">Node</span><span class="p">()</span><span class="o">.</span><span class="n">translate</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span><span class="o">.</span><span class="n">world_position</span>
+<span class="go">Point3D(x=1.0, y=2.0, z=0.0)</span>
+</pre></div>
+</div>
+<figure class="snippet-result align-default">
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-42-0-0.svg" />
+</figure>
 </dd></dl>
 
 </dd></dl>
@@ -2152,8 +2389,8 @@ the first and last stay and the others move so the gaps between all of them are 
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-52-0-0.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-52-0-1.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-53-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-53-0-1.svg" />
 </figcaption>
 </figure>
 </dd></dl>
@@ -2161,7 +2398,7 @@ the first and last stay and the others move so the gaps between all of them are 
 <dl class="py class">
 <dt class="sig sig-object py" id="vecscript.library.scene3d.Mesh">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">Mesh</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">vertices</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="types.html#vecscript.types.ArrayLike" title="vecscript.types.ArrayLike"><span class="pre">ArrayLike</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">faces</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="types.html#vecscript.types.ArrayLike" title="vecscript.types.ArrayLike"><span class="pre">ArrayLike</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">material</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#vecscript.library.scene3d.Material" title="vecscript.library.scene3d.Material"><span class="pre">Material</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">face_colors</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="types.html#vecscript.types.ColorLike" title="vecscript.types.ColorLike"><span class="pre">ColorLike</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="types.html#vecscript.types.ArrayLike" title="vecscript.types.ArrayLike"><span class="pre">ArrayLike</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">visible</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">render_order</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vertex_normals</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="types.html#vecscript.types.ArrayLike" title="vecscript.types.ArrayLike"><span class="pre">ArrayLike</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shading</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="types.html#vecscript.types.MeshShading" title="vecscript.types.MeshShading"><span class="pre">MeshShading</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">crease</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="types.html#vecscript.types.AngleLike" title="vecscript.types.AngleLike"><span class="pre">AngleLike</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">30.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/vecscript/library/scene3d/mesh.html#Mesh"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#vecscript.library.scene3d.Mesh" title="Link to this definition">¶</a></dt>
-<dd><p>Bases: <a class="reference internal" href="#vecscript.library.scene3d.Node" title="vecscript.library.scene3d.world.Node"><code class="xref py py-class docutils literal notranslate"><span class="pre">Node</span></code></a></p>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">MeshNormals</span></code>, <a class="reference internal" href="#vecscript.library.scene3d.Node" title="vecscript.library.scene3d.world.Node"><code class="xref py py-class docutils literal notranslate"><span class="pre">Node</span></code></a></p>
 <p>A surface made of flat polygons, painted with a material.</p>
 <p>Faces list vertex indices counter-clockwise as seen from outside; that side is the front, and
 faces seen from behind are skipped unless the material is double-sided. Faces may have different
@@ -2211,7 +2448,7 @@ the result changes nothing, so a saved view keeps the rule, not the normals.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-53-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-54-0-0.svg" />
 </figure>
 <p>A house front: a square wall under a triangular gable, one quad and one triangle:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">house</span> <span class="o">=</span> <span class="n">scene3d</span><span class="o">.</span><span class="n">Mesh</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">]],</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">]])</span>
@@ -2220,7 +2457,7 @@ the result changes nothing, so a saved view keeps the rule, not the normals.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-53-1-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-54-1-0.svg" />
 </figure>
 <p>A triangle that bulges towards its first corner:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">bent</span> <span class="o">=</span> <span class="n">scene3d</span><span class="o">.</span><span class="n">Mesh</span><span class="p">([[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]],</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]],</span> <span class="n">vertex_normals</span><span class="o">=</span><span class="p">[[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]])</span>
@@ -2229,7 +2466,7 @@ the result changes nothing, so a saved view keeps the rule, not the normals.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-53-2-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-54-2-0.svg" />
 </figure>
 <p>A box with smooth shading keeps its edges (they turn by 90 degrees), a looser crease rounds them:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="n">scene3d</span><span class="o">.</span><span class="n">Mesh</span><span class="p">(</span><span class="n">scene3d</span><span class="o">.</span><span class="n">box</span><span class="p">()</span><span class="o">.</span><span class="n">vertices</span><span class="p">,</span> <span class="n">scene3d</span><span class="o">.</span><span class="n">box</span><span class="p">()</span><span class="o">.</span><span class="n">faces</span><span class="p">,</span> <span class="n">shading</span><span class="o">=</span><span class="s2">"smooth"</span><span class="p">)</span><span class="o">.</span><span class="n">vertices</span><span class="p">)</span>
@@ -2324,7 +2561,7 @@ right angles to the surface under uneven scales.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-59-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-60-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -2416,7 +2653,8 @@ right angles to the surface under uneven scales.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="vecscript.library.scene3d.Mesh.centroid">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">centroid</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#vecscript.library.scene3d.Point3D" title="vecscript.library.scene3d.Point3D"><span class="pre">Point3D</span></a></span><a class="headerlink" href="#vecscript.library.scene3d.Mesh.centroid" title="Link to this definition">¶</a></dt>
-<dd><p>of its volume when <a class="reference internal" href="#vecscript.library.scene3d.Mesh.closed" title="vecscript.library.scene3d.Mesh.closed"><code class="xref py py-attr docutils literal notranslate"><span class="pre">closed</span></code></a>, else of its surface.</p>
+<dd><p>of its volume when <a class="reference internal" href="#vecscript.library.scene3d.Mesh.closed" title="vecscript.library.scene3d.Mesh.closed"><code class="xref py py-attr docutils literal notranslate"><span class="pre">closed</span></code></a>, else of its surface, in the mesh’s own
+coordinates (assigning it to another node’s point converts it, as for <code class="xref py py-attr docutils literal notranslate"><span class="pre">bbox</span></code> points).</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">vecscript</span><span class="w"> </span><span class="kn">import</span> <span class="n">scene3d</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="nb">round</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span> <span class="o">+</span> <span class="mf">0.0</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">scene3d</span><span class="o">.</span><span class="n">cone</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">centroid</span><span class="p">]</span>
@@ -2464,8 +2702,8 @@ with y down; empty when the plane misses the mesh.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-67-0-0.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-67-0-1.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-68-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-68-0-1.svg" />
 </figcaption>
 </figure>
 </dd></dl>
@@ -2498,7 +2736,7 @@ with y down; empty when the plane misses the mesh.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-68-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-69-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -2570,8 +2808,8 @@ bottoms and backs), <code class="docutils literal notranslate"><span class="pre"
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-70-0-0.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-70-0-1.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-71-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-71-0-1.svg" />
 </figcaption>
 </figure>
 <dl class="py attribute">
@@ -2662,7 +2900,7 @@ front with rows from top to bottom, like a page. Defaults to <code class="docuti
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-73-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-74-0-0.svg" />
 </figure>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="vecscript.library.scene3d.Grid3D.gap">
@@ -2777,8 +3015,8 @@ Defaults to <code class="docutils literal notranslate"><span class="pre">&quot;c
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-77-0-0.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-77-0-1.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-78-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-78-0-1.svg" />
 </figcaption>
 </figure>
 <dl class="py attribute">
@@ -2885,7 +3123,7 @@ up along. Defaults to <code class="docutils literal notranslate"><span class="pr
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-81-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-82-0-0.svg" />
 </figure>
 <dl class="py property">
 <dt class="sig sig-object py" id="vecscript.library.scene3d.Layout3D.align_items">
@@ -2981,7 +3219,7 @@ up along. Defaults to <code class="docutils literal notranslate"><span class="pr
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-85-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-86-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -3014,7 +3252,7 @@ up along. Defaults to <code class="docutils literal notranslate"><span class="pr
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-86-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-87-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -3048,7 +3286,7 @@ up along. Defaults to <code class="docutils literal notranslate"><span class="pr
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-87-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-88-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -3090,7 +3328,7 @@ of a cell take its color. Defaults to None, the material’s color.</p></li>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-88-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-89-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -3133,7 +3371,7 @@ faces the front (+z).</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-89-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-90-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -3192,8 +3430,8 @@ it has.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-90-0-0.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-90-0-1.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-91-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-91-0-1.svg" />
 </figcaption>
 </figure>
 <p>A frame: a square with a square hole has a front, a back and eight walls:</p>
@@ -3203,7 +3441,7 @@ it has.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-90-1-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-91-1-0.svg" />
 </figure>
 <p>A big disc made smooth by a tolerance, centered on the origin:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">disc</span> <span class="o">=</span> <span class="n">scene3d</span><span class="o">.</span><span class="n">extrude</span><span class="p">(</span><span class="n">vs</span><span class="o">.</span><span class="n">circle</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="mf">0.2</span><span class="p">,</span> <span class="n">center</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">tolerance</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
@@ -3212,7 +3450,7 @@ it has.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-90-2-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-91-2-0.svg" />
 </figure>
 </dd></dl>
 
@@ -3262,7 +3500,7 @@ baseline on the origin, as for <code class="xref py py-class docutils literal no
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-91-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-92-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -3304,7 +3542,7 @@ baseline on the origin, as for <code class="xref py py-class docutils literal no
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-92-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-93-0-0.svg" />
 </figure>
 <p>The side shades round and the ends stay flat: smooth shading splits the corners where they meet.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">can</span><span class="o">.</span><span class="n">shading</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">can</span><span class="o">.</span><span class="n">vertices</span><span class="p">)</span>
@@ -3349,7 +3587,7 @@ baseline on the origin, as for <code class="xref py py-class docutils literal no
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-93-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-94-0-0.svg" />
 </figure>
 <p>The side shades round, the base flat:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">tip</span><span class="o">.</span><span class="n">shading</span>
@@ -3418,7 +3656,7 @@ baseline on the origin, as for <code class="xref py py-class docutils literal no
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-95-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-96-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -3460,7 +3698,7 @@ baseline on the origin, as for <code class="xref py py-class docutils literal no
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-96-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-97-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -3500,7 +3738,7 @@ arrowhead marker does on a page.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-97-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-98-0-0.svg" />
 </figure>
 <p>Joining two boxes, from the right of one to the left of the other:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">world</span> <span class="o">=</span> <span class="n">scene3d</span><span class="o">.</span><span class="n">World</span><span class="p">()</span>
@@ -3512,10 +3750,10 @@ arrowhead marker does on a page.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-97-1-0.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-97-1-1.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-97-1-2.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-97-1-3.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-98-1-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-98-1-1.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-98-1-2.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-98-1-3.svg" />
 </figcaption>
 </figure>
 </dd></dl>
@@ -3575,10 +3813,10 @@ straight pieces per curve (8 by default), or as many as keep within <em>toleranc
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-98-0-0.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-98-0-1.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-98-0-2.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-98-0-3.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-99-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-99-0-1.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-99-0-2.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-99-0-3.svg" />
 </figcaption>
 </figure>
 <p>A label always in view, even behind the box:</p>
@@ -3588,7 +3826,7 @@ straight pieces per curve (8 by default), or as many as keep within <em>toleranc
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-98-1-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-99-1-0.svg" />
 </figure>
 <dl class="py property">
 <dt class="sig sig-object py" id="vecscript.library.scene3d.Label3D.text">
@@ -3602,7 +3840,7 @@ straight pieces per curve (8 by default), or as many as keep within <em>toleranc
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-99-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-100-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -3618,7 +3856,7 @@ straight pieces per curve (8 by default), or as many as keep within <em>toleranc
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-100-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-101-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -3634,7 +3872,7 @@ straight pieces per curve (8 by default), or as many as keep within <em>toleranc
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-101-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-102-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -3650,7 +3888,7 @@ straight pieces per curve (8 by default), or as many as keep within <em>toleranc
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-102-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-103-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -3666,7 +3904,7 @@ straight pieces per curve (8 by default), or as many as keep within <em>toleranc
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-103-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-104-0-0.svg" />
 </figure>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
@@ -3687,7 +3925,7 @@ straight pieces per curve (8 by default), or as many as keep within <em>toleranc
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-104-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-105-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -3827,7 +4065,7 @@ Defaults to 0.05.</p></li>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-109-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-110-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -3887,7 +4125,7 @@ Defaults to 0.05.</p></li>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-111-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-112-0-0.svg" />
 </figure>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="vecscript.library.scene3d.PerspectiveCamera.fov">
@@ -4077,7 +4315,7 @@ color (a mesh’s <code class="xref py py-attr docutils literal notranslate"><sp
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-118-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-119-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -4108,7 +4346,7 @@ color (a mesh’s <code class="xref py py-attr docutils literal notranslate"><sp
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-119-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-120-0-0.svg" />
 </figure>
 <dl class="py method">
 <dt class="sig sig-object py" id="vecscript.library.scene3d.Lambert.shade">
@@ -4222,10 +4460,10 @@ Defaults to None.</p></li>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-121-0-0.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-121-0-1.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-121-0-2.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-121-0-3.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-122-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-122-0-1.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-122-0-2.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-122-0-3.svg" />
 </figcaption>
 </figure>
 <p>Moving things after the view is made shows in it:</p>
@@ -4236,9 +4474,9 @@ Defaults to None.</p></li>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-121-1-0.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-121-1-1.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-121-1-2.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-122-1-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-122-1-1.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-122-1-2.svg" />
 </figcaption>
 </figure>
 <p><code class="docutils literal notranslate"><span class="pre">fit=True</span></code> frames the world from the camera’s direction, however far away it stood:</p>
@@ -4249,8 +4487,8 @@ Defaults to None.</p></li>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-121-2-0.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-121-2-1.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-122-2-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-122-2-1.svg" />
 </figcaption>
 </figure>
 <p class="rubric">Notes</p>
@@ -4277,7 +4515,7 @@ plain group of the paths it shows.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-122-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-123-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -4302,7 +4540,7 @@ plain group of the paths it shows.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-123-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-124-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -4319,8 +4557,8 @@ plain group of the paths it shows.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-124-0-0.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-124-0-1.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-125-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-125-0-1.svg" />
 </figcaption>
 </figure>
 </dd></dl>
@@ -4338,8 +4576,8 @@ plain group of the paths it shows.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-125-0-0.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-125-0-1.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-126-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-126-0-1.svg" />
 </figcaption>
 </figure>
 </dd></dl>
@@ -4380,10 +4618,10 @@ views through the same camera follow.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-126-0-0.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-126-0-1.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-126-0-2.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-126-0-3.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-127-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-127-0-1.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-127-0-2.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-127-0-3.svg" />
 </figcaption>
 </figure>
 </dd></dl>
@@ -4400,7 +4638,7 @@ views through the same camera follow.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-127-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-128-0-0.svg" />
 </figure>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
@@ -4421,7 +4659,7 @@ views through the same camera follow.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-128-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-129-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -4442,10 +4680,10 @@ views through the same camera follow.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-129-0-0.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-129-0-1.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-129-0-2.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-129-0-3.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-130-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-130-0-1.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-130-0-2.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-130-0-3.svg" />
 </figcaption>
 </figure>
 </dd></dl>
@@ -4467,8 +4705,8 @@ hidden parts below it; restyle it like any group (<code class="docutils literal 
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-130-0-0.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-130-0-1.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-131-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-131-0-1.svg" />
 </figcaption>
 </figure>
 </dd></dl>
@@ -4504,10 +4742,10 @@ view’s box.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-131-0-0.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-131-0-1.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-131-0-2.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-131-0-3.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-132-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-132-0-1.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-132-0-2.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-132-0-3.svg" />
 </figcaption>
 </figure>
 </dd></dl>
@@ -4541,8 +4779,8 @@ For many points, <a class="reference internal" href="#vecscript.library.scene3d.
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-132-0-0.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-132-0-1.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-133-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-133-0-1.svg" />
 </figcaption>
 </figure>
 </dd></dl>
@@ -4577,8 +4815,8 @@ Each row equals what <a class="reference internal" href="#vecscript.library.scen
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-133-0-0.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-133-0-1.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-134-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-134-0-1.svg" />
 </figcaption>
 </figure>
 </dd></dl>
@@ -4663,7 +4901,7 @@ without a <cite>camera</cite>, False with one.</p></li>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-134-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-135-0-0.svg" />
 </figure>
 <p class="rubric">Notes</p>
 <p>A saved SVG file keeps the model’s nodes, the camera and the options, so opening it gives a Model3D
@@ -4689,7 +4927,7 @@ again; the bytes of the file it was read from are not kept in the SVG.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-135-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-136-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -4719,7 +4957,7 @@ again; the bytes of the file it was read from are not kept in the SVG.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-136-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-137-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -4773,7 +5011,7 @@ the same format writes the same bytes.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-137-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-138-0-0.svg" />
 </figure>
 <p>A glTF model in metres, placed in a world in millimetres at its real size:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">part</span> <span class="o">=</span> <span class="n">scene3d</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">scene3d</span><span class="o">.</span><span class="n">box</span><span class="p">(</span><span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.1</span><span class="p">)</span><span class="o">.</span><span class="n">export</span><span class="p">(</span><span class="s2">"glb"</span><span class="p">),</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"m"</span><span class="p">)</span>
@@ -4782,7 +5020,7 @@ the same format writes the same bytes.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-137-1-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-138-1-0.svg" />
 </figure>
 </dd></dl>
 
@@ -4957,7 +5195,7 @@ file on its own.</p></li>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-141-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-142-0-0.svg" />
 </figure>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="vecscript.library.scene3d.MeshSource.data">
@@ -5195,7 +5433,7 @@ which <code class="docutils literal notranslate"><span class="pre">node.save</sp
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-146-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-147-0-0.svg" />
 </figure>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="vecscript.library.scene3d.formats.Obj.extensions">
@@ -5482,7 +5720,7 @@ colors (each face the mean of its corners).</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-scene3d-153-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-scene3d-154-0-0.svg" />
 </figure>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="vecscript.library.scene3d.formats.Off.extensions">
@@ -5765,23 +6003,46 @@ materials name palette colors. Defaults to None, which runs the renderer again.<
 <li><a class="reference internal" href="#vecscript.library.scene3d.Node.bbox"><code class="docutils literal notranslate"><span class="pre">Node.bbox</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.library.scene3d.Node.world_bbox"><code class="docutils literal notranslate"><span class="pre">Node.world_bbox</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.library.scene3d.Node.clone"><code class="docutils literal notranslate"><span class="pre">Node.clone()</span></code></a></li>
-<li><a class="reference internal" href="#vecscript.library.scene3d.Node.position"><code class="docutils literal notranslate"><span class="pre">Node.position</span></code></a></li>
-<li><a class="reference internal" href="#vecscript.library.scene3d.Node.world_position"><code class="docutils literal notranslate"><span class="pre">Node.world_position</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.library.scene3d.Node.above"><code class="docutils literal notranslate"><span class="pre">Node.above()</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.library.scene3d.Node.align"><code class="docutils literal notranslate"><span class="pre">Node.align()</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.anchor"><code class="docutils literal notranslate"><span class="pre">Node.anchor</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.library.scene3d.Node.apply"><code class="docutils literal notranslate"><span class="pre">Node.apply()</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.back"><code class="docutils literal notranslate"><span class="pre">Node.back</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.library.scene3d.Node.behind"><code class="docutils literal notranslate"><span class="pre">Node.behind()</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.library.scene3d.Node.below"><code class="docutils literal notranslate"><span class="pre">Node.below()</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.bottom"><code class="docutils literal notranslate"><span class="pre">Node.bottom</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.bottom_center"><code class="docutils literal notranslate"><span class="pre">Node.bottom_center</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.bottom_center_back"><code class="docutils literal notranslate"><span class="pre">Node.bottom_center_back</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.bottom_center_front"><code class="docutils literal notranslate"><span class="pre">Node.bottom_center_front</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.bottom_left"><code class="docutils literal notranslate"><span class="pre">Node.bottom_left</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.bottom_left_back"><code class="docutils literal notranslate"><span class="pre">Node.bottom_left_back</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.bottom_left_front"><code class="docutils literal notranslate"><span class="pre">Node.bottom_left_front</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.bottom_right"><code class="docutils literal notranslate"><span class="pre">Node.bottom_right</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.bottom_right_back"><code class="docutils literal notranslate"><span class="pre">Node.bottom_right_back</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.bottom_right_front"><code class="docutils literal notranslate"><span class="pre">Node.bottom_right_front</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.center"><code class="docutils literal notranslate"><span class="pre">Node.center</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.center_center_back"><code class="docutils literal notranslate"><span class="pre">Node.center_center_back</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.center_center_front"><code class="docutils literal notranslate"><span class="pre">Node.center_center_front</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.center_left"><code class="docutils literal notranslate"><span class="pre">Node.center_left</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.center_left_back"><code class="docutils literal notranslate"><span class="pre">Node.center_left_back</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.center_left_front"><code class="docutils literal notranslate"><span class="pre">Node.center_left_front</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.center_right"><code class="docutils literal notranslate"><span class="pre">Node.center_right</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.center_right_back"><code class="docutils literal notranslate"><span class="pre">Node.center_right_back</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.center_right_front"><code class="docutils literal notranslate"><span class="pre">Node.center_right_front</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.library.scene3d.Node.export"><code class="docutils literal notranslate"><span class="pre">Node.export()</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.library.scene3d.Node.flip_x"><code class="docutils literal notranslate"><span class="pre">Node.flip_x()</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.library.scene3d.Node.flip_y"><code class="docutils literal notranslate"><span class="pre">Node.flip_y()</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.library.scene3d.Node.flip_z"><code class="docutils literal notranslate"><span class="pre">Node.flip_z()</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.front"><code class="docutils literal notranslate"><span class="pre">Node.front</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.library.scene3d.Node.in_front_of"><code class="docutils literal notranslate"><span class="pre">Node.in_front_of()</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.left"><code class="docutils literal notranslate"><span class="pre">Node.left</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.library.scene3d.Node.left_of"><code class="docutils literal notranslate"><span class="pre">Node.left_of()</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.library.scene3d.Node.look_at"><code class="docutils literal notranslate"><span class="pre">Node.look_at()</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.library.scene3d.Node.place"><code class="docutils literal notranslate"><span class="pre">Node.place()</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.library.scene3d.Node.place_along"><code class="docutils literal notranslate"><span class="pre">Node.place_along()</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.position"><code class="docutils literal notranslate"><span class="pre">Node.position</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.library.scene3d.Node.reset"><code class="docutils literal notranslate"><span class="pre">Node.reset()</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.right"><code class="docutils literal notranslate"><span class="pre">Node.right</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.library.scene3d.Node.right_of"><code class="docutils literal notranslate"><span class="pre">Node.right_of()</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.library.scene3d.Node.rotate3d"><code class="docutils literal notranslate"><span class="pre">Node.rotate3d()</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.library.scene3d.Node.rotate_x"><code class="docutils literal notranslate"><span class="pre">Node.rotate_x()</span></code></a></li>
@@ -5791,8 +6052,19 @@ materials name palette colors. Defaults to None, which runs the renderer again.<
 <li><a class="reference internal" href="#vecscript.library.scene3d.Node.scale"><code class="docutils literal notranslate"><span class="pre">Node.scale()</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.library.scene3d.Node.show"><code class="docutils literal notranslate"><span class="pre">Node.show()</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.library.scene3d.Node.source"><code class="docutils literal notranslate"><span class="pre">Node.source</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.top"><code class="docutils literal notranslate"><span class="pre">Node.top</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.top_center"><code class="docutils literal notranslate"><span class="pre">Node.top_center</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.top_center_back"><code class="docutils literal notranslate"><span class="pre">Node.top_center_back</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.top_center_front"><code class="docutils literal notranslate"><span class="pre">Node.top_center_front</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.top_left"><code class="docutils literal notranslate"><span class="pre">Node.top_left</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.top_left_back"><code class="docutils literal notranslate"><span class="pre">Node.top_left_back</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.top_left_front"><code class="docutils literal notranslate"><span class="pre">Node.top_left_front</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.top_right"><code class="docutils literal notranslate"><span class="pre">Node.top_right</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.top_right_back"><code class="docutils literal notranslate"><span class="pre">Node.top_right_back</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.top_right_front"><code class="docutils literal notranslate"><span class="pre">Node.top_right_front</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.library.scene3d.Node.translate"><code class="docutils literal notranslate"><span class="pre">Node.translate()</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.library.scene3d.Node.unit"><code class="docutils literal notranslate"><span class="pre">Node.unit</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.library.scene3d.Node.world_position"><code class="docutils literal notranslate"><span class="pre">Node.world_position</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#vecscript.library.scene3d.BBox3D"><code class="docutils literal notranslate"><span class="pre">BBox3D</span></code></a><ul>
