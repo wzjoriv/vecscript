@@ -8,7 +8,7 @@ import dataclasses
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any, cast, overload
 
-from ...._internal._constants import INKSCAPE_LABEL
+from ...._internal._constants import CSS_FILTER_FUNCTIONS, INKSCAPE_LABEL
 from ...._internal._generation import _CURRENT, _SHAPES
 from ...._internal._ids import next_id
 from ...._internal._messages import UnknownValueError, one_of, suggest
@@ -145,8 +145,6 @@ def _definition_preset(key: str, text: str) -> Any:
 
 def _check_filter_functions(text: str) -> None:
     """Raise ``UnknownValueError`` when *text*, a CSS filter value, calls a function CSS filters do not have."""
-    from ...theme._constants import CSS_FILTER_FUNCTIONS
-
     known = sorted(CSS_FILTER_FUNCTIONS)
     depth, start = 0, 0
     for index, character in enumerate(text):
