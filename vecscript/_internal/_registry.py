@@ -9,7 +9,7 @@ import difflib
 import functools
 import sys
 import warnings
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from typing import Any, Concatenate, Generic, TypeVar, overload
 
 from ._constants import ENTRY_POINT_PREFIX, LIST_ALL_NAMES, SUGGESTIONS
@@ -514,10 +514,14 @@ class Catalog(Generic[T], Pictured):
 @functools.cache
 def _scan() -> dict[str, tuple[Any, ...]]:
     """Every installed entry point grouped by group; read once per process."""
-    from importlib.metadata import entry_points
+    from importlib.metadata import EntryPoint, entry_points
 
+    if sys.version_info >= (3, 12):
+        found: Iterable[EntryPoint] = entry_points()
+    else:  # Python 3.10 and 3.11 return the points grouped by group name
+        found = [point for points in entry_points().values() for point in points]
     groups: dict[str, list[Any]] = {}
-    for point in entry_points():
+    for point in found:
         groups.setdefault(point.group, []).append(point)
     return {group: tuple(points) for group, points in groups.items()}
 
