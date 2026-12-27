@@ -5,7 +5,7 @@ Chart building blocks: ``Axis``, ``Legend``, ``ColorBar`` and ``Title``, each a 
 from __future__ import annotations
 
 import math
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 from ..._internal._component import component
 from ..._internal._roles import themed_role
@@ -24,6 +24,9 @@ from ._constants import (
 )
 from ._scale import BandScale, Scale, ScaleName, check_format, make_scale
 from ._style import box, dimension, font_size, highlighted, series_role, text, text_width
+
+if TYPE_CHECKING:
+    from ...types import TextAnchor
 
 __all__ = ["Axis", "ColorBar", "Legend", "Title", "axis_scale", "axis_space", "domain_scale", "draw_axis", "label_step",
            "rotated_reach"]
@@ -518,8 +521,12 @@ class Title(Group):
         """
         align = side_choice(self.text_align, 0, TITLE_ALIGNS, "Title", "text_align")
         x = {"start": 0.0, "center": self._width() / 2, "end": self._width()}[align]
-        anchor = "middle" if align == "center" else align
-        return [text(words, x, y, name, anchor) for words, name, y in self._lines()]
+        anchors: dict[str, TextAnchor] = {"start": "start", "center": "middle", "end": "end"}
+        anchor = anchors[align]
+        parts: list[Element] = []
+        for words, name, y in self._lines():
+            parts.append(text(words, x, y, name, anchor))
+        return parts
 
     def _layout_bbox(self) -> BBox:
         lines = self._lines()

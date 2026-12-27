@@ -4,12 +4,14 @@ Reading the words for a side of an axis: ``start``, ``left``, ``middle`` and the
 
 from __future__ import annotations
 
+from collections.abc import Collection
+
 from ._constants import AXIS_SIDES, CENTER_SPELLINGS, SIDE_DIRECTIONS
 
 __all__ = ["preset_side", "side_choice"]
 
 
-def preset_side(preset: str, side: object, choices: tuple[str, ...] | frozenset[str] | dict[str, object]) -> str:
+def preset_side(preset: str, side: object, choices: Collection[str]) -> str:
     """*side*, the first argument of an animation preset such as ``wipe_in``, checked against *choices*.
 
     Raises

@@ -433,7 +433,7 @@ class AttributeAccess(_Host):
             self.attributes.pop(key, None)
             self._store(key, None)
             return
-        convert = self.attributes.converters.get(key)
+        convert = self._attributes_type.converters.get(key)
         if convert is not None:
             routed = python_property(type(self), key)
             if routed is not None:
