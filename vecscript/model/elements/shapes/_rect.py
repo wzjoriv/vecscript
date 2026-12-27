@@ -10,6 +10,7 @@ from ...._internal._frames import take_points
 from ...._internal._pathbuilder import PathBuilder
 from ...._internal._points import split_point
 from ...attributes.descriptors import LengthAttr
+from ...units.lengths import Length
 from ...pathdata.data import BBox, PathData
 from ._base import UNSET, Shape, require_sizes, user_units
 from ._rectbuild import RectConstructors
@@ -62,7 +63,7 @@ if TYPE_CHECKING:
 
 __all__ = ["Rect"]
 
-FORMS = "rect(size), rect(width, height), rect(x, y, width, height) or rect(point, width, height)"
+FORMS = "rect(size), rect(width, height), rect(x, y, width, height), rect(point, width, height) or rect(box)"
 
 
 class Rect(RectConstructors, Shape, tag="rect"):
@@ -73,8 +74,9 @@ class Rect(RectConstructors, Shape, tag="rect"):
 
     Parameters
     ----------
-    x, y : length or point, optional
-        Top-left corner; a point (``vs.Rect(corner, 3, 4)``) fills both. Defaults to 0.
+    x, y : length, point or BBox, optional
+        Top-left corner; a point (``vs.Rect(corner, 3, 4)``) fills both, and a lone
+        :class:`~vecscript.BBox` (``vs.Rect(box)``) gives the whole rectangle. Defaults to 0.
     width, height : length
         Size; required, by position or as ``width=`` and ``height=``. Left out, the leading numbers are the
         size and the corner is at the origin: ``Rect(s)`` is an `s` by `s` square, ``Rect(width, height)``.
@@ -86,7 +88,8 @@ class Rect(RectConstructors, Shape, tag="rect"):
     Raises
     ------
     TypeError
-        If `width` or `height` is not given (``rect needs width``); the message lists the accepted forms.
+        If `width` or `height` is not given (``rect needs width``), or a lone argument is neither a
+        length, a point nor a BBox; the message lists the accepted forms.
     ValueError
         If `width` or `height` is negative.
 
@@ -112,6 +115,8 @@ class Rect(RectConstructors, Shape, tag="rect"):
     '<rect x="0" y="0" width="40" height="20"/>'
     >>> str(vs.Rect(10))
     '<rect x="0" y="0" width="10" height="10"/>'
+    >>> str(vs.Rect(vs.BBox(40, 40, 20, 20)))
+    '<rect x="40" y="40" width="20" height="20"/>'
     >>> str(vs.Rect(5, 5, width=10, height=10))
     '<rect x="5" y="5" width="10" height="10"/>'
     """
@@ -710,9 +715,15 @@ class Rect(RectConstructors, Shape, tag="rect"):
         # endregion
         super().__init__(**kwargs)
         x = take_points(self, [x])[0]
+        if isinstance(x, BBox) and y is UNSET and width is None and height is None:
+            x, y, width, height = x.x, x.y, x.width, x.height
         if (at := split_point(x, (y, width, height), 2, "rect")) is not None:
             x, y, (width, height) = at[0], at[1], [*at[2], None, None][:2]
         elif width is None and height is None and x is not UNSET:
+            for value in (x, y):
+                if value is not UNSET and not isinstance(value, (int, float, str, Length)):
+                    raise TypeError(f"rect size must be a length, a point or a BBox, got {type(value).__name__}; "
+                                    f"accepted forms: {FORMS}")
             x, y, width, height = 0, 0, x, x if y is UNSET else y  # type: ignore[assignment]
         x, y = (0 if x is UNSET else x), (0 if y is UNSET else y)
         require_sizes("rect", FORMS, width=width, height=height)
