@@ -9,6 +9,7 @@ import pytest
 
 import vecscript as vs
 from vecscript.tools.show import LiveTab, _constants, _show, _tab
+from vecscript.tools.show._server import ShowServer
 
 REAL_WINDOW = _show._window
 
@@ -25,6 +26,16 @@ def _post(url: str, values: dict) -> tuple[int, dict]:
             return answer.status, json.loads(answer.read())
     except urllib.error.HTTPError as error:
         return error.code, json.loads(error.read())
+
+
+def _served(live: LiveTab) -> ShowServer:
+    assert live.server is not None
+    return live.server
+
+
+def _opener_of(live: LiveTab) -> threading.Thread:
+    assert live._opener is not None
+    return live._opener
 
 
 def _tab_with(opened: list[str], **options) -> LiveTab:
@@ -128,7 +139,7 @@ class TestRouting:
         monkeypatch.setattr(vs._internal._platform, "has_display", lambda: True)
         vs.show(vs.circle(0, 0, 3))
         vs.show(vs.circle(0, 0, 6))
-        assert len(_no_browser) == 1 and len(_tab.tab().server.views) == 2
+        assert len(_no_browser) == 1 and len(_served(_tab.tab()).views) == 2
 
     def test_window(self, _no_browser) -> None:
         vs.circle(0, 0, 3).show(window=True)
@@ -151,7 +162,7 @@ class TestRouting:
         said = []
         live = LiveTab(port=0, opener=lambda url: False, announce=said.append, reconnect=0, at_exit=False)
         live.show(vs.Document(5, 5))
-        assert said == [f"vecscript: showing at {live.server.url}"]
+        assert said == [f"vecscript: showing at {_served(live).url}"]
         live.close()
 
 
@@ -160,7 +171,7 @@ class TestLiveTab:
         opened: list[str] = []
         live = _tab_with(opened)
         live.show(vs.Document(10, 10))
-        url = live.server.url
+        url = _served(live).url
         page = _get(url)
         assert "vecscript-canvas" in page and "id='vecscript-build' hidden" in page
         before = int(_get(url + "version"))
@@ -168,14 +179,14 @@ class TestLiveTab:
         assert int(_get(url + "version")) > before
         state = json.loads(_get(url + "state"))
         assert state["follow"] and len(state["views"]) == 2 and "teal" in state["views"][-1]["svg"]
-        assert live.server.fetched == state["version"] and opened == [url]
+        assert _served(live).fetched == state["version"] and opened == [url]
         live.close()
 
     def test_history_is_capped(self) -> None:
         live = _tab_with([])
         for _ in range(40):
             live.show(vs.Document(5, 5))
-        assert len(live.server.views) == 30 and live.server.views[-1]["name"] == "40"
+        assert len(_served(live).views) == 30 and _served(live).views[-1]["name"] == "40"
         live.close()
 
     def test_old_tab_reconnects_instead_of_opening(self) -> None:
@@ -184,7 +195,7 @@ class TestLiveTab:
         server = live._start()
         threading.Timer(0.1, lambda: _get(server.url + "version")).start()
         live.show(vs.Document(5, 5))
-        live._opener.join()
+        _opener_of(live).join()
         assert opened == []
         live.close()
 
@@ -193,48 +204,48 @@ class TestLiveTab:
         live = LiveTab(port=0, opener=lambda url: opened.append(url) or True, reconnect=0.3, at_exit=False)
         live.show(vs.Document(5, 5))
         assert opened == []
-        live._opener.join()
-        assert opened == [live.server.url]
+        _opener_of(live).join()
+        assert opened == [_served(live).url]
         live.close()
 
     def test_events_send_each_new_version(self) -> None:
         live = _tab_with([])
         live.show(vs.Document(5, 5))
-        with urllib.request.urlopen(live.server.url + "events", timeout=5) as stream:
+        with urllib.request.urlopen(_served(live).url + "events", timeout=5) as stream:
             lines = [stream.readline(), stream.readline(), stream.readline(), stream.readline()]
-            assert lines[0].startswith(b"retry: ") and live.server.seen.is_set()
-            assert lines[2] == f"data: {live.server.version}\n".encode()
+            assert lines[0].startswith(b"retry: ") and _served(live).seen.is_set()
+            assert lines[2] == f"data: {_served(live).version}\n".encode()
             live.show(vs.Document(6, 6))
-            assert stream.readline() == f"data: {live.server.version}\n".encode()
+            assert stream.readline() == f"data: {_served(live).version}\n".encode()
         live.close()
 
     def test_state_leaves_out_pictures_the_page_has(self) -> None:
         live = _tab_with([])
         live.show(_doc("teal"))
-        first = json.loads(_get(live.server.url + "state"))
+        first = json.loads(_get(_served(live).url + "state"))
         live.show(_doc("navy"))
-        since = json.loads(_get(live.server.url + f"state?since={first['version']}&session={first['session']}"))
+        since = json.loads(_get(_served(live).url + f"state?since={first['version']}&session={first['session']}"))
         assert ["svg" in view for view in since["views"]] == [False, True] and "navy" in since["views"][1]["svg"]
-        other = json.loads(_get(live.server.url + f"state?since={first['version']}&session=1"))
+        other = json.loads(_get(_served(live).url + f"state?since={first['version']}&session=1"))
         assert all("svg" in view for view in other["views"])
         live.close()
 
     def test_next_port_when_taken(self) -> None:
         first = _tab_with([])
         first.show(vs.Document(5, 5))
-        port = first.server.server.server_address[1]
+        port = _served(first).server.server_address[1]
         second = LiveTab(port=port, opener=lambda url: True, reconnect=0, at_exit=False)
         second.show(vs.Document(5, 5))
-        assert second.server.server.server_address[1] != port
+        assert _served(second).server.server_address[1] != port
         first.close()
         second.close()
 
     def test_exit_waits_for_the_last_fetch(self) -> None:
         live = _tab_with([])
         live.show(vs.Document(5, 5))
-        threading.Timer(0.2, lambda: _get(live.server.url + "state")).start()
+        threading.Timer(0.2, lambda: _get(_served(live).url + "state")).start()
         live._finish()
-        assert live.server.fetched == live.server.version
+        assert _served(live).fetched == _served(live).version
         live.close()
 
 
@@ -252,30 +263,30 @@ class TestExploreInTheTab:
             return vs.circle(radius, radius, radius, fill=color)
 
         view = vs.explore(badge, radius=(2, 40), backend=live.backend())
-        url = live.server.url
+        url = _served(live).url
         form = json.loads(_get(url + "state"))["views"][-1]["form"]
         assert 'data-name="radius"' in form and "type='color'" in form
         version = int(_get(url + "version"))
         status, answer = _post(url + "values", {"radius": 30})
         assert status == 200 and 'r="30"' in answer["views"][-1]["svg"] and answer["views"][-1]["readouts"]["radius"] == "30"
         assert view.values["radius"] == 30 and int(_get(url + "version")) == version
-        assert len(live.server.views) == 1
+        assert len(_served(live).views) == 1
         assert _post(url + "values", {"nope": 1})[0] == 400
         view.update(radius=12)
-        assert int(_get(url + "version")) > version and live.server.panels["1"].values["radius"] == 12
+        assert int(_get(url + "version")) > version and _served(live).panels["1"].values["radius"] == 12
         live.close()
 
     def test_default_backend_outside_notebooks_is_the_tab(self, _no_browser, monkeypatch) -> None:
         monkeypatch.setattr(vs._internal._platform, "has_display", lambda: True)
         view = vs.explore(lambda size=10: vs.rect(0, 0, size, size))
-        assert next(iter(_tab.tab().server.panels.values())).controls.keys() == {"size"} and view.values == {"size": 10}
+        assert next(iter(_served(_tab.tab()).panels.values())).controls.keys() == {"size"} and view.values == {"size": 10}
 
     def test_show_leaves_the_controls_with_their_picture(self) -> None:
         live = _tab_with([])
         vs.explore(lambda size=10: vs.rect(0, 0, size, size), backend=live.backend())
         live.show(vs.Document(5, 5))
-        forms = [view["form"] for view in live.server.state(form=True)["views"]]
-        assert list(live.server.panels) == ["1"] and len(forms) == 2 and forms[0] and not forms[1]
+        forms = [view["form"] for view in _served(live).state(form=True)["views"]]
+        assert list(_served(live).panels) == ["1"] and len(forms) == 2 and forms[0] and not forms[1]
         live.close()
 
     def test_explore_keeps_serving_at_exit_until_interrupted(self, monkeypatch) -> None:
@@ -328,7 +339,7 @@ class TestEachTabKeepsItsControls:
 
     def test_every_picture_carries_its_own_form(self) -> None:
         live, _, _ = self._two()
-        a, b = json.loads(_get(live.server.url + "state"))["views"]
+        a, b = json.loads(_get(_served(live).url + "state"))["views"]
         assert 'data-name="radius"' in a["form"] and 'data-name="side"' not in a["form"]
         assert 'data-name="side"' in b["form"] and 'data-name="round"' in b["form"]
         assert a["readouts"].keys() == {"radius"} and b["readouts"].keys() == {"side", "round"}
@@ -338,32 +349,32 @@ class TestEachTabKeepsItsControls:
         live = _tab_with([])
         for _ in range(2):
             vs.explore(lambda radius=10: vs.circle(radius, radius, radius), backend=live.backend())
-        a, b = json.loads(_get(live.server.url + "state"))["views"]
+        a, b = json.loads(_get(_served(live).url + "state"))["views"]
         assert "label-v1-radius" in a["form"] and "label-v2-radius" in b["form"]
         live.close()
 
     def test_an_edit_redraws_its_picture_only(self) -> None:
         live, first, second = self._two()
-        url = live.server.url
-        before = [view["svg"] for view in live.server.views]
+        url = _served(live).url
+        before = [view["svg"] for view in _served(live).views]
         status, answer = _post(url + "values?view=1", {"radius": 30})
         assert status == 200 and [view["name"] for view in answer["views"]] == ["1"] and answer["partial"]
-        assert 'r="30"' in live.server.views[0]["svg"] and live.server.views[1]["svg"] == before[1]
+        assert 'r="30"' in _served(live).views[0]["svg"] and _served(live).views[1]["svg"] == before[1]
         assert first.values["radius"] == 30 and second.values["side"] == 20
         status, answer = _post(url + "values?view=2", {"side": 33})
-        assert status == 200 and 'width="33"' in live.server.views[1]["svg"] and 'r="30"' in live.server.views[0]["svg"]
+        assert status == 200 and 'width="33"' in _served(live).views[1]["svg"] and 'r="30"' in _served(live).views[0]["svg"]
         live.close()
 
     def test_an_edit_posted_to_the_wrong_tab_is_refused(self) -> None:
         live, _, _ = self._two()
-        assert _post(live.server.url + "values?view=1", {"side": 30})[0] == 400
-        assert _post(live.server.url + "values?view=9", {"side": 30})[0] == 400
+        assert _post(_served(live).url + "values?view=1", {"side": 30})[0] == 400
+        assert _post(_served(live).url + "values?view=9", {"side": 30})[0] == 400
         live.close()
 
     def test_code_updates_reach_the_right_tab(self) -> None:
         live, first, second = self._two()
         second.update(side=44)
-        a, b = json.loads(_get(live.server.url + "state"))["views"]
+        a, b = json.loads(_get(_served(live).url + "state"))["views"]
         assert b["readouts"]["side"] == "44" and a["readouts"]["radius"] == "10"
         live.close()
 
@@ -377,8 +388,8 @@ class TestEachTabKeepsItsControls:
 
         vs.explore(broken, n=(1, 5), backend=live.backend())
         vs.explore(lambda r=3: vs.circle(0, 0, r), backend=live.backend())
-        _post(live.server.url + "values?view=1", {"n": 3})
-        a, b = json.loads(_get(live.server.url + "state"))["views"]
+        _post(_served(live).url + "values?view=1", {"n": 3})
+        a, b = json.loads(_get(_served(live).url + "state"))["views"]
         assert "too big" in a["error"] and b["error"] == ""
         live.close()
 
@@ -388,15 +399,15 @@ class TestEachTabKeepsItsControls:
         live = _tab_with([])
         for _ in range(LIVE_PANELS + 3):
             vs.explore(lambda r=3: vs.circle(0, 0, r), backend=live.backend())
-        views = live.server.state(form=True)["views"]
-        assert len(live.server.panels) == LIVE_PANELS and len(views) == LIVE_PANELS + 3
+        views = _served(live).state(form=True)["views"]
+        assert len(_served(live).panels) == LIVE_PANELS and len(views) == LIVE_PANELS + 3
         assert not any(view["form"] for view in views[:3]) and all(view["form"] for view in views[3:])
-        assert _post(live.server.url + "values?view=1", {"r": 5})[0] == 400
+        assert _post(_served(live).url + "values?view=1", {"r": 5})[0] == 400
         live.close()
 
     def test_panels_leave_with_their_pictures(self) -> None:
         live, _, _ = self._two()
         for _ in range(35):
             live.show(vs.Document(5, 5))
-        assert live.server.panels == {}
+        assert _served(live).panels == {}
         live.close()
