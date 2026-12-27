@@ -115,6 +115,12 @@ class TestViewBox:
         assert box.svg_value() == "0 0 100 50"
         assert box.aspect_ratio == 2
 
+    def test_reads_like_a_bbox(self) -> None:
+        import vecscript as vs
+
+        view, box = ViewBox(10, 20, 100, 50), vs.BBox(10, 20, 100, 50)
+        assert (view.x, view.y, view.width, view.height) == (box.x, box.y, box.width, box.height)
+
     @pytest.mark.parametrize("bad", ["0 0 10", "0 0 -1 5"])
     def test_rejects(self, bad: str) -> None:
         with pytest.raises(ValueError):
