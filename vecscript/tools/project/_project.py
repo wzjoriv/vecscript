@@ -17,7 +17,7 @@ from ...document import Document
 from ...errors import ProjectError
 from ...model.theme import Theme
 from ...motion.video import Scene
-from ..widgets import Control, Interactive, explore
+from ..widgets import Control, Interactive, ThemeKey, explore
 from ..widgets._infer import controls_of
 from ._build import control_arguments, draw_page, write_outputs
 from ._config import ProjectConfig, check_formats, read_config
@@ -525,13 +525,17 @@ class Project:
         12.0
         """
 
+        with self, self.theme:   # ThemePicker resolves against this project, ThemeKey starts at its theme
+            declared = {**controls_of(function, infer=False), **controls}
+        # a view with ThemeKey controls holds the project theme and varies it around each call
+        keyed = any(isinstance(control, ThemeKey) for control in declared.values())
+
         @functools.wraps(function)
         def page(doc: Document | None, **arguments: Any) -> Document:
-            with self, self.theme:
+            with self, nullcontext() if keyed else self.theme:
                 return draw_page(self.config, function, arguments)
 
-        with self:   # controls such as ThemePicker resolve against this project
-            declared = {**controls_of(function, infer=False), **controls}
+        with self, self.theme:
             return explore(page, **declared)
 
     def preview(self, formats: Sequence[str] | None = None) -> Preview:

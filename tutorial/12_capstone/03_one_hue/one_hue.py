@@ -15,9 +15,10 @@ import vecscript as vs
 # primary color in OKLCH, so every hue gets the same lightness, an accent blended toward gold, a pale
 # background and the ink that reads best on the primary.
 #
-# `brand(hue)` is the same theme with another hue: `replace(data=...)` changes the table, and every color
-# worked out from it follows. A row of tiles for six hues shows it: each tile is the primary color, with
-# "Aa" in the ink chosen for it and a dot of the accent.
+# `{brand.hue}` in an expression reads the `hue` key of the `[brand]` table, so the hue is written once.
+# `BRAND.replace(data=...)` is the same theme with another hue, and every color worked out from it follows.
+# A row of tiles for six hues shows it: each tile is the primary color, with "Aa" in the ink chosen for it
+# and a dot of the accent.
 
 # %%
 BRAND = vs.Theme.from_toml("""
@@ -36,17 +37,11 @@ on_primary = "=readable({palette.primary})"
 """)
 FONT = "Georgia, serif"
 
-
-def brand(hue: float) -> vs.Theme:
-    """The brand theme with its colors worked out from *hue* (degrees)."""
-    return BRAND.replace(data={"brand": {"hue": hue}})
-
-
 HUES = (20, 40, 90, 150, 220, 300)
 preview = vs.Document(len(HUES) * 70 + 10, 100)
 tile = None
 for hue in HUES:
-    palette = brand(hue).palette
+    palette = BRAND.replace(data={"brand": {"hue": hue}}).palette
     previous, tile = tile, preview.rect(width=60, height=60, rx=12, fill=palette.primary)
     if previous is None:
         tile.place(10, 10, at="top_left")
@@ -74,22 +69,28 @@ def logo(theme: vs.Theme, size: float = 100) -> vs.Document:
     return doc
 
 
-logo(brand(40))
+logo(BRAND)
 
 # %% [markdown]
-# The brand sheet: logo, palette swatches, a business card and a web banner, all from `brand(hue)`.
+# The brand sheet: logo, palette swatches, a business card and a web banner, all from the theme in effect.
 # `doc.add(logo(...))` puts a whole logo document on the sheet as a group, so it stays sharp vector art and
 # lines up by its points like any shape. Every piece hangs off the one before it: the name beside the logo, the
 # swatches under it, the business card under the swatches and the banner beside the card.
-# `@vs.widgets.controls` gives the hue a slider for `vs.explore`.
+#
+# The sheet takes no hue: `vs.widgets.ThemeKey("brand.hue", ...)` is a control that sets the theme key
+# `brand.hue` while the sheet draws, so `vs.Theme.current()` inside it is the brand at the slider's hue. The
+# slider starts at the hue the theme gives, and `with BRAND:` makes the brand the theme in effect.
 
 # %%
-@vs.widgets.controls(hue=vs.widgets.Slider(0, 360, step=1, format="{:.0f}°"))
-def sheet(hue: float = BRAND.data.brand.hue) -> vs.Document:
-    """The whole brand kit for one hue."""
-    theme = brand(hue)
+HUE = vs.widgets.ThemeKey("brand.hue", vs.widgets.Slider(0, 360, step=1, format="{:.0f}°"))
+
+
+@vs.widgets.controls(hue=HUE)
+def sheet() -> vs.Document:
+    """The whole brand kit, in the theme in effect."""
+    theme = vs.Theme.current()
     palette = theme.palette
-    doc = vs.Document(560, 300, theme=theme)
+    doc = vs.Document(560, 300)
     page = doc.rect(width=560, height=300, fill=palette.background)
     mark = doc.add(logo(theme))
     mark.top_left = page.top_left + (20, 20)
@@ -120,15 +121,21 @@ def sheet(hue: float = BRAND.data.brand.hue) -> vs.Document:
     return doc
 
 
-sheet()
+with BRAND:
+    kit = sheet()
+
+kit
 
 # %% [markdown]
-# Explore other hues with the slider (`pip install "vecscript[widget]"`), or try one directly.
+# Explore other hues with the slider (`pip install "vecscript[widget]"`), or move it from code with
+# `view.update`. The view keeps drawing in the brand after the `with` block ends.
 
 # %%
-view = vs.explore(sheet)
+with BRAND:
+    view = vs.explore(sheet)
+
 view.update(hue=150)
-sheet(hue=150)
+view.document
 
 # %% [markdown]
 # Save the sheet, an animation that sweeps through the hues, and the app icons of the logo.
@@ -137,9 +144,11 @@ sheet(hue=150)
 
 # %%
 if __name__ == "__main__":
-    sheet().save("03_brand_sheet.svg")
-    vs.sweep(sheet, hue=(0, 360), duration=4, fps=8).save("03_brand_hues.svg")
-    mark = logo(brand(40))
+    with BRAND:
+        sheet().save("03_brand_sheet.svg")
+        vs.sweep(sheet, hue=(0, 360), duration=4, fps=8).save("03_brand_hues.svg")
+
+    mark = logo(BRAND)
     for size in (32, 180, 512):
         mark.save(f"03_icon-{size}.png", pixels=size)
     mark.save("03_favicon.ico", sizes=(16, 32, 48))

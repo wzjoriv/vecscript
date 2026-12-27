@@ -136,3 +136,23 @@ def test_palette_computed_from_a_key_follows_the_control() -> None:
         second = vs.Color(_fill(view.update(hue=220).document)).hex
     assert first == hued.palette.primary.hex
     assert second == hued.replace(data={"brand": {"hue": 220}}).palette.primary.hex != first
+
+
+def test_views_and_sweeps_keep_the_theme_they_were_made_in() -> None:
+    page = controls(hue=ThemeKey("brand.hue", Slider(0, 360)))(_hue)
+    with BRAND:
+        view = vs.explore(page, backend=Recorder())
+        swept = vs.sweep(page, hue=(0, 100), duration=1, fps=2)
+    assert _radius(view.update(hue=99).document) == 99
+    swept.step(1.0)
+    assert _radius(swept.document) == 100
+
+
+def test_project_explore_starts_at_the_project_theme(tmp_path) -> None:
+    project = vs.Project.new(tmp_path / "card")
+    (project.root / "theme.toml").write_text('extends = "default"\n[brand]\nhue = 40\n')
+    project = vs.Project.load(project.root)
+    page = controls(hue=ThemeKey("brand.hue", Slider(0, 360)))(_hue)
+    view = project.explore(page, backend=Recorder())
+    assert view.values["hue"] == 40
+    assert _radius(view.update(hue=12).document) == 12

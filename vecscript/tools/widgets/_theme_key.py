@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import dataclasses
 from collections.abc import Iterator, Mapping
-from contextlib import contextmanager
+from contextlib import AbstractContextManager, contextmanager, nullcontext
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
@@ -16,7 +16,7 @@ from ._control import Control
 if TYPE_CHECKING:
     from ...model.theme import Theme
 
-__all__ = ["ThemeKey", "theme_applied"]
+__all__ = ["ThemeKey", "theme_applied", "theme_held"]
 
 
 @dataclass(frozen=True)
@@ -105,6 +105,19 @@ class ThemeKey(Control):
 
     def starting_at(self, value: Any) -> ThemeKey:
         return dataclasses.replace(self, control=self.control.starting_at(value))
+
+
+def theme_held(controls: Mapping[str, Control]) -> AbstractContextManager[Any]:
+    """The theme in effect now, to enter around later redraws when *controls* hold a :class:`ThemeKey`.
+
+    A live view or a sweep made inside ``with theme:`` keeps drawing in that theme after the block ends, so the
+    keys its ThemeKey controls vary exist when a slider moves or a frame is drawn.
+    """
+    if not any(isinstance(control, ThemeKey) for control in controls.values()):
+        return nullcontext()
+    from ...model.theme import Theme
+
+    return Theme.current()
 
 
 @contextmanager
