@@ -8,8 +8,8 @@ import math
 from typing import Any, Literal
 
 from ..._internal._component import component
-from ..._internal._messages import one_of
 from ..._internal._roles import themed_role
+from ...model._box_points import side_choice
 from ...model.color.colormap import as_colormap
 from ...model.elements import Group
 from ...model.elements.core import Element
@@ -473,7 +473,8 @@ class Title(Group):
     width : float, optional
         Width to align the lines in; with None the title is as wide as its text. Defaults to None.
     text_align : {"start", "center", "end"}, optional
-        Placement of the lines across `width`. Defaults to "start".
+        Placement of the lines across `width`; ``"left"``, ``"middle"`` and ``"right"`` are the same
+        words. Defaults to "start".
 
     Examples
     --------
@@ -515,10 +516,9 @@ class Title(Group):
         >>> len(title.draw())
         1
         """
-        if self.text_align not in TITLE_ALIGNS:
-            raise ValueError(f"unknown title text_align {self.text_align!r}: use {one_of(TITLE_ALIGNS)}")
-        x = {"start": 0.0, "center": self._width() / 2, "end": self._width()}[self.text_align]
-        anchor = "middle" if self.text_align == "center" else self.text_align
+        align = side_choice(self.text_align, 0, TITLE_ALIGNS, "Title", "text_align")
+        x = {"start": 0.0, "center": self._width() / 2, "end": self._width()}[align]
+        anchor = "middle" if align == "center" else align
         return [text(words, x, y, name, anchor) for words, name, y in self._lines()]
 
     def _layout_bbox(self) -> BBox:
