@@ -38,9 +38,18 @@ class Container(Element, Generic[ChildT]):
     (2, 'circle')
     """
 
-    def __iadd__(self, children: ChildT | Iterable[ChildT]) -> Self:
-        """``container += child`` or ``container += [a, b]`` appends."""
-        self.add_all(element_list(children))  # type: ignore[arg-type]
+    def __iadd__(self, children: ChildT | Iterable[ChildT] | object) -> Self:
+        """``container += child`` or ``container += [a, b]`` appends.
+
+        Anything :meth:`add` converts (documents, ``__vecscript__`` objects, figures, arrays, ...) is
+        converted the same way, alone or in a list.
+        """
+        if isinstance(children, (Element, str)):
+            self.add_all(element_list(children))  # type: ignore[arg-type]
+            return self
+        from ...._document.ingest import to_elements
+
+        self.add_all(to_elements(children))
         return self
 
     def __iter__(self) -> Iterator[ChildT]:

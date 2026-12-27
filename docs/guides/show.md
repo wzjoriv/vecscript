@@ -91,7 +91,7 @@ doc.fit_to_content(padding=10)
 sheet = vs.Document()
 row = sheet.add(vs.HStack(gap=20, padding=10))
 for ease in ("linear", "ease-in", "ease-out", (0.3, -0.5, 0.7, 1.5)):
-    row.add(vs.Ease(ease))
+    row += vs.Ease(ease)
 sheet
 ```
 

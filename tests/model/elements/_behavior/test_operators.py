@@ -22,10 +22,10 @@ class TestContainerOperators:
 
     def test_iadd_rejects_non_elements(self) -> None:
         group = vs.Group()
-        with pytest.raises(TypeError, match="iterable of elements"):
-            group += object()  # type: ignore[arg-type]
-        with pytest.raises(TypeError, match="expected elements"):
-            group += [vs.Rect(0, 0, 1, 1), 3]  # type: ignore[list-item]
+        with pytest.raises(TypeError, match="cannot draw object"):
+            group += object()
+        with pytest.raises(TypeError, match="cannot draw object"):
+            group += [vs.Rect(0, 0, 1, 1), object()]
 
     def test_document_iadd_respects_insertion_point(self) -> None:
         doc = vs.Document(10, 10)

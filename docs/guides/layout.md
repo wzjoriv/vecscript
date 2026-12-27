@@ -63,13 +63,13 @@ pushes its last buttons to the right edge. Spacers share the space by their `gro
 ```python
 import vecscript as vs
 
-def button(label):
+def toolbar_button(label):
     return vs.HStack(vs.text(label, font_size=12), padding=(4, 10), fill="box")
 
 
-back = button("Back")
-share = button("Share")
-bar = vs.HStack(back, vs.Spacer(), button("Save"), share, width=300, gap=6, align="center")
+back = toolbar_button("Back")
+share = toolbar_button("Share")
+bar = vs.HStack(back, vs.Spacer(), toolbar_button("Save"), share, width=300, gap=6, align="center")
 print(round(back.bbox.x), round(share.bbox.right))
 bar
 ```
@@ -111,14 +111,14 @@ makes a keypad's keys equal.
 ```python
 import vecscript as vs
 
-def key(label):
+def keypad_key(label):
     return vs.VStack(vs.text(label, font_size=16), padding=10, align="center", fill="box")
 
 
 pad = vs.Grid(columns=3, gap=(6, 6))
 for digit in "789456123":
-    pad += key(digit)
-zero = key("0")
+    pad += keypad_key(digit)
+zero = keypad_key("0")
 pad += zero
 pad.span(zero, columns=3)
 print(pad.bbox)
@@ -139,12 +139,12 @@ may be fractions of a cell, for layouts in key units: a `columns=2.25` key is as
 ```python
 import vecscript as vs
 
-def key(label):
+def keyboard_key(label):
     return vs.VStack(vs.text(label, font_size=10), padding=4, align="center", fill="box")
 
 
-tab, q, w = key("Tab"), key("Q"), key("W")
-caps, a, enter = key("Caps"), key("A"), key("Enter")
+tab, q, w = keyboard_key("Tab"), keyboard_key("Q"), keyboard_key("W")
+caps, a, enter = keyboard_key("Caps"), keyboard_key("A"), keyboard_key("Enter")
 board = vs.Grid(tab, q, w, caps, a, enter, columns=[24] * 4, rows=[24, 24], gap=2)
 board.span(tab, columns=1.5)
 board.span(caps, columns=1.75, row=1)

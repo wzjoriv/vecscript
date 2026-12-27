@@ -173,14 +173,14 @@ import vecscript as vs
 
 
 
-def card(name):
+def themed_card(name):
     title = vs.text(name).as_role("title")
     return vs.VStack(title, vs.text("plain text"), gap=24, padding=16, width=180, fill="box", corner_radius=10)
 
 
 doc = vs.Document(background=True)
-day = doc.add(card("Day"))
-night = doc.add(card("Night"))
+day = doc.add(themed_card("Day"))
+night = doc.add(themed_card("Night"))
 night.color_scheme = "dark"                    # this card and everything in it
 night.right_of(day, gap=28)
 print(night.color_scheme, doc.theme.side("dark").label)
