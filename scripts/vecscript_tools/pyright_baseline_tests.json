@@ -64,10 +64,6 @@
   "reportArgumentType": 1,
   "reportOptionalMemberAccess": 2
  },
- "tests/docs/test_tutorial_pages.py": {
-  "reportArgumentType": 1,
-  "reportOptionalMemberAccess": 3
- },
  "tests/formats/export/_geo/test_geo.py": {
   "reportOptionalMemberAccess": 4
  },

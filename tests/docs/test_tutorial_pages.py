@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
-from devkit.tutorial_pages import Course, course  # noqa: E402
+from devkit.tutorial_pages import Course, course  # noqa: E402  # pyright: ignore[reportMissingImports]
 
 LINK = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)\)")
 IMAGE = re.compile(r"```\{image\} (\S+)")
