@@ -31,7 +31,7 @@ from ...attributes.values import format_value
 from ._access import AttributeAccess
 from ._categories import Category, ContentModel
 from ._compose import Composable
-from ._constants import GEOMETRY_PROPERTIES, GIVEN_ATTRIBUTES, INSTANCE_FIELDS, MOVES, OPEN_PREFIXES
+from ._constants import GEOMETRY_PROPERTIES, INSTANCE_FIELDS, MOVES, OPEN_PREFIXES
 from ._construct import Construction
 from ._display import Displayable
 from ._factory import _Shortcut
@@ -188,15 +188,10 @@ class Element(Construction, AttributeAccess, TreeEditing, DrawingOrder, Queryabl
         if id is not None:
             self.id = id
         known = parameters(type(self))
-        given: dict[str, str] = {}
+        if attributes:
+            self._check_given(attributes, known, extra)
         for name, value in (attributes or {}).items():
-            key = name if name.startswith("{") else svg_name(name)
-            parameter = known.defaulted.get(key)
-            if parameter is not None:
-                raise overwritten(type(self), name, value, parameter)
             self.set(name, value)
-            if key in known.names:
-                given[key] = name
         if "attrs" in extra:
             raise TypeError(f"{type(self).__name__}() takes attributes={{...}} for custom attributes, not attrs=")
         if "z_index" in extra:
@@ -213,17 +208,46 @@ class Element(Construction, AttributeAccess, TreeEditing, DrawingOrder, Queryabl
                 raise repeated(type(self), spelled[key], name)
             if key not in KNOWN_ATTRIBUTES and key not in UNSUPPORTED_ATTRIBUTES and not key.startswith(OPEN_PREFIXES):
                 raise UnknownKeywordError(type(self).__name__, name, type(self))
-        if given:
-            fields[GIVEN_ATTRIBUTES] = (self._outer_constructor(), given)
         self._assign(**extra)
         self.add_all(children)
 
-    def _outer_constructor(self) -> Any:
-        """The frame of the outermost ``__init__`` building this element, the one whose return ends its construction."""
-        frame, outer = sys._getframe(1), None
+    def _check_given(self, attributes: Mapping[str, AttrValue], known: Any, extra: Mapping[str, Any]) -> None:
+        """Raise TypeError when an ``attributes=`` entry and a parameter give one attribute different values.
+
+        Runs before anything is written, and only for a call that has ``attributes=``. The parameters of the
+        subclass constructors are read from their arguments, as given to the calls building this element.
+        """
+        given = {}
+        for name, value in attributes.items():
+            key = name if name.startswith("{") else svg_name(name)
+            parameter = known.defaulted.get(key)
+            if parameter is not None:
+                raise overwritten(type(self), name, value, parameter)
+            if key in known.names:
+                given[key] = (name, value)
+        if not given:
+            return
+        arguments = dict(self._constructor_arguments())
+        arguments.update(extra)
+        for key, (name, value) in given.items():
+            for parameter in sorted(known.names[key]):
+                passed = arguments.get(parameter)
+                if passed is None or format_value(passed) == format_value(value):
+                    continue
+                raise TypeError(f"{type(self).__name__}() got {parameter}={format_value(passed)!r} and attributes="
+                                f"{{{name!r}: {format_value(value)!r}}} for the same attribute; give it once")
+
+    def _constructor_arguments(self) -> dict[str, Any]:
+        """The arguments of the ``__init__`` calls now building this element, outermost last."""
+        found: dict[str, Any] = {}
+        frame = sys._getframe(2)
         while frame is not None and frame.f_code.co_name == "__init__" and frame.f_locals.get("self") is self:
-            outer, frame = frame, frame.f_back
-        return outer
+            code = frame.f_code
+            names = code.co_varnames[:code.co_argcount + code.co_kwonlyargcount]
+            local = frame.f_locals
+            found.update({name: local[name] for name in names if name != "self" and name in local})
+            frame = frame.f_back
+        return found
 
     def __getattr__(self, name: str) -> AttrValue:
         """Any SVG attribute by its Python name: ``el.stroke_width``, ``el.view_box``; ``el.viewBox`` reads the
