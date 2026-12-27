@@ -478,10 +478,9 @@ data = vs.Typeface("sans-serif").faces[0].data          # any .ttf/.otf path, fo
 families = vs.registry.font(data, name="Brand Sans")    # the names registered
 family = families[0]
 print(vs.ops.text_width("Hello", font_family=family, font_size=32) > 0)
-hello = vs.text("Hello", x=0, y=40, font_family=family, font_size=32)
-outlined = hello.to_path()                              # outlines: any viewer shows them
+outlined = vs.text("Hello", x=0, y=40, font_family=family, font_size=32).to_path()   # any viewer shows outlines
 vs.registry.font.unregister("Brand Sans")
-vs.show(hello, outlined)
+outlined
 ```
 
 A viewer draws text by family name, so a registered font that the viewer's machine lacks shows in its
