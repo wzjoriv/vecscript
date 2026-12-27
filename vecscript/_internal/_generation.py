@@ -16,7 +16,7 @@ from types import MappingProxyType
 from typing import Any, ClassVar, SupportsIndex, TypeVar
 
 __all__ = ["FROZEN_RULES", "LAYOUT_PASS", "Attributes", "Children", "ConvertedAttributes", "arranged", "attributes_stamp", "bump",
-           "frozen_rules", "generation", "id_epoch", "moved", "set_generation", "shape_generation", "tracked_attributes",
+           "frozen_rules", "generation", "id_epoch", "moved", "reshaped", "set_generation", "shape_generation", "tracked_attributes",
            "tracked_children"]
 
 T = TypeVar("T")
@@ -133,6 +133,28 @@ def moved(attributes: dict[str, Any], key: str, value: Any) -> None:
         dict.__delitem__(attributes, key)
     else:
         dict.__setitem__(attributes, key, value)
+    _CURRENT[0] = None
+    if isinstance(attributes, Attributes):
+        attributes.stamp = None
+
+
+def reshaped(attributes: dict[str, Any], key: str, value: Any) -> None:
+    """Write the geometry attribute *key* of a shape that no other element measures through: the generation moves,
+    the shape generation stays.
+
+    The shape's own kept boxes and computed styles are the caller's to drop (see
+    :func:`~vecscript._internal._boxes.reshape`).
+
+    Examples
+    --------
+    >>> from vecscript._internal._generation import Attributes, generation, reshaped, shape_generation
+    >>> attributes = Attributes(width=1)
+    >>> before, shapes = generation(), shape_generation()
+    >>> reshaped(attributes, "width", 5)
+    >>> generation() is before, shape_generation() is shapes, attributes["width"]
+    (False, True, 5)
+    """
+    dict.__setitem__(attributes, key, value)
     _CURRENT[0] = None
     if isinstance(attributes, Attributes):
         attributes.stamp = None
