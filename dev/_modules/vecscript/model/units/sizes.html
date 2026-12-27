@@ -693,7 +693,11 @@
         <span class="k">return</span> <span class="n">IDENTIFIER_SEPARATORS</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="s2">"_"</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s2">"_"</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">find</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PageSize</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""The size named *name*, turned for a ``-landscape`` or ``-portrait`` suffix, or None."""</span>
+<span class="w">        </span><span class="sd">"""The size named *name* (in any case), turned for a ``-landscape`` or ``-portrait`` suffix, or None."""</span>
+        <span class="n">page</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_find</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">page</span> <span class="k">if</span> <span class="n">page</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">name</span> <span class="o">==</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">_find</span><span class="p">(</span><span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">())</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_find</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">PageSize</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">base</span><span class="p">,</span> <span class="n">turn</span> <span class="o">=</span> <span class="n">name</span><span class="p">,</span> <span class="kc">None</span>
         <span class="k">for</span> <span class="n">suffix</span> <span class="ow">in</span> <span class="p">(</span><span class="n">LANDSCAPE_SUFFIX</span><span class="p">,</span> <span class="n">PORTRAIT_SUFFIX</span><span class="p">):</span>
             <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="n">suffix</span><span class="p">)</span> <span class="ow">and</span> <span class="n">SIZES</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">plugins</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -710,7 +714,7 @@
 <span class="sd">        ----------</span>
 <span class="sd">        name : str</span>
 <span class="sd">            A name from ``vs.sizes.list()`` (``"a4"``, ``"letter"``, ``"slide-16:9"``,</span>
-<span class="sd">            ``"instagram-story"``, ...), optionally followed by ``-landscape`` (long side across) or</span>
+<span class="sd">            ``"instagram-story"``, ...) in any case (``"A4"`` is ``"a4"``), optionally followed by ``-landscape`` (long side across) or</span>
 <span class="sd">            ``-portrait`` (long side down).</span>
 
 <span class="sd">        Returns</span>
@@ -739,6 +743,7 @@
 <span class="sd">        """</span>
         <span class="n">page</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">page</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">name</span> <span class="o">=</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
             <span class="n">base</span> <span class="o">=</span> <span class="n">name</span>
             <span class="k">for</span> <span class="n">suffix</span> <span class="ow">in</span> <span class="p">(</span><span class="n">LANDSCAPE_SUFFIX</span><span class="p">,</span> <span class="n">PORTRAIT_SUFFIX</span><span class="p">):</span>
                 <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="n">suffix</span><span class="p">)</span> <span class="ow">and</span> <span class="n">SIZES</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">plugins</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>

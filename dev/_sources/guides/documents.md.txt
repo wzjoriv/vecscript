@@ -266,6 +266,9 @@ copy.place(50, 50)
 vs.show(icon, sheet)
 ```
 
+Groups and layouts take documents the same way (`vs.HStack(poster, card, gap=20)`), and
+`doc.scaled(2)` is a copy drawn twice as large; see [Pages side by side](layout.md#pages-side-by-side).
+
 Explicit ids keep their values, so give embedded drawings distinct ids if they are referenced.
 
 ## Attributes

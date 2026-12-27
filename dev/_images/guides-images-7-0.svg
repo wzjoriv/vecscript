@@ -1,29 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:vecscript="https://wzjoriv.github.io/vecscript/ns/2" width="848" height="200" viewBox="0 0 848 200" version="1.1">
   <g>
-    <svg x="0" y="0" width="200" height="141.6058" viewBox="-8.5 -8.5 137 97" version="1.1">
+    <svg x="0" y="0" width="200" height="141.6058" viewBox="-8.5 -8.5 137 97">
       <g>
-        <pattern id="s0500c1_pattern1" width="10" height="10" patternUnits="userSpaceOnUse">
+        <pattern id="s1429c8_pattern1" width="10" height="10" patternUnits="userSpaceOnUse">
           <circle cx="5" cy="5" r="3" fill="crimson"/>
         </pattern>
-        <rect x="0" y="0" width="120" height="80" fill="url(#s0500c1_pattern1) crimson" stroke="#bbbbbb" stroke-width="1"/>
+        <rect x="0" y="0" width="120" height="80" fill="url(#s1429c8_pattern1) crimson" stroke="#bbbbbb" stroke-width="1"/>
       </g>
     </svg>
-    <svg x="216" y="0" width="200" height="200" viewBox="-3.5 -3.5 67 67" version="1.1">
+    <svg x="216" y="0" width="200" height="200" viewBox="-3.5 -3.5 67 67">
       <defs>
-        <pattern id="s0500c1_pattern2" width="10" height="10" patternUnits="userSpaceOnUse">
+        <pattern id="s1429c8_pattern2" width="10" height="10" patternUnits="userSpaceOnUse">
           <circle cx="5" cy="5" r="3" fill="crimson"/>
         </pattern>
       </defs>
-      <circle cx="30" cy="30" r="25" fill="url(#s0500c1_pattern2) crimson" stroke="black"/>
+      <circle cx="30" cy="30" r="25" fill="url(#s1429c8_pattern2) crimson" stroke="black"/>
     </svg>
-    <svg x="432" y="0" width="200" height="200" viewBox="-3.5 -3.5 67 67" version="1.1">
+    <svg x="432" y="0" width="200" height="200" viewBox="-3.5 -3.5 67 67">
       <defs>
-        <clipPath id="s0500c1_clipPath1">
+        <clipPath id="s1429c8_clipPath1">
           <path d="M55 30 A25 25 0 0 1 5 30 A25 25 0 0 1 55 30 Z"/>
         </clipPath>
       </defs>
       <g>
-        <g clip-path="url(#s0500c1_clipPath1)">
+        <g clip-path="url(#s1429c8_clipPath1)">
           <g>
             <svg x="0" y="0" width="10" height="10" viewBox="0 0 10.0 10.0" version="1.1">
               <circle cx="5" cy="5" r="3" fill="crimson"/>
@@ -138,15 +138,15 @@
         <circle cx="30" cy="30" r="25" fill="none" stroke="black"/>
       </g>
     </svg>
-    <svg x="648" y="0" width="200" height="70" viewBox="0 0 200 70" version="1.1">
+    <svg x="648" y="0" width="200" height="70" viewBox="0 0 200 70">
       <defs>
-        <pattern id="s0500c1_pattern3" x="0" y="0" width="10" height="10" patternUnits="userSpaceOnUse">
+        <pattern id="s1429c8_pattern3" x="0" y="0" width="10" height="10" patternUnits="userSpaceOnUse">
           <image x="0" y="0" width="10" height="10" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAYAAACM/rhtAAAABHNCSVQICAgIfAhkiAAAAiRJREFUWIXtl79rU1EYht/35BZahKqkINjFJAYcOggOlRAEuypEnQTFwUERRZzFwU7+DU5FpauS0qFFEFGbWkFwDKQpDmoVmlgFMcXkvA4JKBg95+beuvQ+633Pdx6+w/lxgYSEhISdDaMMru89sltmpAToDIBDAvb3Pr0nWBXw0Njvc7nPr7/8V8G1XZP77PDQTRCXAAw74i3I3jWtzp3st5VP2y5YHyuetNIsydEw4yR9BXQh36iUw4wz3hMArI0Vb0uaCysHACRHCT5aTRdvKURjvIO1dOE8aR6EFes7qbUXc83KjFfWJ7SaLkwJZpFEEE2ti6QfKeFEtrn02JX1XGJej0sOAEgOWeKqV9YV6O7YYB1kpCPpDyQFNOMHNp6v/yvm7KBGgtOxywEAyQ5syRVzClrwbDxGfWqLp1wZpyClw/Ho9KkNHXVl3EtMum6KgfGp7X1QbweUWq6MzxJ/jEenL87aPh18E4PI36i6Ah4dxNNYVPrVJhZcGaegoXUWGRTT7kQXzDSWqxIW41H6Damc2Xz51hXz2sUBOjcEbEWW6iFgS2pf88l6CWYay1Vj7ZVoWr+gdDnfXHnnk/U+B3PNyoyA6cG1ugiYPthYuuebD/0IqKULJYD3B3nyG/JcbuPFfJhxoW+SfKNSplITArwnEjBPpSbCygERfzvX9hSOKTDHBU1CyIoc7xX9AKgu8FWqbZ9kNyvPosyTkJCQsJP5CZZAtJEwSHl5AAAAAElFTkSuQmCC"/>
         </pattern>
       </defs>
       <g vecscript:component="hstack" vecscript:params="{&quot;children&quot;:[{&quot;$child&quot;:[0]},{&quot;$child&quot;:[1]}],&quot;padding&quot;:5,&quot;gap&quot;:10}" vecscript:hash="1dfe8fb5d04dbba3">
         <image x="0" y="0" width="60" height="60" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAYAAACM/rhtAAAABHNCSVQICAgIfAhkiAAAAiRJREFUWIXtl79rU1EYht/35BZahKqkINjFJAYcOggOlRAEuypEnQTFwUERRZzFwU7+DU5FpauS0qFFEFGbWkFwDKQpDmoVmlgFMcXkvA4JKBg95+beuvQ+633Pdx6+w/lxgYSEhISdDaMMru89sltmpAToDIBDAvb3Pr0nWBXw0Njvc7nPr7/8V8G1XZP77PDQTRCXAAw74i3I3jWtzp3st5VP2y5YHyuetNIsydEw4yR9BXQh36iUw4wz3hMArI0Vb0uaCysHACRHCT5aTRdvKURjvIO1dOE8aR6EFes7qbUXc83KjFfWJ7SaLkwJZpFEEE2ti6QfKeFEtrn02JX1XGJej0sOAEgOWeKqV9YV6O7YYB1kpCPpDyQFNOMHNp6v/yvm7KBGgtOxywEAyQ5syRVzClrwbDxGfWqLp1wZpyClw/Ho9KkNHXVl3EtMum6KgfGp7X1QbweUWq6MzxJ/jEenL87aPh18E4PI36i6Ah4dxNNYVPrVJhZcGaegoXUWGRTT7kQXzDSWqxIW41H6Damc2Xz51hXz2sUBOjcEbEWW6iFgS2pf88l6CWYay1Vj7ZVoWr+gdDnfXHnnk/U+B3PNyoyA6cG1ugiYPthYuuebD/0IqKULJYD3B3nyG/JcbuPFfJhxoW+SfKNSplITArwnEjBPpSbCygERfzvX9hSOKTDHBU1CyIoc7xX9AKgu8FWqbZ9kNyvPosyTkJCQsJP5CZZAtJEwSHl5AAAAAElFTkSuQmCC" transform="translate(5 5)"/>
-        <rect x="0" y="0" width="120" height="60" fill="url(#s0500c1_pattern3)" transform="translate(75 5)"/>
+        <rect x="0" y="0" width="120" height="60" fill="url(#s1429c8_pattern3)" transform="translate(75 5)"/>
       </g>
     </svg>
   </g>

@@ -748,7 +748,7 @@
 <div class="viewcode-block" id="Svg.with_size">
 <a class="viewcode-back" href="../../../../../reference/elements.html#vecscript.model.elements.structure.Svg.with_size">[docs]</a>
     <span class="nd">@classmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">with_size</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="n">LengthLike</span><span class="p">,</span> <span class="n">height</span><span class="p">:</span> <span class="n">LengthLike</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">with_size</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="n">LengthLike</span><span class="p">,</span> <span class="n">height</span><span class="p">:</span> <span class="n">LengthLike</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">unit</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Create a root with a size and a matching viewBox.</span>
 
 <span class="sd">        Parameters</span>
@@ -757,6 +757,10 @@
 <span class="sd">            Size in user units, or lengths with a unit (``vs.mm(60)``, ``"60mm"``); the viewBox</span>
 <span class="sd">            is ``0 0 width height`` in the first side's unit (``0 0 60 40`` for ``"60mm"``,</span>
 <span class="sd">            ``"40mm"``) unless `view_box` is passed in `kwargs`.</span>
+<span class="sd">        unit : str, optional</span>
+<span class="sd">            The unit the viewBox counts in instead (``"px"``, ``"mm"``, ``"in"``, ``"pt"``, ``"cm"``):</span>
+<span class="sd">            ``"60mm"`` by ``"40mm"`` with ``unit="px"`` gets a viewBox about ``0 0 226.8 151.2``.</span>
+<span class="sd">            Defaults to None, the first side's unit.</span>
 <span class="sd">        **kwargs</span>
 <span class="sd">        Presentation, core and other SVG attributes in Python spelling.</span>
 
@@ -772,11 +776,25 @@
 <span class="sd">        '&lt;svg xmlns="http://www.w3.org/2000/svg" width="100" height="50" viewBox="0 0 100 50" version="1.1"/&gt;'</span>
 <span class="sd">        &gt;&gt;&gt; vs.Svg.with_size("60mm", "40mm").view_box</span>
 <span class="sd">        ViewBox(min_x=0, min_y=0, width=60.0, height=40.0)</span>
+<span class="sd">        &gt;&gt;&gt; vs.Svg.with_size("1in", "0.5in", unit="pt").view_box</span>
+<span class="sd">        ViewBox(min_x=0, min_y=0, width=72.0, height=36.0)</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        TypeError</span>
+<span class="sd">            If both `unit` and `view_box` are given.</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If `unit` is not an absolute length unit, or a side is relative (``"100%"``) with a `unit`.</span>
 <span class="sd">        """</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">...units.lengths</span><span class="w"> </span><span class="kn">import</span> <span class="n">Length</span>
 
         <span class="n">width</span><span class="p">,</span> <span class="n">height</span> <span class="o">=</span> <span class="p">(</span><span class="n">Length</span><span class="o">.</span><span class="n">from_string</span><span class="p">(</span><span class="n">side</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">side</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="n">side</span> <span class="k">for</span> <span class="n">side</span> <span class="ow">in</span> <span class="p">(</span><span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">))</span>
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">width</span><span class="p">,</span> <span class="n">Length</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">height</span><span class="p">,</span> <span class="n">Length</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">unit</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="s2">"view_box"</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"give either unit= or view_box=, not both"</span><span class="p">)</span>
+            <span class="n">sides</span> <span class="o">=</span> <span class="p">[</span><span class="n">side</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">side</span><span class="p">,</span> <span class="n">Length</span><span class="p">)</span> <span class="k">else</span> <span class="n">Length</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">side</span><span class="p">))</span> <span class="k">for</span> <span class="n">side</span> <span class="ow">in</span> <span class="p">(</span><span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">)]</span>
+            <span class="n">kwargs</span><span class="p">[</span><span class="s2">"view_box"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="o">*</span><span class="p">(</span><span class="n">_counted_in</span><span class="p">(</span><span class="n">side</span><span class="p">,</span> <span class="n">unit</span><span class="p">)</span> <span class="k">for</span> <span class="n">side</span> <span class="ow">in</span> <span class="n">sides</span><span class="p">))</span>
+        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">width</span><span class="p">,</span> <span class="n">Length</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">height</span><span class="p">,</span> <span class="n">Length</span><span class="p">):</span>
             <span class="n">first</span> <span class="o">=</span> <span class="n">width</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">width</span><span class="p">,</span> <span class="n">Length</span><span class="p">)</span> <span class="k">else</span> <span class="n">Length</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">width</span><span class="p">))</span>
             <span class="n">second</span> <span class="o">=</span> <span class="n">Length</span><span class="o">.</span><span class="n">from_string</span><span class="p">(</span><span class="n">height</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">first</span><span class="o">.</span><span class="n">unit</span><span class="p">)</span> <span class="k">if</span> <span class="n">first</span><span class="o">.</span><span class="n">absolute</span> <span class="k">else</span> <span class="n">Length</span><span class="o">.</span><span class="n">from_string</span><span class="p">(</span><span class="n">height</span><span class="p">)</span>
             <span class="n">kwargs</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="s2">"view_box"</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">first</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="n">second</span><span class="o">.</span><span class="n">value</span><span class="p">))</span>
@@ -910,6 +928,15 @@
                 <span class="k">return</span> <span class="n">child</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">Defs</span><span class="p">())</span></div>
 
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_counted_in</span><span class="p">(</span><span class="n">side</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">unit</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""*side* (a Length) as a number of *unit*, for a viewBox that counts in *unit*."""</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">round</span><span class="p">(</span><span class="n">side</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">unit</span><span class="p">)</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unit= takes an absolute length unit such as 'px', 'mm' or 'in', and sides with "</span>
+                         <span class="sa">f</span><span class="s2">"absolute sizes: </span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
 </pre></div>
         </article>
       </div>

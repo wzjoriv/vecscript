@@ -658,6 +658,34 @@ print([child.tag for child in row])
 vs.show(badge, row)
 ```
 
+### Pages side by side
+
+A document in a layout or group is one piece the size of its page, so finished pages compose into a
+sheet. `doc.scaled(k)` is a copy drawn `k` times larger (or smaller), showing the same area, and the placed
+page answers `right_of`, `below` and the other placement methods like any element:
+
+```python
+import vecscript as vs
+
+poster = vs.Document(120, 160)
+poster.rect(0, 0, 120, 160, fill="steelblue")
+poster.text("Poster", font_size=18, fill="white").place(poster.view_box.center)
+
+card = vs.Document(100, 60)
+card.rect(0, 0, 100, 60, fill="tomato")
+card.text("Card", font_size=14, fill="white").place(card.view_box.center)
+
+sheet = vs.Document()
+placed_poster = sheet.add(poster)
+small_card = sheet.add(card.scaled(0.5))
+small_card.right_of(placed_poster, gap=10, align="top")
+large_card = sheet.add(card.scaled(1.5))
+large_card.below(placed_poster, gap=10, align="left")
+sheet
+```
+
+`vs.HStack(poster, card, gap=20)` lines pages up the same way.
+
 A nested `<svg>` is placed by its `x` and `y` (SVG 1.1 gives it no transform) and measured by its
 viewport. When pixels are wanted instead, `doc.to_image(scale=2)` is a picture of the page, sized to
 the page in user units.

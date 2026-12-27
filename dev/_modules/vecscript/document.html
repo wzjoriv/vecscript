@@ -543,13 +543,20 @@
 <span class="sd">    ----------</span>
 <span class="sd">    width, height : float or Length, optional</span>
 <span class="sd">        Canvas size; a matching ``viewBox`` is added unless one is given.</span>
-<span class="sd">        Defaults to None, which sizes the canvas from the content on output.</span>
+<span class="sd">        Defaults to None, which sizes the canvas from the content on output. A named size alone</span>
+<span class="sd">        (``Document("a4")``) is read as `size`.</span>
 <span class="sd">    size : str, PageSize or tuple, optional</span>
 <span class="sd">        A ``(width, height)`` pair of numbers, lengths or length text (``(800, 600)``,</span>
 <span class="sd">        ``(vs.mm(210), "297mm")``), a :class:`~vecscript.PageSize` (``vs.sizes.a4``), or a named size instead of `width` and `height`: ``"a4"``, ``"letter"``,</span>
 <span class="sd">        ``"slide-16:9"``, ``"instagram-post"``, ... (see :data:`~vecscript.sizes`), with</span>
 <span class="sd">        ``-landscape`` or ``-portrait`` appended to turn it. Paper sizes are in millimeters or</span>
 <span class="sd">        inches, so the ``viewBox`` counts in those units. Defaults to None.</span>
+<span class="sd">    unit : str, optional</span>
+<span class="sd">        The unit the drawing counts in, whatever unit the page size is in: ``Document("a4", unit="px")`` is</span>
+<span class="sd">        an A4 page whose ``viewBox`` is about 793.7 by 1122.5 CSS pixels, and ``Document(800, 600,</span>
+<span class="sd">        unit="mm")`` a screen-sized page drawn in millimeters. An absolute length unit: ``"px"``, ``"mm"``,</span>
+<span class="sd">        ``"cm"``, ``"in"``, ``"pt"``, ... Defaults to None, the unit of the size (millimeters for ``"a4"``,</span>
+<span class="sd">        user units for plain numbers).</span>
 <span class="sd">    root : Svg, optional</span>
 <span class="sd">        Use an existing root instead of creating one. Defaults to None.</span>
 <span class="sd">    theme : Theme or str, optional</span>
@@ -574,9 +581,10 @@
 <span class="sd">    ------</span>
 <span class="sd">    TypeError</span>
 <span class="sd">        If `size` is given together with `width` or `height`, or is not a name, a PageSize or a</span>
-<span class="sd">        ``(width, height)`` pair.</span>
+<span class="sd">        ``(width, height)`` pair; or if `unit` is given with a `view_box` or a `root`.</span>
 <span class="sd">    ValueError</span>
-<span class="sd">        If `size` is not a registered name.</span>
+<span class="sd">        If `size` is not a registered name, or `unit` is given without a size or is not an absolute</span>
+<span class="sd">        length unit.</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
@@ -608,10 +616,14 @@
 <span class="sd">    &gt;&gt;&gt; page = Document(size="a4")</span>
 <span class="sd">    &gt;&gt;&gt; page.root.get("width"), page.view_box.width</span>
 <span class="sd">    (Length(value=210.0, unit=&lt;Unit.MM: 'mm'&gt;), 210.0)</span>
+<span class="sd">    &gt;&gt;&gt; screen_units = Document("a4", unit="px")</span>
+<span class="sd">    &gt;&gt;&gt; screen_units.width, screen_units.view_box.width</span>
+<span class="sd">    (Length(value=210.0, unit=&lt;Unit.MM: 'mm'&gt;), 793.700787)</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">width</span><span class="p">:</span> <span class="n">LengthLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">height</span><span class="p">:</span> <span class="n">LengthLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span>
-                 <span class="n">size</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">PageSize</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">LengthLike</span><span class="p">,</span> <span class="n">LengthLike</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">root</span><span class="p">:</span> <span class="n">Svg</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">theme</span><span class="p">:</span> <span class="n">Theme</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                 <span class="n">size</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">PageSize</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">LengthLike</span><span class="p">,</span> <span class="n">LengthLike</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">unit</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+                 <span class="n">root</span><span class="p">:</span> <span class="n">Svg</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">theme</span><span class="p">:</span> <span class="n">Theme</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
                  <span class="n">color_scheme</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">background</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">|</span> <span class="n">PaintLike</span> <span class="o">|</span> <span class="n">Role</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
                  <span class="n">link_target</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">.model.theme.plain</span><span class="w"> </span><span class="kn">import</span> <span class="n">release_plain</span>
@@ -619,14 +631,20 @@
         <span class="kn">from</span><span class="w"> </span><span class="nn">.model.theme.sheet</span><span class="w"> </span><span class="kn">import</span> <span class="n">release_role_filters</span><span class="p">,</span> <span class="n">sheet_theme</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">.model.theme.theme</span><span class="w"> </span><span class="kn">import</span> <span class="n">Theme</span><span class="p">,</span> <span class="n">set_document_theme</span>
 
+        <span class="k">if</span> <span class="n">size</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">height</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">_names_size</span><span class="p">(</span><span class="n">width</span><span class="p">):</span>
+            <span class="n">size</span><span class="p">,</span> <span class="n">width</span> <span class="o">=</span> <span class="n">width</span><span class="p">,</span> <span class="kc">None</span>  <span class="c1"># type: ignore[assignment]</span>
         <span class="k">if</span> <span class="n">size</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">width</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">height</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"give either size= or width and height, not both"</span><span class="p">)</span>
             <span class="n">width</span><span class="p">,</span> <span class="n">height</span> <span class="o">=</span> <span class="n">size</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">size</span><span class="p">,</span> <span class="p">(</span><span class="nb">tuple</span><span class="p">,</span> <span class="nb">list</span><span class="p">))</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">size</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span> <span class="k">else</span> <span class="n">resolve_size</span><span class="p">(</span><span class="n">size</span><span class="p">)</span><span class="o">.</span><span class="n">lengths</span>  <span class="c1"># noqa: PLR2004</span>
         <span class="n">opened</span> <span class="o">=</span> <span class="n">root</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">unit</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="p">(</span><span class="n">root</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">width</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">height</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">root</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"unit= sets the drawing unit of a new page; it takes no root="</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"unit= needs a page size: give width and height or size="</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">root</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">width</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">height</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">root</span> <span class="o">=</span> <span class="n">Svg</span><span class="o">.</span><span class="n">with_size</span><span class="p">(</span><span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+                <span class="n">root</span> <span class="o">=</span> <span class="n">Svg</span><span class="o">.</span><span class="n">with_size</span><span class="p">(</span><span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="n">unit</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="n">root</span> <span class="o">=</span> <span class="n">Svg</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="n">height</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
@@ -893,6 +911,21 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">._internal._namespace</span><span class="w"> </span><span class="kn">import</span> <span class="n">public_dir</span> <span class="k">as</span> <span class="n">_public_dir</span>  <span class="c1"># noqa: E402</span>
 
 <span class="fm">__dir__</span> <span class="o">=</span> <span class="n">_public_dir</span><span class="p">(</span><span class="nb">globals</span><span class="p">())</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_names_size</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether *value*, given alone as the width, is a page size (a PageSize or a name such as ``"a4"``)."""</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">.model.units.lengths</span><span class="w"> </span><span class="kn">import</span> <span class="n">Length</span>
+
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">PageSize</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">Length</span><span class="o">.</span><span class="n">from_string</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">return</span> <span class="kc">False</span>
 </pre></div>
         </article>
       </div>

@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="632" height="200" viewBox="0 0 632 200" version="1.1">
   <g>
-    <svg x="0" y="0" width="200" height="200" viewBox="-3 -3 26 26" version="1.1">
+    <svg x="0" y="0" width="200" height="200" viewBox="-3 -3 26 26">
       <circle cx="10" cy="10" r="5" opacity="0.1"/>
     </svg>
-    <svg x="216" y="0" width="200" height="200" viewBox="-3 -3 26 26" version="1.1">
+    <svg x="216" y="0" width="200" height="200" viewBox="-3 -3 26 26">
       <circle cx="10" cy="10" r="5" opacity="0.4"/>
     </svg>
-    <svg x="432" y="0" width="200" height="200" viewBox="-3 -3 26 26" version="1.1">
+    <svg x="432" y="0" width="200" height="200" viewBox="-3 -3 26 26">
       <circle cx="10" cy="10" r="5" opacity="0.9"/>
     </svg>
   </g>

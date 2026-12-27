@@ -1,20 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="456" height="110" viewBox="0 0 456 110" version="1.1">
-  <style id="s6917fd_vecscript-theme" type="text/css">.s6917fd_role-background { fill:#ffffff;stroke:none }
-.s6917fd_role-box { fill:#f4f6f8;stroke:#bcbfc2;stroke-width:1px }
-.s6917fd_role-shape { fill:#0f766e;stroke:none }
-.s6917fd_role-title { fill:#0f766e;stroke:none;font-family:Helvetica, Arial, 'DejaVu Sans', sans-serif;font-size:24px;font-weight:700 }</style>
   <g>
-    <svg x="0" y="0" width="220" height="110" viewBox="0 0 220 110" version="1.1">
-      <rect x="0" y="0" width="220" height="110" data-vecscript-background="true" class="s6917fd_role-background" fill="#ffffff" stroke="none"/>
-      <rect x="16" y="16" width="110" height="78" rx="8" class="s6917fd_role-box" fill="#f4f6f8" stroke="#bcbfc2" stroke-width="1px"/>
-      <circle cx="170" cy="55" r="30" class="s6917fd_role-shape" fill="#0f766e" stroke="none"/>
-      <text x="30" y="60" class="s6917fd_role-title" fill="#0f766e" stroke="none" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="24px" font-weight="700">Duo</text>
+    <svg x="0" y="0" width="220" height="110" viewBox="0 0 220 110">
+      <rect x="0" y="0" width="220" height="110" data-vecscript-background="true" style="fill:#fbf7ef;stroke:none" fill="#fbf7ef" stroke="none"/>
+      <rect x="16" y="16" width="110" height="78" rx="8" style="fill:#f3ecdf;stroke:#c1bcb3;stroke-width:1px" fill="#f3ecdf" stroke="#c1bcb3" stroke-width="1px"/>
+      <circle cx="170" cy="55" r="30" style="fill:#8c4a2f;stroke:none" fill="#8c4a2f" stroke="none"/>
+      <text x="30" y="60" style="fill:#8c4a2f;stroke:none;font-family:Georgia, 'Times New Roman', serif;font-size:24px;font-weight:700" fill="#8c4a2f" stroke="none" font-family="Georgia, 'Times New Roman', serif" font-size="24px" font-weight="700">Duo</text>
     </svg>
-    <svg x="236" y="0" width="220" height="110" viewBox="0 0 220 110" version="1.1">
-      <rect x="0" y="0" width="220" height="110" data-vecscript-background="true" class="s6917fd_role-background" fill="#ffffff" stroke="none"/>
-      <rect x="16" y="16" width="110" height="78" rx="8" class="s6917fd_role-box" fill="#f4f6f8" stroke="#bcbfc2" stroke-width="1px"/>
-      <circle cx="170" cy="55" r="30" class="s6917fd_role-shape" fill="#0f766e" stroke="none"/>
-      <text x="30" y="60" class="s6917fd_role-title" fill="#0f766e" stroke="none" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="24px" font-weight="700">Duo Night</text>
+    <svg x="236" y="0" width="220" height="110" viewBox="0 0 220 110">
+      <defs/>
+      <rect x="0" y="0" width="220" height="110" data-vecscript-background="true" style="fill:#24201b;stroke:none" fill="#24201b" stroke="none"/>
+      <rect x="16" y="16" width="110" height="78" rx="8" style="fill:#2f2a23;stroke:#3c3a36;stroke-width:1px" fill="#2f2a23" stroke="#3c3a36" stroke-width="1px"/>
+      <circle cx="170" cy="55" r="30" style="fill:#e0a37a;stroke:none" fill="#e0a37a" stroke="none"/>
+      <text x="30" y="60" style="fill:#e0a37a;stroke:none;font-family:Helvetica, Arial, 'DejaVu Sans', sans-serif;font-size:24px;font-weight:700" fill="#e0a37a" stroke="none" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="24px" font-weight="700">Duo Night</text>
     </svg>
   </g>
 </svg>

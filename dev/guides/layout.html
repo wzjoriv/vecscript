@@ -1353,6 +1353,34 @@ objects with <code class="docutils literal notranslate"><span class="pre">_repr_
 <figure class="snippet-result align-default">
 <img alt="What the code above draws" src="../_images/guides-layout-24-0.svg" />
 </figure>
+<section id="pages-side-by-side">
+<h3>Pages side by side<a class="headerlink" href="#pages-side-by-side" title="Link to this heading">¶</a></h3>
+<p>A document in a layout or group is one piece the size of its page, so finished pages compose into a
+sheet. <code class="docutils literal notranslate"><span class="pre">doc.scaled(k)</span></code> is a copy drawn <code class="docutils literal notranslate"><span class="pre">k</span></code> times larger (or smaller), showing the same area, and the placed
+page answers <code class="docutils literal notranslate"><span class="pre">right_of</span></code>, <code class="docutils literal notranslate"><span class="pre">below</span></code> and the other placement methods like any element:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">vecscript</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">vs</span>
+
+<span class="n">poster</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">Document</span><span class="p">(</span><span class="mi">120</span><span class="p">,</span> <span class="mi">160</span><span class="p">)</span>
+<span class="n">poster</span><span class="o">.</span><span class="n">rect</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="s2">"steelblue"</span><span class="p">)</span>
+<span class="n">poster</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="s2">"Poster"</span><span class="p">,</span> <span class="n">font_size</span><span class="o">=</span><span class="mi">18</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="s2">"white"</span><span class="p">)</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="n">poster</span><span class="o">.</span><span class="n">view_box</span><span class="o">.</span><span class="n">center</span><span class="p">)</span>
+
+<span class="n">card</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">Document</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="mi">60</span><span class="p">)</span>
+<span class="n">card</span><span class="o">.</span><span class="n">rect</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="s2">"tomato"</span><span class="p">)</span>
+<span class="n">card</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="s2">"Card"</span><span class="p">,</span> <span class="n">font_size</span><span class="o">=</span><span class="mi">14</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="s2">"white"</span><span class="p">)</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="n">card</span><span class="o">.</span><span class="n">view_box</span><span class="o">.</span><span class="n">center</span><span class="p">)</span>
+
+<span class="n">sheet</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">Document</span><span class="p">()</span>
+<span class="n">placed_poster</span> <span class="o">=</span> <span class="n">sheet</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">poster</span><span class="p">)</span>
+<span class="n">small_card</span> <span class="o">=</span> <span class="n">sheet</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">card</span><span class="o">.</span><span class="n">scaled</span><span class="p">(</span><span class="mf">0.5</span><span class="p">))</span>
+<span class="n">small_card</span><span class="o">.</span><span class="n">right_of</span><span class="p">(</span><span class="n">placed_poster</span><span class="p">,</span> <span class="n">gap</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">align</span><span class="o">=</span><span class="s2">"top"</span><span class="p">)</span>
+<span class="n">large_card</span> <span class="o">=</span> <span class="n">sheet</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">card</span><span class="o">.</span><span class="n">scaled</span><span class="p">(</span><span class="mf">1.5</span><span class="p">))</span>
+<span class="n">large_card</span><span class="o">.</span><span class="n">below</span><span class="p">(</span><span class="n">placed_poster</span><span class="p">,</span> <span class="n">gap</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">align</span><span class="o">=</span><span class="s2">"left"</span><span class="p">)</span>
+<span class="n">sheet</span>
+</pre></div>
+</div>
+<figure class="snippet-result align-default">
+<img alt="What the code above draws" src="../_images/guides-layout-25-0.svg" />
+</figure>
+<p><code class="docutils literal notranslate"><span class="pre">vs.HStack(poster,</span> <span class="pre">card,</span> <span class="pre">gap=20)</span></code> lines pages up the same way.</p>
 <p>A nested <code class="docutils literal notranslate"><span class="pre">&lt;svg&gt;</span></code> is placed by its <code class="docutils literal notranslate"><span class="pre">x</span></code> and <code class="docutils literal notranslate"><span class="pre">y</span></code> (SVG 1.1 gives it no transform) and measured by its
 viewport. When pixels are wanted instead, <code class="docutils literal notranslate"><span class="pre">doc.to_image(scale=2)</span></code> is a picture of the page, sized to
 the page in user units.</p>
@@ -1369,7 +1397,7 @@ up). The box is a <code class="docutils literal notranslate"><span class="pre">B
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/guides-layout-25-0.svg"><img alt="What the code above draws" src="../_images/guides-layout-25-0.svg" style="width: 160px;" />
+<a class="reference internal image-reference" href="../_images/guides-layout-26-0.svg"><img alt="What the code above draws" src="../_images/guides-layout-26-0.svg" style="width: 160px;" />
 </a>
 </figure>
 <p>Fitted into the dashed box, it shrinks to the box’s width and sits centered in it:</p>
@@ -1382,9 +1410,10 @@ up). The box is a <code class="docutils literal notranslate"><span class="pre">B
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/guides-layout-26-0.svg"><img alt="What the code above draws" src="../_images/guides-layout-26-0.svg" style="width: 160px;" />
+<a class="reference internal image-reference" href="../_images/guides-layout-27-0.svg"><img alt="What the code above draws" src="../_images/guides-layout-27-0.svg" style="width: 160px;" />
 </a>
 </figure>
+</section>
 </section>
 <section id="seeing-the-boxes">
 <h2>Seeing the boxes<a class="headerlink" href="#seeing-the-boxes" title="Link to this heading">¶</a></h2>
@@ -1406,7 +1435,7 @@ nothing of it is saved unless you add it to the document yourself.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/guides-layout-27-0.svg" />
+<img alt="What the code above draws" src="../_images/guides-layout-28-0.svg" />
 </figure>
 <p>The overlay is a snapshot: take a new one after changing the layout. For the outlines of plain shapes,
 <code class="docutils literal notranslate"><span class="pre">doc.wireframe(bounds=True)</span></code> draws every shape’s box (<a class="reference internal" href="show.html#seeing-the-geometry"><span class="std std-ref">See your drawing</span></a>).</p>
@@ -1444,7 +1473,7 @@ with <code class="docutils literal notranslate"><span class="pre">vs.Layout</spa
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/guides-layout-28-0.svg" />
+<img alt="What the code above draws" src="../_images/guides-layout-29-0.svg" />
 </figure>
 </section>
 <section id="output-and-export">
@@ -1579,7 +1608,10 @@ plain groups. PDF, PowerPoint, PNG and every other <a class="reference internal"
 <li><a class="reference internal" href="#text-sizes">Text sizes</a></li>
 <li><a class="reference internal" href="#units">Units</a></li>
 <li><a class="reference internal" href="#layout-order-and-drawing-order">Layout order and drawing order</a></li>
-<li><a class="reference internal" href="#figures-graphs-pictures-and-documents">Figures, graphs, pictures and documents</a></li>
+<li><a class="reference internal" href="#figures-graphs-pictures-and-documents">Figures, graphs, pictures and documents</a><ul>
+<li><a class="reference internal" href="#pages-side-by-side">Pages side by side</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#seeing-the-boxes">Seeing the boxes</a></li>
 <li><a class="reference internal" href="#your-own-layout">Your own layout</a></li>
 <li><a class="reference internal" href="#output-and-export">Output and export</a></li>
