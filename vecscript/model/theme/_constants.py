@@ -30,7 +30,6 @@ __all__ = [
     "COMPUTED_COLORS",
     "CONDITIONAL",
     "CSS_COLOR_WORDS",
-    "CSS_FILTER_FUNCTIONS",
     "DATA_LENGTH_RE",
     "DARK_HOSTS",
     "DARK_KEYS",
@@ -267,8 +266,6 @@ EXTRA_ROLE_PROPERTIES: Final = frozenset({"paint-order", "vector-effect", "mix-b
 MOTION_PROPERTIES: Final = frozenset({"transition", "animation"}) | {
     f"{base}-{part}" for base in ("transition", "animation")
     for part in ("property", "duration", "delay", "timing-function", "name", "iteration-count", "direction")}
-CSS_FILTER_FUNCTIONS: Final = frozenset({"blur", "brightness", "contrast", "drop-shadow", "grayscale", "hue-rotate",
-                                         "invert", "opacity", "saturate", "sepia"})
 UNSAFE_VALUE_RE: Final = re.compile(r"[{};<>@\x5c]|/\*|\*/|[\x00-\x1f]")
 #: ``extends`` values ending in this name a theme file (relative to the extending file) instead of a registered theme.
 THEME_FILE_SUFFIX = ".toml"
