@@ -269,4 +269,5 @@ class TestConvertingProperties:
         doc = vs.Document.from_string(
             '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0L1 1" transform="rotate(3)"/></svg>')
         path = doc.find("path")
+        assert isinstance(path, vs.Path)
         assert isinstance(path.attributes["d"], str) and path.d.svg_value() == "M0 0 L1 1"

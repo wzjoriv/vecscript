@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+from typing import Literal
 
 import pytest
 
@@ -564,7 +565,8 @@ def test_fit_takes_a_document_page_and_a_view_box() -> None:
 class TestMirror:
     def test_axis_words_mirror_a_copy_like_the_flips(self):
         shape = vs.Rect(10, 10, 40, 20)
-        for axis, flip in (("x", "flip_x"), ("y", "flip_y")):
+        axes: tuple[tuple[Literal["x", "y"], str], ...] = (("x", "flip_x"), ("y", "flip_y"))
+        for axis, flip in axes:
             copy = shape.mirror(axis, about=(100, 0))
             expected = getattr(shape.clone(), flip)(about=(100, 0))
             assert copy is not shape and copy.bbox == expected.bbox
