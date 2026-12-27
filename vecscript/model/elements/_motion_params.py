@@ -71,10 +71,14 @@ def _start_on(animations: list[Element], source: Element, event: str) -> None:
     from ._motion_events import EventStart, _seconds, play_back
 
     back = EVENTS.get(event).back_event is not None
+    span = max((_seconds(animation.get("begin")) + _seconds(animation.get("dur")) for animation in animations),
+               default=0.0)
     for animation in animations:
         animation.attributes["begin"] = EventStart(source, event, _seconds(animation.get("begin")))
+        if animation.get("end") is not None:
+            animation.attributes["end"] = EventStart(source, event, _seconds(animation.get("end")))
         if back:
-            play_back(animation, EventStart(source, event, back=True))
+            play_back(animation, EventStart(source, event, back=True), span)
 
 
 def _same_trigger(a: tuple[Element, str] | None, b: tuple[Element, str] | None) -> bool:

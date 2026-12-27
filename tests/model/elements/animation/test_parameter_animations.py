@@ -204,3 +204,87 @@ def test_a_parameter_tween_in_a_fresh_process_loads_its_player():
             "print('animate' in vs.Document(bars).to_string())")
     result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
     assert result.stdout.split() == ["True"]
+
+
+@pytest.fixture
+def load_class() -> Iterator[type[vs.Group]]:
+    @vs.component("test.anim.load")
+    class Load(vs.Group):
+        value: float = 0.3
+        width: float = 80
+
+        def draw(self) -> dict[str, vs.Element]:
+            return {"track": vs.rect(0, 0, self.width, 8, fill="#e2e8f0"),
+                    "bar": vs.rect(0, 0, self.width * self.value, 8, fill="teal"),
+                    "label": vs.text(f"{self.value:.0%}", x=self.width + 4, y=8, font_size=8)}
+
+    yield Load
+    vs.registry.component.unregister("test.anim.load")
+
+
+def _shown_labels(doc: vs.Document, seconds: float, events: list | None = None) -> list[str]:
+    frame = doc.snapshot(seconds, events=events or [])
+    return [text.text_content for text in frame.root.find_all(vs.Text)
+            if str(text.get("visibility", "visible")) != "hidden"]
+
+
+def _written_labels(doc: vs.Document) -> list[tuple[str | None, list[tuple[str, str | None, str | None]]]]:
+    from xml.etree import ElementTree
+
+    svg = "{http://www.w3.org/2000/svg}"
+    root = ElementTree.fromstring(doc.to_string().encode())
+    return [(node.get("visibility"), [(s.get("begin"), s.get("end"), s.get("to")) for s in node.iter(f"{svg}set")])
+            for node in root.iter(f"{svg}text")]
+
+
+@pytest.mark.parametrize("event", ["hover", "click"])
+def test_event_tween_shows_only_the_first_frame_until_the_event(load_class: type[vs.Group], event: str) -> None:
+    doc = vs.Document(120, 20)
+    doc.add(load_class(0.3)).animate.on(event).value(1.0, 0.4)
+    written = _written_labels(doc)
+    assert len(written) > 2
+    assert written[0][0] is None and all(shown == "hidden" for shown, _ in written[1:])
+    assert _shown_labels(doc, 0) == _shown_labels(doc, 5) == ["30%"]
+
+
+def test_event_tween_frames_each_end_at_the_next_frame(load_class: type[vs.Group]) -> None:
+    doc = vs.Document(120, 20)
+    card = doc.add(load_class(0.3))
+    card.animate.on("click").value(1.0, 0.4)
+    for _, sets in _written_labels(doc)[1:-1]:
+        (begin, end, _), = sets
+        assert begin.startswith(f"{card.id}.click+") and end.startswith(f"{card.id}.click+")
+    click = [(card.id, "click", 1.0)]
+    assert _shown_labels(doc, 1.2, click) == ["65%"]
+    assert _shown_labels(doc, 2, click) == ["100%"]
+
+
+def test_hover_tween_frames_play_back_on_mouseout(load_class: type[vs.Group]) -> None:
+    doc = vs.Document(120, 20)
+    card = doc.add(load_class(0.3))
+    card.animate.on("hover").value(1.0, 0.4)
+    for _, sets in _written_labels(doc)[1:-1]:
+        forward, back = sets
+        assert forward[1].endswith(f";{card.id}.mouseout")
+        assert back[0].startswith(f"{card.id}.mouseout") and back[1].endswith(f";{card.id}.mouseover")
+    hover = [(card.id, "mouseover", 1.0), (card.id, "mouseout", 2.0)]
+    assert _shown_labels(doc, 1.2, hover) == ["65%"]
+    assert _shown_labels(doc, 1.9, hover) == ["100%"]
+    assert _shown_labels(doc, 2.25, hover) == ["53%"]
+    assert _shown_labels(doc, 3, hover) == ["30%"]
+
+
+def test_clock_tween_shows_the_first_frame_at_the_start(load_class: type[vs.Group]) -> None:
+    doc = vs.Document(120, 20)
+    doc.add(load_class(0.3)).animate.value(1.0, 0.4)
+    assert _shown_labels(doc, 0) == ["30%"]
+    assert _shown_labels(doc, 0.2) == ["65%"]
+    assert _shown_labels(doc, 1) == ["100%"]
+
+
+def test_event_tween_renders_like_the_component_at_rest(load_class: type[vs.Group]) -> None:
+    np = pytest.importorskip("numpy")
+    animated, plain = vs.Document(120, 20), vs.Document(120, 20)
+    animated.add(load_class(0.3)).animate.on("hover").value(1.0, 0.4)
+    plain.add(load_class(0.3))
+    assert np.array_equal(np.asarray(animated.rasterize()), np.asarray(plain.rasterize()))

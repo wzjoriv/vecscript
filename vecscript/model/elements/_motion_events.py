@@ -191,10 +191,13 @@ class Triggered:
         return self
 
 
-def play_back(animation: Element, begin: EventStart) -> None:
+def play_back(animation: Element, begin: EventStart, span: float | None = None) -> None:
     """Undo *animation* when *begin* happens, by ending it there or adding a sibling that plays it back.
 
-    A ``<set>`` and a repeating animation stop there. A plain animation is played back as a to-animation of
+    A ``<set>`` and a repeating animation stop there, keeping any end of their own. Given *span*, the
+    length of the forward run, a ``<set>`` that holds over a window of that run also holds over the
+    mirrored window after *begin*, until the forward event starts the run again, so frames switched by
+    visibility play back in reverse. A plain animation is played back as a to-animation of
     its first value, so it leaves from wherever the forward one got to. An additive or motion-path one
     holds its last keyframe until *begin* (for up to ``PLAY_BACK_HOLD`` seconds), then stops and plays its
     keyframes in reverse from the end; that reverse leaves nothing behind and stops when the forward one
@@ -206,6 +209,8 @@ def play_back(animation: Element, begin: EventStart) -> None:
         A SMIL animation started by an event, already in its parent.
     begin : EventStart
         The event that plays it back.
+    span : float, optional
+        Seconds the forward run lasts, for mirroring a ``<set>``. Defaults to None (a ``<set>`` only stops).
 
     Examples
     --------
@@ -221,7 +226,10 @@ def play_back(animation: Element, begin: EventStart) -> None:
     additive = str(animation.get("additive", "replace")) == "sum" or animation.get("by") is not None
     repeats = str(animation.get("repeatCount", "1")) not in ("1", "1.0") or animation.get("repeatDur") is not None
     if parent is None or animation.tag == "set" or repeats:
-        animation.update(end=begin, fill="remove")
+        own = animation.get("end")
+        animation.update(end=begin if own is None else _EventTimes((own, begin)), fill="remove")
+        if parent is not None and animation.tag == "set" and span is not None:
+            _mirror_set(animation, begin, span)
         return
     if additive or animation.tag == "animateMotion":
         animation.update(end=begin, fill="remove")
@@ -253,6 +261,59 @@ def play_back(animation: Element, begin: EventStart) -> None:
     parent.insert(parent.children.index(animation) + 1, reverse)
     if additive and keyframes is not None:
         _hold(animation, keyframes)
+
+
+@dataclass(frozen=True)
+class _EventTimes:
+    """Several SMIL ``begin`` or ``end`` values, the first to happen counting: ``key.mouseover+1s;key.mouseout``.
+
+    Parameters
+    ----------
+    times : tuple
+        The values, each an :class:`EventStart` or a clock value.
+
+    Examples
+    --------
+    >>> import vecscript as vs
+    >>> key = vs.rect(0, 0, 1, 1, id="key")
+    >>> str(_EventTimes((EventStart(key, "hover", 1.0), EventStart(key, "hover", back=True))))
+    'key.mouseover+1s;key.mouseout'
+    """
+
+    times: tuple[Any, ...]
+
+    def svg_value(self, precision: int = DEFAULT_PRECISION) -> str:
+        """The values joined by ``;``."""
+        return ";".join(time.svg_value(precision) if isinstance(time, (EventStart, _EventTimes)) else str(time)
+                        for time in self.times)
+
+    def __str__(self) -> str:
+        return self.svg_value()
+
+
+def _mirror_set(animation: Element, back: EventStart, span: float) -> None:
+    """Add a copy of the ``<set>`` *animation* holding over its forward window mirrored after *back*."""
+    forward, parent = animation.get("begin"), animation.parent
+    if not isinstance(forward, EventStart) or parent is None:
+        return
+    start = forward.offset
+    stop = min(span, _first_end(animation, span))
+    if stop <= start:
+        return
+    again = EventStart(forward.source, forward.event, 0.0)
+    reverse = animation.clone()
+    reverse.update(begin=EventStart(back.source, back.event, span - stop, back=True),
+                   end=_EventTimes((EventStart(back.source, back.event, span - start, back=True), again))
+                   if start > 0 else again, fill="remove")
+    parent.insert(parent.children.index(animation) + 1, reverse)
+
+
+def _first_end(animation: Element, span: float) -> float:
+    """Seconds into the forward run where *animation* ended before it learned the playing-back event."""
+    end = animation.get("end")
+    if isinstance(end, _EventTimes) and isinstance(end.times[0], EventStart):
+        return end.times[0].offset
+    return span
 
 
 def _hold(animation: Element, keyframes: list[str]) -> None:
