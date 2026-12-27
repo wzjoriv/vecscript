@@ -10,6 +10,7 @@ from typing import Any
 
 from ...document import Document
 from ...model.elements.core import Element
+from ._theme_key import theme_applied
 
 __all__ = ["arguments", "draw", "morph"]
 
@@ -34,10 +35,11 @@ def draw(function: Callable[..., Any], kwargs: Mapping[str, Any]) -> Document:
 
     A function whose first parameter is not a control receives a new :class:`~vecscript.Document` there, as
     project entries do; it may draw into it and return nothing. A returned element is placed in a document
-    sized to its content.
+    sized to its content. :class:`~vecscript.tools.widgets.ThemeKey` values vary the theme around the call.
     """
-    page = Document() if _takes_document(function, kwargs) else None
-    result = function(page, **kwargs) if page is not None else function(**kwargs)
+    with theme_applied(kwargs) as plain:
+        page = Document() if _takes_document(function, plain) else None
+        result = function(page, **plain) if page is not None else function(**plain)
     if isinstance(result, Document):
         return result
     if isinstance(result, Element):

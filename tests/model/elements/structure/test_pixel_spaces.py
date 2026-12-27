@@ -247,3 +247,18 @@ def test_plain_cmyk_tiff_reopens_as_cmyk():
     pixels = Pixels.from_array(np.full((1, 2, 4), 0.5), space="cmyk", alpha=0.5)
     opened = Pixels.decode(pixels.encode("tiff"))
     assert opened.color.space == "cmyk" and opened.alpha == pytest.approx(0.5, abs=0.01)
+
+
+@pytest.mark.parametrize("given", ["coated-cmyk", "bytes", "profile", "path"])
+def test_profile_takes_every_profile_like(given, cmyk_profile, tmp_path):
+    from lcms2 import Profile
+
+    cmyk = np.random.default_rng(5).random((2, 3, 4))
+    profile = {"coated-cmyk": "coated-cmyk", "bytes": cmyk_profile, "profile": Profile.from_bytes(cmyk_profile),
+               "path": tmp_path / "press.icc"}[given]
+    if given == "path":
+        profile.write_bytes(cmyk_profile)
+    img = vs.Image(cmyk, profile=profile)
+    assert img.channels == 4
+    assert img.to_array(profile=profile).shape == (2, 3, 4)
+    assert Pixels.from_array(cmyk, profile=profile).to_array().shape == (2, 3, 4)

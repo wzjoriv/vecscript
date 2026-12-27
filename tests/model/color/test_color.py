@@ -185,7 +185,7 @@ def test_system_colors_parse_case_insensitively_and_keep_their_name():
 
 def test_a_color_array_previews_as_text_not_an_error() -> None:
     colormap = vs.Color(["red", "green", "blue"])
-    assert colormap._repr_svg_() is None and colormap._repr_png_() is None
+    assert colormap._repr_svg_() is None and colormap._repr_mimebundle_() == {}
     assert colormap[0]._repr_svg_().startswith("<svg")
     with pytest.raises(TypeError, match="index one color first"):
         vs.Document(10, 10).add(colormap)

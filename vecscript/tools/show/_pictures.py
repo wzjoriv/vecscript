@@ -8,7 +8,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from ...document import Document
-from ...model.elements import Element, Svg
+from ...model.elements import Element, Group, Svg
 from ._constants import GAP, ROW_WIDTH
 
 __all__ = ["document_of", "side_by_side"]
@@ -53,9 +53,7 @@ def side_by_side(pages: Sequence[Document], columns: int | None = None) -> Docum
         raise ValueError(f"show(columns=) takes 1 or more pictures per row, got {columns}")
     if len(pages) == 1:
         return pages[0]
-    from ...model.elements import Group
-
-    cells = [_cell(page) for page in pages]
+    cells = [(_nested(cell), cell.bbox.width, cell.bbox.height) for cell in Group(*pages)]
     count = min(columns, len(cells)) if columns is not None else _fitting_columns([w for _, w, _ in cells])
     widths, heights = _tracks(cells, count)
     sheet = Document(sum(widths) + GAP * (len(widths) - 1), sum(heights) + GAP * (len(heights) - 1))
@@ -66,30 +64,6 @@ def side_by_side(pages: Sequence[Document], columns: int | None = None) -> Docum
         root.set("y", sum(heights[:line]) + GAP * line)
         row.add(root)
     return sheet
-
-
-def _cell(page: Document) -> tuple[Svg, float, float]:
-    """A copy of *page*'s root sized in CSS pixels, with its width and height.
-
-    A page without a size, or sized relative to a viewport (``"100%"``), takes the size of its ``viewBox``.
-    """
-    root = page.root.clone()
-    box = page.view_box
-    width, height = _pixels(page.width, box.width), _pixels(page.height, box.height)
-    if root.get("viewBox") is None:
-        root.view_box = box
-    root.set("width", width)
-    root.set("height", height)
-    return root, width, height
-
-
-def _pixels(side: Any, fallback: float) -> float:
-    if side is None:
-        return float(fallback)
-    try:
-        return float(side)
-    except ValueError:
-        return float(fallback)
 
 
 def _fitting_columns(widths: Sequence[float]) -> int:
@@ -106,3 +80,11 @@ def _tracks(cells: Sequence[tuple[Svg, float, float]], count: int) -> tuple[list
     widths = [max(cell[1] for cell in cells[start::count]) for start in range(count)]
     heights = [max(cell[2] for cell in cells[start:start + count]) for start in range(0, len(cells), count)]
     return widths, heights
+
+
+def _nested(cell: Element) -> Svg:
+    """The ``<svg>`` a document became inside the ``<g>`` that holds it."""
+    root = cell.children[0]
+    if not isinstance(root, Svg):
+        raise TypeError(f"expected a nested <svg> in <{cell.tag}>, got {root!r}")
+    return root

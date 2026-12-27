@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 
 import vecscript as vs
+from vecscript._internal import _registry
 from vecscript._internal._component import COMPONENTS, MADE_BY, maker_of
 
 
@@ -144,7 +145,7 @@ class TestClassDecorator:
 class TestPackages:
     def entry_points(self, monkeypatch: pytest.MonkeyPatch, point: metadata.EntryPoint, load: Any) -> None:
         monkeypatch.setattr(metadata.EntryPoint, "load", lambda self: load())
-        monkeypatch.setattr(metadata, "entry_points",
+        monkeypatch.setattr(_registry, "plugin_points",
                             lambda group=None: [point] if group == "vecscript.component" else [])
         monkeypatch.setattr(COMPONENTS, "_plugins_loaded", False)
 

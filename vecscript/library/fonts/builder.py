@@ -92,7 +92,7 @@ class FontBuilder:
         return self.cheatsheet()
 
     _repr_svg_ = Pictured._repr_svg_
-    _repr_png_ = Pictured._repr_png_
+    _repr_mimebundle_ = Pictured._repr_mimebundle_
 
     def __init__(self, family: str = DEFAULT_FAMILY, style: str = DEFAULT_STYLE, weight: int = DEFAULT_WEIGHT, *,
                  units_per_em: int = DEFAULT_UNITS_PER_EM, ascent: int = DEFAULT_ASCENT,

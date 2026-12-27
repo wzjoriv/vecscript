@@ -2,8 +2,8 @@
 
 A drawing function with parameters becomes adjustable: `vs.explore` puts sliders, buttons and color
 pickers beside the drawing, in a notebook or in a script's browser tab, `element.explore()` does the same
-for one element's attributes, `vecscript preview` shows the same controls as a form above a
-project's outputs, and `vs.sweep` steps the parameters over time into an animation. All three read one
+for one element's attributes, `vecscript preview` shows the same controls beside a project's
+drawing, and `vs.sweep` steps the parameters over time into an animation. All three read one
 declaration, because a control is plain data.
 
 ## Controls
@@ -23,11 +23,14 @@ import vecscript as vs
 )
 def badge(size=40, color="#0ea5e9", shape="box", outline=False):
     doc = vs.Document(100, 100)
-    stroke = {"stroke": "black", "stroke_width": 3} if outline else {}
     if shape == "box":
-        doc.rect(50 - size / 2, 50 - size / 2, size, size, fill=color, **stroke)
+        mark = doc.rect(0, 0, size, size, fill=color)
     else:
-        doc.circle(50, 50, size / 2, fill=color, **stroke)
+        mark = doc.circle(0, 0, size / 2, fill=color)
+    mark.place((50, 50), at="center")             # centered on the page
+    if outline:
+        mark.stroke = "black"
+        mark.stroke_width = 3
     return doc
 
 badge(size=60, shape="dot")
@@ -65,11 +68,14 @@ The function's keyword defaults are the starting values, so a control only says 
 import vecscript as vs
 
 @vs.controls(size=vs.widgets.Slider(10, 80), glow=vs.widgets.Toggle(label="outer glow"),
-                      ink=vs.widgets.ColorPicker())
+             ink=vs.widgets.ColorPicker())
 def ring(doc, size=40, glow=False, ink="#0ea5e9"):
     doc.circle(50, 50, size, fill=ink)       # ink arrives as a vs.Color
 
-print({name: c.initial for name, c in vs.explore(ring, backend=vs.widgets.Recorder()).controls.items()})
+
+view = vs.explore(ring, backend=vs.widgets.Recorder())
+for name, control in view.controls.items():
+    print(name, control.initial)            # each control starts at the function's default
 ```
 
 A control may still give `value=` (a parameter without a default needs one). If the parameter has a
@@ -110,6 +116,58 @@ option, with a `ValueError` naming the problem.
 | `ValueError: badge: control 'size' starts at 5.0 but the parameter defaults to 3; ...` | drop `value=` from the control, or change the default: the two must agree |
 | `ValueError: 'c' is not one of ['a', 'b']` | an option of the control, as given |
 | `TypeError: no control for <object ...>; pass a Control such as vs.widgets.Slider(...)` | the value is no [shorthand](#controls); give a control |
+
+### Theme keys
+
+`vs.widgets.ThemeKey(key, control)` edits one key of the [theme](themes.md) instead of a parameter. While the
+function draws, the theme in effect is the current one with that key set to the control's value, so every
+element styled by the theme follows. The function takes no parameter for it: the name in `@vs.controls`
+only names the field. The control starts at the key's value in the theme, so the value is written once, in
+the theme. Keys are dotted, as `theme.keys()` lists them: `palette.primary`, `roles.box.fill`,
+`dimensions.radius`, `fonts.sizes.text`, or a key of your own such as `brand.hue`.
+
+```python
+import vecscript as vs
+
+@vs.controls(primary=vs.widgets.ThemeKey("palette.primary", vs.widgets.ColorPicker()),
+             card=vs.widgets.ThemeKey("roles.box.fill", vs.widgets.ColorPicker(label="card fill")))
+def status(doc):
+    title = doc.text("Status", x=16, y=30).as_role("title")
+    box = doc.rect(width=120, height=40).as_role("box")
+    box.below(title, gap=8)
+
+
+view = vs.explore(status, backend=vs.widgets.Recorder())
+print(view.values)                     # both start at the theme's values
+view.update(primary="#be123c", card="#fde68a")
+print(view.code())                     # the theme keys follow the call as a comment
+view.document
+```
+
+Palette entries computed from a key of your own follow it, so one slider recolors the whole theme:
+
+```python
+import vecscript as vs
+
+brand = vs.themes.get("default").replace(
+    data={"brand": {"hue": 200}}, palette={"primary": "=oklch(0.55, 0.14, {brand.hue})"})
+
+@vs.controls(hue=vs.widgets.ThemeKey("brand.hue", vs.widgets.Slider(0, 360)))
+def banner(doc):
+    title = doc.text("Launch", x=16, y=30).as_role("title")        # titles use palette.primary
+    doc.rect(width=120, height=8, fill=vs.Theme.current().palette.primary).below(title, gap=6)
+
+
+with brand:
+    view = vs.explore(banner, backend=vs.widgets.Recorder())
+    view.update(hue=20)
+view.document
+```
+
+A function that reads a key of its own gets it from `vs.Theme.current()`, for example
+`vs.Theme.current().data.brand.hue`. Built pages, docs and other static output draw at the starting value;
+in `vecscript preview` the starting value comes from the project's theme. A function that sets `doc.theme`
+itself replaces the varied theme.
 
 
 ## Exploring a function
@@ -211,9 +269,8 @@ the constructor call for the current state.
 
 ## Controls in the live preview
 
-A project's entry declares controls the same way. `vecscript preview` shows them as a form above the
-outputs; each change is posted to the local server, which rebuilds with the new values and swaps the
-outputs in place. `vecscript build` uses the starting values, and `project.build(values={...})` others.
+A project's entry declares controls the same way. `vecscript preview` shows them in a panel beside the
+drawing; each change is posted to the local server, which redraws the pages that use it in place. `vecscript build` uses the starting values, and `project.build(values={...})` others.
 
 ```python
 import vecscript as vs
@@ -228,7 +285,7 @@ build(page, hue=280, corners=24)                  # still a plain function, so i
 page
 ```
 
-The form is plain HTML inputs and the server only the standard library. Editing `main.py` keeps the
+The panel is plain HTML inputs and the server only the standard library. Editing `main.py` keeps the
 values that still fit the edited controls. See {doc}`projects`.
 
 ## Sweeps
@@ -251,7 +308,7 @@ vs.show(grow, half)
 ```
 
 `fps=` sets how many frames a second the function is called for (the scene's default without it) and
-`ease=` how the values move between the ends (`"linear"`, `"ease-in-out"`, an `vs.Ease`, ...).
+`ease=` how the values move between the ends (`"linear"`, `"ease-in-out"`, a `vs.Ease`, ...).
 
 Each frame redraws the function and carries the result over onto the scene's drawing: elements that
 keep their place keep their identity and only take new attributes, so the baked SVG interpolates them

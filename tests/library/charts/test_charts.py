@@ -126,8 +126,11 @@ def test_formats_that_write_numbers_or_times_pass() -> None:
 def test_a_title_aligns_with_the_words_text_align_takes_everywhere() -> None:
     title = vs.charts.Title("Sales", width=200, text_align="center")
     assert title.find_all("text")[0].get("x") == 100 and title.find_all("text")[0].get("text-anchor") == "middle"
-    with pytest.raises(ValueError, match=r"unknown title text_align 'middle': use 'start', 'center' or 'end'"):
-        vs.charts.Title("Sales", text_align="middle")
+    middle = vs.charts.Title("Sales", width=200, text_align="middle").find_all("text")[0]
+    assert middle.get("x") == 100 and middle.get("text-anchor") == "middle"
+    assert vs.charts.Title("Sales", width=200, text_align="right").find_all("text")[0].get("x") == 200
+    with pytest.raises(ValueError, match=r"Title takes text_align='start' \(or 'left'\), 'center', 'end'.*not 'diagonal'"):
+        vs.charts.Title("Sales", text_align="diagonal")
 
 
 def test_negative_bars_hang_from_the_zero_line() -> None:

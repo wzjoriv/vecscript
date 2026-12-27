@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 from typing import Any
 
 import pytest
@@ -432,13 +433,16 @@ def test_notebook_display_is_a_fitted_standalone_svg_and_png() -> None:
     shape = vs.circle(30, 30, 10, fill=grad)
     text = shape._repr_svg_() or ""
     assert text.startswith("<svg") and "linearGradient" in text and 'viewBox="12 12 36 36"' in text and 'width="200"' in text
-    assert shape._repr_png_()[:4] == b"\x89PNG"
+    bundle = shape._repr_mimebundle_()
+    assert sorted(bundle) == ["image/svg+xml", "text/html"] and bundle["image/svg+xml"] == text
+    shape.filter = vs.filters.glow()
+    assert base64.b64decode(shape._repr_mimebundle_()["image/png"])[:4] == b"\x89PNG"  # for GitHub's preview
     assert shape.parent is None and vs.Svg()._repr_svg_().startswith("<svg")
 
 
 def test_notebook_shows_text_for_elements_that_draw_nothing() -> None:
     empty = vs.circle(30, 30, 0, fill="red")
-    assert empty._repr_svg_() is None and empty._repr_png_() is None
+    assert empty._repr_svg_() is None and empty._repr_mimebundle_() == {}
     assert "r='0'" in repr(empty)
 
 
@@ -500,3 +504,10 @@ def test_remove_with_no_argument_takes_the_element_out_of_its_parent():
     assert other.parent is None
     with pytest.raises(ValueError, match="not in this document"):
         doc.remove(vs.circle(1))
+
+
+def test_radial_gradients_take_colors_like_linear_ones():
+    glow = vs.RadialGradient.from_colors(["white", "gold", "black"], r=0.5)
+    assert type(glow) is vs.RadialGradient and glow.get("r") == 0.5
+    assert [(stop.get("offset"), stop.get("stop-color")) for stop in glow] == [
+        (0.0, "white"), (0.5, "gold"), (1.0, "black")]

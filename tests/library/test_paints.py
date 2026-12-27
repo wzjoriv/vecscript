@@ -34,7 +34,7 @@ class TestPatterns:
 
     def test_background_and_angle(self) -> None:
         tile = vs.patterns.hatch(angle=30, background="white")
-        assert tile[0].get("fill") == "white" and tile.get("patternTransform") == "rotate(30)"
+        assert tile[0].get("fill") == "white" and str(tile.get("patternTransform")) == "rotate(30)"
 
     def test_noise_is_deterministic(self) -> None:
         assert str(vs.patterns.noise(seed=5)) == str(vs.patterns.noise(seed=5))

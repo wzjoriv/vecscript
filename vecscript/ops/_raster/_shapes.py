@@ -15,7 +15,7 @@ from ..._internal._backend import lazy_backend, refuse
 from ..._internal._constants import DEFAULT_MITER, NONE
 from ..._internal._render._layers import viewport_extent
 from ...model.transform.matrix import IDENTITY
-from ._layers import _chain, clip_region, local_box, referenced, skia_matrix
+from ._layers import _chain, aliased, clip_region, local_box, referenced, skia_matrix
 
 if TYPE_CHECKING:
     import skia
@@ -170,12 +170,14 @@ def _number(leaf: Element, name: str, default: float, rules: Any) -> float:
 
 
 def _paint(leaf: Element, name: str, default: str, rules: Any) -> skia.Paint | None:
-    """The paint for ``fill`` or ``stroke``: a gradient shader or a color, with its opacity; None for no paint."""
+    """The paint for ``fill`` or ``stroke``: a gradient shader or a color, with its opacity; None for no paint.
+
+    Edges are antialiased unless the shape's ``shape-rendering`` asks for crisp edges."""
     from ..._internal._flat._paints import _paint as color_of
     from ..._internal._flat._paints import _shading
 
     opacity = _number(leaf, f"{name}-opacity", 1.0, rules)
-    paint = sk.Paint(AntiAlias=True)
+    paint = sk.Paint(AntiAlias=not aliased(leaf, rules))
     shading = _shading(leaf, IDENTITY, rules, name)
     if shading is not None:
         paint.setShader(_shader(shading))

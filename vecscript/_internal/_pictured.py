@@ -4,6 +4,7 @@ Pictures for vecscript's own value objects (colors, path data, boxes, matrices, 
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import re
 import warnings
@@ -26,7 +27,7 @@ from ._constants import (
     TIMING_ATTRIBUTE_RE,
 )
 
-__all__ = ["REDIRECT", "VIEWERS", "Pictured", "inline_html", "notebook_markup", "scrub_script", "shows_on_github"]
+__all__ = ["REDIRECT", "VIEWERS", "Pictured", "display_bundle", "inline_html", "notebook_markup", "scrub_script", "shows_on_github"]
 
 VIEWERS: Final[dict[str, Callable[..., Any]]] = {}
 """How drawings are shown, filled in by ``vecscript.tools.show``: ``"show"`` is :func:`vecscript.show`."""
@@ -35,7 +36,7 @@ REDIRECT: Final[ContextVar[Callable[..., Any] | None]] = ContextVar("REDIRECT", 
 
 
 class Pictured:
-    """Mixin: ``__vecscript__`` builds an element picture; ``_repr_svg_``/``_repr_png_`` show it in notebooks."""
+    """Mixin: ``__vecscript__`` builds an element picture; ``_repr_mimebundle_`` shows it in notebooks."""
 
     __slots__ = ()
 
@@ -45,8 +46,8 @@ class Pictured:
     def _repr_svg_(self) -> str | None:
         return self.__vecscript__()._repr_svg_()  # type: ignore[no-any-return]
 
-    def _repr_png_(self) -> bytes | None:
-        return self.__vecscript__()._repr_png_()  # type: ignore[no-any-return]
+    def _repr_mimebundle_(self, include: Any = None, exclude: Any = None) -> dict[str, str]:
+        return self.__vecscript__()._repr_mimebundle_()  # type: ignore[no-any-return]
 
     def show(self, *, seconds: float | None = None, window: bool = False, viewer: Any = None) -> None:
         """Show the picture now: inline in a notebook, else in the script's live browser tab.
@@ -148,6 +149,33 @@ def shows_on_github(markup: str) -> bool:
     False
     """
     return GITHUB_UNSAFE_RE.search(markup) is None
+
+
+def display_bundle(markup: str | None, png: Callable[[], bytes | None]) -> dict[str, str]:
+    """The notebook outputs of a drawing whose SVG is *markup*, serialized once.
+
+    The SVG and the inline HTML copy are always there; *png* is called for a PNG copy only when GitHub's
+    preview would lose part of the SVG (see :func:`shows_on_github`), since live front ends draw the SVG.
+    Nothing to draw (*markup* None) gives an empty bundle, so the text repr shows.
+
+    Examples
+    --------
+    >>> sorted(display_bundle("<svg/>", lambda: b"never called"))
+    ['image/svg+xml', 'text/html']
+    >>> sorted(display_bundle('<svg><filter id="f"/></svg>', lambda: b"PNG"))
+    ['image/png', 'image/svg+xml', 'text/html']
+    """
+    if not markup:
+        return {}
+    bundle = {"image/svg+xml": markup, "text/html": inline_html(markup)}
+    if not shows_on_github(markup):
+        try:
+            data = png()
+        except (TypeError, ValueError):
+            data = None
+        if data is not None:
+            bundle["image/png"] = base64.b64encode(data).decode("ascii")
+    return bundle
 
 
 def inline_html(markup: str) -> str:

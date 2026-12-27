@@ -12,7 +12,7 @@ from ...color import convert_array
 from ._constants import CHANNEL_MAX, CMYK_SPACE, COATED_INTENT, SRGB_SPACE, UNIT_SPACES
 
 if TYPE_CHECKING:
-    from ....types import ColorSpaceName
+    from ....types import ColorSpaceName, ProfileLike
 
 __all__ = ["channel_of", "from_srgb", "names_of", "split_space", "to_srgb"]
 
@@ -25,13 +25,10 @@ def _space(space: str) -> str:
     return key
 
 
-def _profile(profile: bytes) -> Any:
-    from ...._internal._color._icc import load_profile
+def _profile(profile: ProfileLike) -> Any:
+    from ...color import space_of
 
-    parsed = load_profile(bytes(profile))
-    if parsed is None:
-        raise ValueError("profile is not a readable ICC profile")
-    return parsed
+    return space_of(None, profile).profile
 
 
 def _coated() -> Any:
@@ -52,15 +49,15 @@ def _unit(space: str, profile: Any) -> bool:
     return space in UNIT_SPACES
 
 
-def names_of(space: str, profile: bytes | None = None) -> tuple[str, ...]:
+def names_of(space: str, profile: ProfileLike | None = None) -> tuple[str, ...]:
     """The channel names of pixels in *space* or *profile*: ``c, m, y, k``, ``r, g, b`` or a profile's ink names.
 
     Parameters
     ----------
     space : str
         A CSS color space or ``"cmyk"``.
-    profile : bytes, optional
-        ICC profile bytes whose channels (an nCLR profile's colorant names) replace the space's. Defaults to None.
+    profile : str, os.PathLike, bytes or lcms2.Profile, optional
+        An ICC profile (name, path, bytes or loaded) whose channels (an nCLR profile's colorant names) replace the space's. Defaults to None.
 
     Returns
     -------
@@ -92,7 +89,7 @@ def names_of(space: str, profile: bytes | None = None) -> tuple[str, ...]:
     return space_channel_names(key)
 
 
-def channel_of(values: np.ndarray, name: str, space: str, profile: bytes | None = None) -> np.ndarray:
+def channel_of(values: np.ndarray, name: str, space: str, profile: ProfileLike | None = None) -> np.ndarray:
     """The plane of *values* (``(H, W, C)``) for the channel called *name* (any case, short or long spelling).
 
     Raises
@@ -118,7 +115,7 @@ def channel_of(values: np.ndarray, name: str, space: str, profile: bytes | None 
     return values[..., channel_index(names, name, what=what)]
 
 
-def split_space(data: np.ndarray, space: str, profile: bytes | None) -> tuple[np.ndarray, np.ndarray | None, str, Any]:
+def split_space(data: np.ndarray, space: str, profile: ProfileLike | None) -> tuple[np.ndarray, np.ndarray | None, str, Any]:
     """Split a ``(H, W, C)`` array given in *space* or *profile* into its channels and alpha.
 
     Parameters
@@ -127,8 +124,8 @@ def split_space(data: np.ndarray, space: str, profile: bytes | None) -> tuple[np
         ``(H, W, C)``: the space's channels, optionally followed by alpha.
     space : str
         The color space name.
-    profile : bytes or None
-        ICC profile bytes describing the channels instead.
+    profile : str, os.PathLike, bytes or lcms2.Profile or None
+        An ICC profile (name, path, bytes or loaded) describing the channels instead.
 
     Returns
     -------
@@ -203,7 +200,7 @@ def to_srgb(values: np.ndarray, space: str, profile: Any = None) -> np.ndarray:
     return convert_array(values, space, SRGB_SPACE).astype(np.float32)  # type: ignore[arg-type]
 
 
-def from_srgb(rgb: np.ndarray, space: ColorSpaceName | str, profile: bytes | None = None) -> np.ndarray:
+def from_srgb(rgb: np.ndarray, space: ColorSpaceName | str, profile: ProfileLike | None = None) -> np.ndarray:
     """Convert ``(H, W, 3)`` sRGB to *space* (or *profile*); the inverse of :func:`to_srgb`.
 
     Parameters
@@ -212,8 +209,8 @@ def from_srgb(rgb: np.ndarray, space: ColorSpaceName | str, profile: bytes | Non
         Unbounded sRGB.
     space : str
         A CSS color space name or ``"cmyk"``.
-    profile : bytes, optional
-        ICC profile bytes, which take over from `space`. Defaults to None.
+    profile : str, os.PathLike, bytes or lcms2.Profile, optional
+        An ICC profile (name, path, bytes or loaded), which takes over from `space`. Defaults to None.
 
     Returns
     -------

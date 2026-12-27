@@ -11,6 +11,7 @@ from ...._internal._pathbuilder import PathBuilder
 from ...._internal._points import split_point
 from ...attributes.descriptors import LengthAttr
 from ...pathdata.data import BBox, PathData
+from ...units.lengths import Length
 from ._base import UNSET, Shape, require_sizes, user_units
 from ._rectbuild import RectConstructors
 
@@ -62,7 +63,7 @@ if TYPE_CHECKING:
 
 __all__ = ["Rect"]
 
-FORMS = "rect(size), rect(width, height), rect(x, y, width, height) or rect(point, width, height)"
+FORMS = "rect(size), rect(width, height), rect(x, y, width, height), rect(point, width, height) or rect(box)"
 
 
 class Rect(RectConstructors, Shape, tag="rect"):
@@ -73,8 +74,9 @@ class Rect(RectConstructors, Shape, tag="rect"):
 
     Parameters
     ----------
-    x, y : length or point, optional
-        Top-left corner; a point (``vs.Rect(corner, 3, 4)``) fills both. Defaults to 0.
+    x, y : length, point or BBox, optional
+        Top-left corner; a point (``vs.Rect(corner, 3, 4)``) fills both, and a lone
+        :class:`~vecscript.BBox` (``vs.Rect(box)``) gives the whole rectangle. Defaults to 0.
     width, height : length
         Size; required, by position or as ``width=`` and ``height=``. Left out, the leading numbers are the
         size and the corner is at the origin: ``Rect(s)`` is an `s` by `s` square, ``Rect(width, height)``.
@@ -86,7 +88,8 @@ class Rect(RectConstructors, Shape, tag="rect"):
     Raises
     ------
     TypeError
-        If `width` or `height` is not given (``rect needs width``); the message lists the accepted forms.
+        If `width` or `height` is not given (``rect needs width``), or a lone argument is neither a
+        length, a point nor a BBox; the message lists the accepted forms.
     ValueError
         If `width` or `height` is negative.
 
@@ -112,6 +115,8 @@ class Rect(RectConstructors, Shape, tag="rect"):
     '<rect x="0" y="0" width="40" height="20"/>'
     >>> str(vs.Rect(10))
     '<rect x="0" y="0" width="10" height="10"/>'
+    >>> str(vs.Rect(vs.BBox(40, 40, 20, 20)))
+    '<rect x="40" y="40" width="20" height="20"/>'
     >>> str(vs.Rect(5, 5, width=10, height=10))
     '<rect x="5" y="5" width="10" height="10"/>'
     """
@@ -587,10 +592,101 @@ class Rect(RectConstructors, Shape, tag="rect"):
         attributes: Mapping[str, AttrValue] | None = None,
         **kwargs: Any,
     ) -> None: ...
+    @overload
+    def __init__(
+        self,
+        box: BBox,
+        /,
+        *,
+        rx: LengthLike | None = ...,
+        ry: LengthLike | None = ...,
+        transform: TransformLike | None = None,
+        anchor: Pivot | None = None,
+        fill: PaintLike = None,
+        fill_opacity: Opacity | None = None,
+        fill_rule: FillRule | None = None,
+        stroke: PaintLike = None,
+        stroke_width: LengthLike | None = None,
+        stroke_opacity: Opacity | None = None,
+        stroke_linecap: LineCap | None = None,
+        stroke_linejoin: LineJoin | None = None,
+        stroke_miterlimit: float | None = None,
+        stroke_dasharray: float | Sequence[float] | str | None = None,
+        stroke_dashoffset: LengthLike | None = None,
+        opacity: Opacity | None = None,
+        display: Display | None = None,
+        visibility: Visibility | None = None,
+        color: str | None = None,
+        clip_path: str | Element | None = None,
+        mask: str | Element | None = None,
+        filter: str | Element | None = None,
+        font_family: FontFamilyLike | None = None,
+        font_size: LengthLike | None = None,
+        font_weight: str | int | None = None,
+        text_anchor: TextAnchor | None = None,
+        alignment_baseline: AlignmentBaseline | None = None,
+        baseline_shift: LengthLike | str | None = None,
+        clip: str | None = None,
+        clip_rule: FillRule | None = None,
+        color_interpolation: ColorInterpolation | None = None,
+        color_interpolation_filters: ColorInterpolation | None = None,
+        color_profile: str | None = None,
+        color_rendering: RenderingHint | None = None,
+        cursor: Cursor | None = None,
+        direction: Direction | None = None,
+        dominant_baseline: DominantBaseline | None = None,
+        enable_background: str | None = None,
+        flood_color: ColorLike | None = None,
+        flood_opacity: Opacity | None = None,
+        font: Typeface | str | None = None,
+        font_size_adjust: float | str | None = None,
+        font_stretch: FontStretch | None = None,
+        font_style: FontStyle | None = None,
+        font_variant: FontVariant | None = None,
+        font_variation_settings: FontVariations | None = None,
+        font_optical_sizing: OpticalSizing | None = None,
+        font_kerning: FontKerning | None = None,
+        font_variant_ligatures: FontVariantLigatures | None = None,
+        paint_order: PaintOrder | None = None,
+        glyph_orientation_horizontal: float | str | None = None,
+        glyph_orientation_vertical: float | str | None = None,
+        image_rendering: ImageRendering | None = None,
+        kerning: LengthLike | str | None = None,
+        letter_spacing: LengthLike | str | None = None,
+        lighting_color: ColorLike | None = None,
+        marker: MarkerLike | None = None,
+        marker_end: MarkerLike | None = None,
+        marker_mid: MarkerLike | None = None,
+        marker_start: MarkerLike | None = None,
+        overflow: Overflow | None = None,
+        pointer_events: PointerEvents | None = None,
+        shape_rendering: ShapeRendering | None = None,
+        stop_color: ColorLike | None = None,
+        stop_opacity: Opacity | None = None,
+        text_decoration: TextDecoration | str | None = None,
+        text_rendering: TextRendering | None = None,
+        unicode_bidi: UnicodeBidi | None = None,
+        word_spacing: LengthLike | str | None = None,
+        writing_mode: WritingMode | None = None,
+        class_: str | Sequence[str] | None = None,
+        style: StyleLike | None = None,
+        theme: Theme | str | None = None,
+        color_scheme: str | None = None,
+        required_features: str | Sequence[str] | None = None,
+        required_extensions: str | Sequence[str] | None = None,
+        system_language: str | Sequence[str] | None = None,
+        external_resources_required: bool | None = None,
+        xml_base: str | None = None,
+        xml_lang: str | None = None,
+        xml_space: XmlSpace | Literal["default", "preserve"] | None = None,
+        id: str | None = None,
+        attributes: Mapping[str, AttrValue] | None = None,
+        **kwargs: Any,
+    ) -> None: ...
     # region generated by `python scripts/dev.py vecscript signatures write`
     def __init__(
         self,
-        x: LengthLike | PointLike = UNSET,
+        x: LengthLike | PointLike | BBox = UNSET,
         y: LengthLike = UNSET,
         width: LengthLike | None = None,
         height: LengthLike | None = None,
@@ -710,9 +806,15 @@ class Rect(RectConstructors, Shape, tag="rect"):
         # endregion
         super().__init__(**kwargs)
         x = take_points(self, [x])[0]
+        if isinstance(x, BBox) and y is UNSET and width is None and height is None:
+            x, y, width, height = x.x, x.y, x.width, x.height
         if (at := split_point(x, (y, width, height), 2, "rect")) is not None:
             x, y, (width, height) = at[0], at[1], [*at[2], None, None][:2]
         elif width is None and height is None and x is not UNSET:
+            for value in (x, y):
+                if value is not UNSET and not isinstance(value, (int, float, str, Length)):
+                    raise TypeError(f"rect size must be a length, a point or a BBox, got {type(value).__name__}; "
+                                    f"accepted forms: {FORMS}")
             x, y, width, height = 0, 0, x, x if y is UNSET else y  # type: ignore[assignment]
         x, y = (0 if x is UNSET else x), (0 if y is UNSET else y)
         require_sizes("rect", FORMS, width=width, height=height)

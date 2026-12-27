@@ -38,7 +38,8 @@ with vs.Document.writing("badge.svg", width=120, height=60) as badge:
     with badge.nest(vs.A(href="https://example.com")) as link:
         print(badge.current is link)                  # shortcuts now go into the link
         ring = badge.circle(30, 30, 20, fill="gold")
-    badge.text("Docs").right_of(ring, gap=10)        # back at the root
+    name = badge.text("Docs")                        # back at the root
+    name.right_of(ring, gap=10)
 badge
 ```
 
@@ -46,7 +47,7 @@ badge
 
 The number of positional numbers decides what they mean, and a shape without a position sits at the origin:
 `rect(s)` is an `s` by `s` square and `rect(w, h)` a `w` by `h` rectangle, both with the corner at 0, 0;
-`circle(r)` and `ellipse(rx, ry)` are centered at 0, 0. The full forms are unchanged
+`circle(r)` and `ellipse(rx, ry)` are centered at 0, 0. The full forms work as usual
 (`rect(x, y, w, h)`, `circle(cx, cy, r)`, `ellipse(cx, cy, rx, ry)`), a point can replace the position
 (`circle((50, 50), 20)`), and a keyword size keeps the positionals as the position
 (`rect(5, 5, width=10, height=10)`). The same forms work on `vs.rect`, `doc.rect`, `group.rect` and the
@@ -88,7 +89,9 @@ doc.rect(150, 68, 40, 24, fill="tomato", id="logo")
 print(doc[0].tag, doc[-1].tag, len(doc))    # top-level content
 print(doc["logo"])                          # any element by id
 print("logo" in doc)
-print(doc.find_all(vs.Circle)[0].cx, len(doc.find_all("rect")))   # the first circle; every rect
+circles = doc.find_all(vs.Circle)
+rects = doc.find_all("rect")
+print(circles[0].cx, len(rects))            # the first circle; how many rects
 for element in doc:
     print(element.tag)
 for element in doc.iter("circle"):          # walk the whole tree, as doc.root.iter does
@@ -177,9 +180,12 @@ copies place like any element:
 ```python
 row = vs.Document(200, 60)
 star = row.define(vs.paths.star(0, 0, 20))
-first = row.use(star, fill="gold").place(30, 30)
-second = row.use(star, fill="tomato").right_of(first, gap=20)
-row.use(star, fill="teal").right_of(second, gap=20)
+first = row.use(star, fill="gold")
+first.place(30, 30)
+second = row.use(star, fill="tomato")
+second.right_of(first, gap=20)
+third = row.use(star, fill="teal")
+third.right_of(second, gap=20)
 row
 ```
 
@@ -194,7 +200,8 @@ Drawn elements live in one place: adding a shape that is already in another docu
 `vs.errors.OtherDocumentError`, so add a `clone()` instead.
 
 ```python
-light, dark = vs.Document(100, 50), vs.Document(100, 50)
+light = vs.Document(100, 50)
+dark = vs.Document(100, 50)
 sky = vs.LinearGradient.horizontal("skyblue", "navy")
 badge = light.rect(0, 0, 100, 50, fill=sky)
 dark.rect(0, 0, 100, 50, fill=sky)
@@ -213,6 +220,7 @@ sketch = vs.Document()
 sketch.circle(100, 100, 30, fill="gold", stroke="crimson", stroke_width=4)
 print(sketch.content_bbox())
 sketch.fit_to_content(padding=10)
+sketch
 ```
 
 `content_bbox()` is the painted bounds: strokes, markers and effects included, as the canvas needs.
@@ -238,7 +246,8 @@ with a `data-vecscript-background` attribute, so a reopened file has it again:
 card = vs.Document(240, 120, theme="dracula", background=True)
 card.background.rx = 12
 card.width = 300                   # the background grows with the page
-card.text("Night mode", font_size=20).as_role("title").place(card.view_box.center, at="center")
+title = card.text("Night mode", font_size=20).as_role("title")
+title.place(card.view_box.center)  # centered on the page
 card
 ```
 
@@ -252,9 +261,13 @@ and `viewBox` kept) inside a `<g>`, so the whole drawing moves and scales as one
 icon = vs.Document(24, 24)
 icon.circle(12, 12, 10, fill="teal")
 sheet = vs.Document(200, 100)
-sheet.add(icon).place(50, 50)        # a copy; later edits to icon do not change sheet
+copy = sheet.add(icon)               # a copy; later edits to icon do not change sheet
+copy.place(50, 50)
 vs.show(icon, sheet)
 ```
+
+Groups and layouts take documents the same way (`vs.HStack(poster, card, gap=20)`), and
+`doc.scaled(2)` is a copy drawn twice as large; see [Pages side by side](layout.md#pages-side-by-side).
 
 Explicit ids keep their values, so give embedded drawings distinct ids if they are referenced.
 
@@ -291,8 +304,10 @@ PNG, a PDF or a slide the same as the SVG:
 ```python
 sheet = vs.Document(120, 50)
 sheet.add_style(".accent { fill: crimson } .quiet { fill: #cbd5e1 }")
-dot = sheet.circle(20, class_="accent").place(30, 25)
-sheet.circle(20, class_="quiet").right_of(dot, gap=20)
+dot = sheet.circle(20, class_="accent")
+dot.place(30, 25)
+other = sheet.circle(20, class_="quiet")
+other.right_of(dot, gap=20)
 print(dot.computed("fill"))                    # from the sheet
 sheet
 ```
@@ -357,11 +372,13 @@ their layers as `Layer` objects.
 import vecscript as vs
 
 doc = vs.Document(100, 100)
-doc.add(vs.Layer(vs.Rect(0, 0, 100, 100, fill="navy"), label="Sky", locked=True))
+sky = vs.Rect(0, 0, 100, 100, fill="navy")
+doc.add(vs.Layer(sky, label="Sky", locked=True))
 with doc.layer("Notes"):
     doc.text("draft", x=10, y=50)
 doc.layers["Notes"].visible = False       # hidden in Inkscape and in every export
-print({name: (layer.visible, layer.locked) for name, layer in doc.layers.items()})
+for name, layer in doc.layers.items():
+    print(name, layer.visible, layer.locked)
 doc
 ```
 
@@ -390,9 +407,13 @@ doc.rect(20, 20, 160, 60, fill="lightsteelblue")
 doc.guide(x=20, label="margin")
 doc.guide(y=50)
 doc.guide(100, 50, angle=45, color="#ff0000")
-print([(g.x, g.y, g.angle) for g in doc.guides])
-for x1, y1, x2, y2 in [(20, 0, 20, 100), (0, 50, 200, 50), (50, 0, 150, 100)]:     # guides are for the editor:
-    doc.line(x1, y1, x2, y2, stroke="red", stroke_width=0.5, stroke_dasharray="4 2")   # sketched here as dashed lines
+for guide in doc.guides:
+    print(guide.x, guide.y, guide.angle)
+
+# Guides are not drawn; dashed lines sketch where an editor shows them.
+sketches = [(20, 0, 20, 100), (0, 50, 200, 50), (50, 0, 150, 100)]
+for x1, y1, x2, y2 in sketches:
+    doc.line(x1, y1, x2, y2, stroke="red", stroke_width=0.5, stroke_dasharray="4 2")
 doc
 ```
 
@@ -449,8 +470,10 @@ import vecscript as vs
 
 doc = vs.Document(200, 100)
 target = doc.rect(120, 40, 40, 40, fill="teal")
-doc.link(vs.Text("Docs", x=10, y=30), href="https://example.com")
-doc.link(vs.Text("Jump", x=10, y=70), href=target)
+docs = vs.Text("Docs", x=10, y=30)
+doc.link(docs, href="https://example.com")
+jump = vs.Text("Jump", x=10, y=70)
+doc.link(jump, href=target)                 # clicking it goes to the teal square
 doc.save("links.pdf")
 doc
 ```
@@ -465,7 +488,8 @@ In an SVG embedded in a web page a link opens inside the embed. `vs.Document(lin
 written, so it opens in the whole window; `#id` links are left as they are.
 
 ```python
-button = doc.rect(10, 80, 60, 15, fill="gold").link("https://example.com", target="_blank")
+button = doc.rect(10, 80, 60, 15, fill="gold")
+button.link("https://example.com", target="_blank")
 target.link("https://example.org")
 button.unlink()
 doc

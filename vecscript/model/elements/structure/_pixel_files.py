@@ -17,7 +17,7 @@ from ._constants import DATA_URI_PREFIX, JPEG_MAGIC
 if TYPE_CHECKING:
     import numpy as np
 
-    from ....types import AlphaLike, ArrayLike
+    from ....types import AlphaLike, ArrayLike, ProfileLike
     from ...color import ColorSpace
     from ._pixels import Pixels
 else:
@@ -41,7 +41,7 @@ class PixelFiles:
 
         @classmethod
         def from_array(cls, array: ArrayLike, alpha: AlphaLike | None = None, *, space: str = "srgb",
-                       profile: bytes | None = None) -> Pixels: ...
+                       profile: ProfileLike | None = None) -> Pixels: ...
         def _raw(self) -> np.ndarray: ...
         def _opaque(self) -> bool: ...
         def rgba(self) -> np.ndarray: ...

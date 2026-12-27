@@ -5,7 +5,7 @@ The chart's numbers come from `assets/data/values.csv` through `data.py`.
 """
 
 # %%
-from animations import rise
+from animations import my_rise
 from components import bar_chart, title_block
 from data import DATA, read_rows
 
@@ -29,7 +29,7 @@ def build(doc: vs.Document) -> None:
     doc += heading.group.place(band.center_left + (MARGIN, 0), at="center_left")
     badge = vs.paths.star(0, 0, 14, 6, corner_radius=1).as_role("accent")
     doc += badge.place(band.center_right - (MARGIN, 0), at="center_right")
-    badge.animate.pipe(rise, height=3)
+    badge.animate.pipe(my_rise, height=3)
 
     chart = bar_chart(rows, width=page.width - 2 * MARGIN, height=page.height * 0.45, fill=0.6)
     doc += chart.group.place(band.bottom_center + (0, MARGIN * 1.5), at="top_center")

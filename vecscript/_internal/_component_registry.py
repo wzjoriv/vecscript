@@ -10,6 +10,7 @@ import warnings
 from collections.abc import Callable, Iterable, Mapping
 from typing import TYPE_CHECKING, Any
 
+from . import _registry
 from ._registry import Registry, importing_library
 
 if TYPE_CHECKING:
@@ -136,9 +137,7 @@ class ComponentRegistry(Registry[Maker]):
         if self._plugins_loaded:
             return False
         self._plugins_loaded = True
-        from importlib.metadata import entry_points
-
-        for point in entry_points(group=self.group):
+        for point in _registry.plugin_points(self.group):
             prefix = _top(point.value.partition(":")[0].strip()) + "."
             if not point.name.startswith(prefix):
                 warnings.warn(f"component plugin {point.name!r} ({point.value}) was skipped: package components are "

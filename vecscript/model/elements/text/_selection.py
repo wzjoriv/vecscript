@@ -139,7 +139,7 @@ class CharacterSelection:
         return characters_picture(self.ranges[0].text, [(run.start, run.stop) for run in self.ranges], repr(self))
 
     _repr_svg_ = Pictured._repr_svg_
-    _repr_png_ = Pictured._repr_png_
+    _repr_mimebundle_ = Pictured._repr_mimebundle_
 
     def __init__(self, ranges: Sequence[CharacterRange]) -> None:
         object.__setattr__(self, "ranges", tuple(ranges))

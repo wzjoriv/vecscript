@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any, ClassVar
 
 if TYPE_CHECKING:
+    from ...._internal._generation import Attributes
     from ....types import Child
     from ._categories import Category, ContentModel
     from ._element import Element
@@ -39,6 +40,7 @@ class ElementHost:
     category: ClassVar[Category]
     content_model: ClassVar[ContentModel]
     _registry: ClassVar[dict[str, type[Element]]]
+    _attributes_type: ClassVar[type[Attributes]]
     attributes: dict[str, Any]
     children: list[Child]
     parent: Element | None

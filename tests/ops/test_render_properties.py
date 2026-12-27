@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 import vecscript as vs
+from vecscript.types import ShapeRendering
 
 
 def test_filter_on_a_mask_is_ignored() -> None:
@@ -63,3 +64,53 @@ def test_pixelated_images_are_drawn_as_squares():
     doc.add(vs.Image(np.array([[[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]]]), 0, 0, 4, 2, image_rendering="pixelated"))
     row = np.asarray(doc.rasterize(scale=4))[4, :, 0].astype(float)
     assert set(np.unique(row).tolist()) == {row.min(), row.max()}
+
+
+def _edge_levels(pixels: np.ndarray) -> set[float]:
+    """The distinct red levels of a black-on-white drawing: {0, 1} when no edge pixel is blended."""
+    return set(np.round(pixels[..., 0], 3).ravel().tolist())
+
+
+@pytest.mark.parametrize(("value", "crisp"), [("crispEdges", True), ("optimizeSpeed", True),
+                                              ("geometricPrecision", False), ("auto", False), (None, False)])
+def test_shape_rendering_turns_edge_antialiasing_off(value: str | None, crisp: bool) -> None:
+    doc = vs.Document(20, 20)
+    dot = doc.circle(10, 10, 7.3, fill="black")
+    if value is not None:
+        dot.set("shape_rendering", value)
+    levels = _edge_levels(doc.rasterize(background="white"))
+    assert (levels == {0.0, 1.0}) is crisp and {0.0, 1.0} <= levels
+
+
+def test_crisp_edges_are_inherited_and_keep_paint_order() -> None:
+    doc = vs.Document(20, 20)
+    group = doc.add(vs.Group(shape_rendering="crispEdges"))
+    group.add(vs.circle(10, 10, 7.3, fill="black"))
+    doc.rect(0, 0, 10, 20, fill="white")  # drawn after the crisp circle, so it covers its left half
+    pixels = doc.rasterize(background="white")
+    assert _edge_levels(pixels) == {0.0, 1.0}
+    assert pixels[10, 5, 0] == 1.0 and pixels[10, 15, 0] == 0.0
+
+
+def test_crisp_edges_from_a_style_sheet() -> None:
+    doc = vs.Document.from_string(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><style>.c { shape-rendering: crispEdges }'
+        '</style><circle class="c" cx="10" cy="10" r="7.3"/></svg>')
+    assert _edge_levels(doc.rasterize(background="white")) == {0.0, 1.0}
+
+
+def test_shape_painter_honours_crisp_edges() -> None:
+    skia = pytest.importorskip("skia")
+    from vecscript.ops._raster._shapes import paint_shapes
+
+    def painted(value: ShapeRendering) -> set[float]:
+        doc = vs.Document(20, 20)
+        circle = doc.circle(10, 10, 7.3, fill="black", shape_rendering=value)
+        surface = skia.Surface(20, 20)
+        surface.getCanvas().clear(skia.ColorWHITE)
+        paint_shapes(surface.getCanvas(), doc.root, [circle], vs.Matrix())
+        pixels = surface.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType) / 255
+        return _edge_levels(pixels)
+
+    assert painted("crispEdges") == {0.0, 1.0}
+    assert len(painted("geometricPrecision")) > 2

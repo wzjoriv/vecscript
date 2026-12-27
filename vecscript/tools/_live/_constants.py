@@ -1,5 +1,5 @@
 """
-Constants of the live page shared by ``vecscript preview`` and ``show()``: control sizing, polling and dropped connections.
+Constants of the live page shared by ``vecscript preview`` and ``show()``: control sizing, the version feed and dropped connections.
 """
 
 from __future__ import annotations
@@ -8,6 +8,8 @@ from typing import Final
 
 __all__ = [
     "DISCONNECTS",
+    "EVENT_KEEPALIVE_SECONDS",
+    "EVENT_RETRY_MS",
     "OPTION_CHARACTER",
     "OPTION_PADDING",
     "VERSION_POLL_MS",
@@ -16,4 +18,9 @@ __all__ = [
 OPTION_CHARACTER: Final = 1.15
 OPTION_PADDING: Final = 18
 VERSION_POLL_MS: Final = 700
+"""How often the page asks for the version when the browser cannot keep an event stream open."""
+EVENT_RETRY_MS: Final = 100
+"""How soon the page reconnects its event stream after the server went away, such as a script run again."""
+EVENT_KEEPALIVE_SECONDS: Final = 15.0
+"""Longest quiet spell on the event stream before a keep-alive line, which also notices a closed tab."""
 DISCONNECTS: Final = (BrokenPipeError, ConnectionAbortedError, ConnectionResetError)

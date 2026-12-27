@@ -54,7 +54,7 @@ def stripes(*, angle: float = DEFAULT_ANGLE, gap: float = DEFAULT_GAP, stroke_wi
     --------
     >>> import vecscript as vs
     >>> bands = vs.patterns.stripes(angle=30, gap=4, color="teal")
-    >>> bands.get("width"), bands.get("patternTransform")
+    >>> bands.get("width"), str(bands.get("patternTransform"))
     (8, 'rotate(30)')
     """
     thick = gap if stroke_width is None else stroke_width

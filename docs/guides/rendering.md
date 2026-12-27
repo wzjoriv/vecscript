@@ -27,10 +27,35 @@ The options are:
 | `padding` | 0 | a margin around the content, in user units |
 | `background` | transparent | a color painted behind the drawing |
 
+`rasterize` has no resampling option: how an image is scaled follows its `image_rendering`, so
+`image_rendering="pixelated"` (or `"crisp-edges"`) samples the nearest pixel and the default `"auto"` blends
+neighbours smoothly.
+
+```python
+import numpy as np
+
+checker = np.indices((4, 4)).sum(axis=0) % 2
+blocky = vs.Image(checker, width=64, height=64, image_rendering="pixelated")
+print(blocky.rasterize().shape)
+blocky
+```
+
+Shape edges are antialiased unless the shape (or a group around it) has `shape_rendering="crispEdges"`,
+which turns antialiasing off: each pixel along an edge is either fully painted or left alone.
+`"optimizeSpeed"` does the same; `"geometricPrecision"` and the default `"auto"` stay smooth.
+
+```python
+crisp = vs.Document(20, 20)
+dot = crisp.circle(10, 10, 7, fill="black", shape_rendering="crispEdges")
+levels = np.unique(crisp.rasterize(background="white")[..., 0])
+print(levels)                                     # only 0 and 1: no blended edge pixels
+crisp
+```
+
 `rasterize` gives an array to compute with. For a file, `doc.export("png", scale=2)` returns PNG bytes and
 `doc.save("page.png")` writes one; JPEG, WebP, TIFF and the other raster formats take `dpi=`, `quality=`
 and their own options (see the [export guide](export.md#what-each-format-keeps)). For a picture to place
-in a drawing, `doc.to_image(scale=2)` returns an `vs.Image` element, and `vs.Image(array)` wraps any
+in a drawing, `doc.to_image(scale=2)` returns a `vs.Image` element, and `vs.Image(array)` wraps any
 array, so pixels you computed can be placed, saved or rendered again
 (see [Images](images.md)):
 

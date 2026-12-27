@@ -26,7 +26,7 @@ class TestCornerRadius:
         card = vs.VStack(square(30), padding=5, fill="white", corner_radius=(8, 8, 0, 0))
         assert card.box.tag == "path"
         assert card.box.bbox == vs.BBox(0, 0, 40, 40)
-        assert "A8 8" in card.box.get("d")
+        assert "A8 8" in str(card.box.get("d"))
 
     @pytest.mark.parametrize("radius", [4, (4, 4, 4, 4), [4, 4, 4, 4]])
     def test_equal_radii_keep_the_rect(self, radius):

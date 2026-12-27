@@ -23,7 +23,7 @@ def test_another_element_and_a_delay():
     ball = doc.circle(50, 10, 5)
     ball.animate.on("hover", button).fade_out(0.5, begin=0.25)
     text = doc.to_string()
-    assert 'id="rect1"' in text and "rect1.mouseover+0.25s" in _begins(doc)
+    assert 'id="rect1"' in text and "rect1.mouseenter+0.25s" in _begins(doc)
 
 
 def test_presets_chain_and_multi_part_presets_follow():
@@ -45,13 +45,13 @@ def test_unknown_events_are_refused():
         vs.circle(0, 0, 1).animate.on("doubletap")
 
 
-def test_hover_plays_back_from_where_it_got_to_on_mouseout():
+def test_hover_plays_back_from_where_it_got_to_on_mouseleave():
     doc = vs.Document(width=60, height=30)
     key = doc.rect(0, 0, 20, 20, id="key", opacity=0.6)
     key.animate.on("hover").fade_out(0.4, ease="ease-in")
     forward, back = key.children
-    assert str(forward.get("begin")) == "key.mouseover" and forward.get("from") == 0.6
-    assert str(back.get("begin")) == "key.mouseout" and back.get("from") is None and back.get("to") == 0.6
+    assert str(forward.get("begin")) == "key.mouseenter" and forward.get("from") == 0.6
+    assert str(back.get("begin")) == "key.mouseleave" and back.get("from") is None and back.get("to") == 0.6
     assert back.get("keySplines") == "0 0 0.58 1" and back.get("fill") == "freeze"
 
 
@@ -67,11 +67,11 @@ def test_hover_on_additive_and_repeating_animations():
     key = doc.rect(0, 0, 20, 20, id="key")
     key.animate.on("hover").translate(10, 0).appear()
     move, back, shown = key.children
-    assert str(move.get("end")) == "key.mouseout" and move.get("fill") == "remove"
+    assert str(move.get("end")) == "key.mouseleave" and move.get("fill") == "remove"
     assert back.get("values") == "10 0;0 0" and back.get("additive") == "sum"
-    assert str(shown.get("end")) == "key.mouseout"
+    assert str(shown.get("end")) == "key.mouseleave"
     key.animate.on("hover").pulse(0.3)
-    assert all(str(node.get("end")) == "key.mouseout" for node in key.children[3:])
+    assert all(str(node.get("end")) == "key.mouseleave" for node in key.children[3:])
 
 
 @pytest.mark.parametrize("where", ["key", (10, 10)])

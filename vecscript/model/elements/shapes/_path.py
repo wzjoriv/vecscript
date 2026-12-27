@@ -134,6 +134,13 @@ class Path(PathCommands, PathShapes, Shape, tag="path"):
 
     geometry_attributes: ClassVar[frozenset[str]] = frozenset({"d", "pathLength"})
 
+    @staticmethod
+    def _stored_data(value: PathDataLike) -> PathData:
+        """*value* as the :attr:`d` property stores it."""
+        return value if isinstance(value, PathData) else PathData(value)
+
+    _attribute_converters: ClassVar[dict[str, Any]] = {"d": _stored_data}
+
     def _map_points(self, matrix: Matrix) -> None:
         """Map the path data by *matrix* (see :attr:`~vecscript.model.elements.Transformable.point_attributes`)."""
         self.attributes["d"] = self.d.transformed(matrix)
@@ -284,7 +291,7 @@ class Path(PathCommands, PathShapes, Shape, tag="path"):
 
     @d.setter
     def d(self, value: PathDataLike) -> None:
-        self.attributes["d"] = value if isinstance(value, PathData) else PathData(value)
+        self.attributes["d"] = self._stored_data(value)
 
     @property
     def nodes(self) -> np.ndarray:

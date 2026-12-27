@@ -51,3 +51,12 @@ def test_pattern_view_box_scales_its_content_into_each_tile():
     pixels = vs.ops.rasterize(vs.Document.from_string('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10">' + body + "</svg>"))
     assert pixels[5, 2].round(2).tolist() == [0.0, 1.0, 0.0, 1.0]
     assert pixels[5, 8].round(2).tolist() == [0.0, 0.0, 0.0, 0.0]
+
+
+@pytest.mark.parametrize("pattern", ['<pattern id="p" href="#missing"><rect width="10" height="10" fill="red"/></pattern>',
+                                     '<pattern id="p" width="0" height="0"><rect width="10" height="10" fill="red"/></pattern>'])
+def test_pattern_without_a_tile_paints_the_fallback_color(pattern):
+    markup = f'<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10">{pattern}' \
+             '<rect width="10" height="10" fill="url(#p) lime"/></svg>'
+    pixels = vs.ops.rasterize(vs.Document.from_string(markup))
+    assert np.allclose(pixels[5, 5], (0, 1, 0, 1))

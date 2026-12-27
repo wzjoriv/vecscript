@@ -33,7 +33,8 @@ back as 793.7 × 1122.5 units with no `viewBox` scaling).
 
 A drawing made in plain numbers is in CSS pixels, so a 144-unit-wide figure prints 1.5 inches wide.
 When the numbers are meant as points (one unit, one point, as in many plotting tools), pass
-`units_per_inch=72` to `pdf`, `eps`, `tikz` or, together with `dpi=`, to a raster format; sizes in `mm`, `cm`, `in`, `pt` or `pc` stay as they are:
+`units_per_inch=72` to `pdf`, `eps`, `tikz` or, together with `dpi=`, to a raster format; sizes in `mm`,
+`cm`, `in`, `pt` or `pc` stay as they are:
 
 ```python
 chart = vs.Document(144, 72)                     # meant as 2 x 1 inches
@@ -164,8 +165,8 @@ card.save("card.pdf", icc=press, standard="pdf/x-4", title="Business card")
 ```
 
 The page is the finished size: the trim and bleed boxes are both the document's page, with no bleed
-beyond it, so a design printed to the edge of the paper needs its bleed agreed with the shop. PDF/X requires a title, so a file saved without one is titled
-`"Untitled"`. The dates come from `SOURCE_DATE_EPOCH` when it is set (else 1 January 1980), so two
+beyond it, so a design printed to the edge of the paper needs its bleed agreed with the shop. PDF/X
+requires a title, so a file saved without one is titled `"Untitled"`. The dates come from `SOURCE_DATE_EPOCH` when it is set (else 1 January 1980), so two
 builds of the same drawing are byte for byte the same. `standard=` without a CMYK `icc=` raises a
 `ValueError`, since the standard is defined by the press it is printed on.
 
@@ -176,8 +177,9 @@ plates: `vs.Color([0, 0, 0, 1], space="cmyk")` is black ink only, at every tint.
 
 ```python
 plates = vs.Document(60, 30)
-plates.rect(0, 0, 30, 30, fill=vs.Color([0, 0.6, 0.9, 0], space="cmyk"))
-plates.rect(30, 0, 30, 30, fill=vs.Color([0, 0, 0, 0.4], space="cmyk"))   # a 40% black tint
+orange = plates.rect(0, 0, 30, 30, fill=vs.Color([0, 0.6, 0.9, 0], space="cmyk"))
+gray = plates.rect(0, 0, 30, 30, fill=vs.Color([0, 0, 0, 0.4], space="cmyk"))   # a 40% black tint
+gray.right_of(orange)
 plates.save("plates.pdf", icc=press)                   # written as 0 0.6 0.9 0 k and 0 0 0 0.4 k
 plates.save("plates-screen.pdf")                       # DeviceCMYK on screen too
 plates

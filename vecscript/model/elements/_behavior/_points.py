@@ -8,7 +8,7 @@ import weakref
 from typing import TYPE_CHECKING, Any, Literal
 
 from ...._internal._frames import spaced, spaced_edge
-from ..._box_points import side_choice
+from ...._internal._sides import side_choice
 from ...transform.matrix import Point
 from ._constants import ACROSS_COLUMNS, ACROSS_ROWS
 

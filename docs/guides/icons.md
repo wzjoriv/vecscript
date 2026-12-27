@@ -9,8 +9,9 @@ shapes, mockups and layouts is in [Shapes, icons, mockups and components](compon
 import vecscript as vs
 
 doc = vs.Document()
-names = ["sun", "rain", "storm", "search", "settings", "arrows.right"]
-doc += vs.HStack(*(vs.icon(name, size=32, color="#1f2937") for name in names), gap=4, padding=4)
+row = doc.add(vs.HStack(gap=4, padding=4))
+for name in ["sun", "rain", "storm", "search", "settings", "arrows.right"]:
+    row += vs.icon(name, size=32, color="#1f2937")
 doc
 ```
 
@@ -52,6 +53,14 @@ Names have a set and a name, joined by a dot: `weather.rain`, `ui.search`, `arro
 | `social` | like, comment, repost, hashtag, trophy, sparkles |
 | `shapes` | the `vs.paths` shapes ([below](#shapes-as-icons)) |
 
+Give a set to see only its icons: `vs.icons.list("weather")` names them and `vs.icons.swatches("weather")`
+is their sheet. `vs.registry.icon.sets()` lists the sets, your own included.
+
+```python
+weather = vs.icons.swatches("weather")
+weather
+```
+
 The name alone finds an icon when no other icon ends with it, so `vs.icon("rain")` is
 `vs.icon("weather.rain")`; a name two icons share raises an error that lists both. A misspelled name
 raises `vs.errors.UnknownNameError` with the closest ones (`vs.icon("rian")`: "did you mean 'weather.rain'
@@ -65,7 +74,7 @@ look, a dark one and following the system:
 
 ```python
 doc = vs.Document(112, 40)
-sun = doc.add(vs.icon("sun", size=32, color="#b45309")).translate(4, 4)
+sun = doc.add(vs.icon("sun", size=32, color="#b45309")).translate(4, 4)     # 4 in from the corner
 moon = doc.add(vs.icon("moon", size=32, color="#4338ca")).right_of(sun, gap=6)
 doc.add(vs.icon("contrast", size=32, color="#1f2937")).right_of(moon, gap=6)
 doc
@@ -81,8 +90,9 @@ while `"spiral"` finds `shapes.spiral`.
 
 ```python
 doc = vs.Document()
-names = ["shapes.heart", "shapes.star", "gear", "spiral", "wave", "shapes.arrow"]
-doc += vs.HStack(*(vs.icon(name, size=28, color="#0f766e") for name in names), gap=5, padding=6)
+row = doc.add(vs.HStack(gap=5, padding=6))
+for name in ["shapes.heart", "shapes.star", "gear", "spiral", "wave", "shapes.arrow"]:
+    row += vs.icon(name, size=28, color="#0f766e")
 doc
 ```
 
@@ -95,8 +105,11 @@ boxes, layouts, `fit`, export to PNG, PDF, PowerPoint and the other formats.
 
 ```python
 doc = vs.Document()
-doc += vs.HStack(*(vs.icon("rain", size=20, color="steelblue") for _ in range(5)), gap=4, padding=2)
-print(doc.to_string().count("<symbol"), doc.to_string().count("<use"))
+row = doc.add(vs.HStack(gap=4, padding=2))
+for _ in range(5):
+    row += vs.icon("rain", size=20, color="steelblue")
+svg = doc.to_string()
+print(svg.count("<symbol"), svg.count("<use"))
 doc
 ```
 
@@ -107,15 +120,16 @@ the icon again.
 ## Size, color and weight
 
 `size=` sets the width and height in user units; the line weight stays in grid units, so a 48-unit icon has
-lines twice as thick as a 24-unit one, and `stroke_width=` changes the weight at any size. The icon's group
+lines twice as thick as a 24-unit one; `stroke_width=` changes the weight at any size. The icon's group
 takes any presentation attribute:
 
 ```python
 doc = vs.Document()
-doc += vs.HStack(vs.icon("heart", size=40, color="crimson"),
-                  vs.icon("heart", size=40, color="crimson", filled=True),
-                  vs.icon("heart", size=40, stroke="slateblue", stroke_width=1.25),
-                  vs.icon("heart", size=24, color="crimson", opacity=0.5), gap=14, padding=4, align="center")
+row = doc.add(vs.HStack(gap=14, padding=4, align="center"))
+row += vs.icon("heart", size=40, color="crimson")
+row += vs.icon("heart", size=40, color="crimson", filled=True)
+row += vs.icon("heart", size=40, stroke="slateblue", stroke_width=1.25)
+row += vs.icon("heart", size=24, color="crimson", opacity=0.5)
 doc
 ```
 
@@ -144,7 +158,7 @@ print(list(rain.parts))
 vs.show(doc, rain)
 ```
 
-A saved file keeps the part edits and opens as the icon again, edits included. Clouds hide what is behind them with a clear gap (`weather.partly_cloudy`, `weather.clouds`), so a part in
+A saved file opens as the icon again, part edits included. Clouds hide what is behind them with a clear gap (`weather.partly_cloudy`, `weather.clouds`), so a part in
 front can take another color and still read cleanly.
 
 ## Icons as markers
@@ -170,12 +184,17 @@ shape `fill="currentColor"`. Taking a `filled` keyword gives the icon a solid va
 ```python
 @vs.registry.icon(name="brand.badge")
 def badge(*, filled: bool = False) -> dict[str, vs.Element]:
-    return {"ring": vs.circle(12, 12, 9, fill="currentColor" if filled else None),
-            "mark": vs.path("M8 12.5L11 15.5L16.5 9", stroke="white" if filled else None)}
+    ring = vs.circle(12, 12, 9)
+    mark = vs.path("M8 12.5L11 15.5L16.5 9")
+    if filled:
+        ring.fill = "currentColor"
+        mark.stroke = "white"
+    return {"ring": ring, "mark": mark}
 
 doc = vs.Document()
-doc += vs.HStack(vs.icon("badge", size=28, color="teal"), vs.icon("brand.badge", size=28, color="teal", filled=True),
-                  gap=4, padding=2)
+row = doc.add(vs.HStack(gap=4, padding=2))
+row += vs.icon("badge", size=28, color="teal")
+row += vs.icon("brand.badge", size=28, color="teal", filled=True)
 vs.registry.icon.unregister("brand.badge")
 doc
 ```

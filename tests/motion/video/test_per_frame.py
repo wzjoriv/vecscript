@@ -7,6 +7,7 @@ import sys
 import pytest
 
 import vecscript as vs
+from vecscript._internal import _registry
 from vecscript.motion.video.per_frame import bob, breathe, wiggle
 
 
@@ -88,7 +89,7 @@ class TestRegistry:
         module.drift = drift  # type: ignore[attr-defined]
         monkeypatch.setitem(sys.modules, "drift_plugin", module)
         points = [metadata.EntryPoint("drift", "drift_plugin:drift", "vecscript.animation")]
-        monkeypatch.setattr(metadata, "entry_points", lambda group: points if group == "vecscript.animation" else [])
+        monkeypatch.setattr(_registry, "plugin_points", lambda group: points if group == "vecscript.animation" else [])
         animations = AnimationPresets("animation")
         assert animations.get("drift") is drift
 

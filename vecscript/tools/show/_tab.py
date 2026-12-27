@@ -39,8 +39,9 @@ class LiveTab:
     """One browser tab, opened on the first picture and updated in place by later ones.
 
     The server starts on the first :meth:`show`, on *port* or the next free one, in a daemon thread. A tab
-    left open on that port by an earlier run reconnects within a second; otherwise the default browser
-    opens one. When the program ends the tab keeps its last picture; a program with controls up keeps
+    left open on that port by an earlier run reconnects in a moment and shows the picture; when none has
+    within *reconnect* seconds the default browser opens one. The script never waits for that: it goes on
+    drawing while the tab connects. When the program ends the tab keeps its last picture; a program with controls up keeps
     serving them until Ctrl+C when run from a terminal.
 
     Parameters
@@ -75,6 +76,7 @@ class LiveTab:
         self.reconnect, self.at_exit = reconnect, at_exit
         self.server: ShowServer | None = None
         self.opened = False
+        self._opener: threading.Thread | None = None
         self._lock = threading.Lock()
 
     def _start(self) -> ShowServer:
@@ -99,6 +101,13 @@ class LiveTab:
         if self.opened:
             return
         self.opened = True
+        if self.reconnect > 0:
+            self._opener = threading.Thread(target=self._reach, args=(server,), name="vecscript-open", daemon=True)
+            self._opener.start()
+        else:
+            self._reach(server)
+
+    def _reach(self, server: ShowServer) -> None:
         if self.reconnect > 0 and server.seen.wait(self.reconnect):
             return
         if not self.opener(server.url):
@@ -137,6 +146,8 @@ class LiveTab:
         server = self.server
         if server is None or not self.opened:
             return
+        if self._opener is not None:
+            self._opener.join()
         if server.panels and _interactive():
             self.announce(f"vecscript: controls at {server.url}; press Ctrl+C to stop")
             try:

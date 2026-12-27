@@ -14,12 +14,12 @@ Anything that takes a color also takes a name, CSS text or a 3/4-tuple or array:
 ```python
 import vecscript as vs
 
-swatches = vs.Document(185, 50)
-swatches.rect(0, 0, 185, 50, fill="#ddd")                     # something behind, so the alpha shows
-swatches.rect(5, 5, 40, 40, fill="tomato")
-swatches.rect(50, 5, 40, 40, fill="#ff6347cc")
-swatches.rect(95, 5, 40, 40, fill="rgba(255, 99, 71, 0.8)")
-swatches.rect(140, 5, 40, 40, fill=(1.0, 0.39, 0.28, 0.8))
+same_red = ["tomato", "#ff6347cc", "rgba(255, 99, 71, 0.8)", (1.0, 0.39, 0.28, 0.8)]
+row = vs.HStack(gap=5, padding=5, fill="#ddd")    # a gray box behind, so the alpha shows
+for color in same_red:
+    row.add(vs.rect(0, 0, 40, 40, fill=color))
+swatches = vs.Document()
+swatches.add(row)
 c = vs.Color.from_uint8(255, 99, 71)          # 0..255 values are explicit
 print(c.hex, c.rgba, c.uint8)
 print(c.lighten(0.2).hex, c.mix("navy").hex, (c * 0.5).hex)
@@ -123,12 +123,16 @@ looks = {
     "gamma(2.2)": c.gamma(2.2),                                               # each channel to a power
     "readable()": c.readable(),                                               # black or white, the better contrast
 }
-chips = [vs.VStack(vs.rect(0, 0, 76, 26, rx=4, fill=color, stroke="#ccc"), vs.text(name, font_size=9), gap=3, align="center")
-         for name, color in looks.items()]
 print(round(c.contrast("white"), 2), c.is_dark)                               # WCAG ratio; white text reads better
 print(round(c.delta("#0f7a70"), 4), round(c.delta("#0f7a70", formula="2000"), 2))   # OKLab distance; CIEDE2000
+
+grid = vs.Grid(columns=8, gap=8, padding=6)
+for name, color in looks.items():               # a chip of each color with its name under it
+    chip = vs.rect(0, 0, 76, 26, rx=4, fill=color, stroke="#ccc")
+    caption = vs.text(name, font_size=9)
+    grid.add(vs.VStack(chip, caption, gap=3, align="center"))
 sheet = vs.Document()
-sheet += vs.Grid(*chips, columns=8, gap=8, padding=6)
+sheet.add(grid)
 sheet
 ```
 
@@ -150,9 +154,12 @@ spaces = ["srgb", "srgb-linear", "oklab", "lab", "oklch", "lch", "hsl"]
 cells = []
 for space in spaces:                       # one row per space: its name, then red to blue in 11 steps
     cells.append(vs.text(space, font_size=11))
-    cells += [vs.rect(0, 0, 20, 20, fill=vs.colors.red.mix("blue", step / 10, space=space)) for step in range(11)]
+    for step in range(11):
+        color = vs.colors.red.mix("blue", step / 10, space=space)
+        cells.append(vs.rect(0, 0, 20, 20, fill=color))
+table = vs.Grid(*cells, columns=["auto"] * 12, gap=2, justify="start", align="center")
 doc = vs.Document()
-doc += vs.Grid(*cells, columns=["auto"] * 12, gap=2, justify="start", align="center")
+doc.add(table)
 doc
 ```
 
@@ -260,8 +267,11 @@ every operation, `colors.alpha[mask] = 0.5` spreads it into an array when needed
 a uniform array back into one float.
 
 ```python
-y, x = np.mgrid[0:1:40j, 0:1:60j]
-grid = vs.Color(np.dstack([0.3 + 0.5 * y, np.full_like(x, 0.1), 300 * x]), space="oklch")   # lightness down, hue across
+y, x = np.mgrid[0:1:40j, 0:1:60j]          # 40 rows by 60 columns, each from 0 to 1
+lightness = 0.3 + 0.5 * y                   # lighter down the rows
+chroma = np.full_like(x, 0.1)
+hue = 300 * x                               # the hue turning across the columns
+grid = vs.Color(np.dstack([lightness, chroma, hue]), space="oklch")
 grid[grid["l"] < 0.4] = vs.colors.navy                 # replace the darkest colors
 grid["c"] *= 1.3                                        # more chroma everywhere
 mirrored = np.flip(grid, axis=1)
@@ -315,7 +325,8 @@ print(heat.at(15).hex, heat.at([-20, 0, 40]).hex.tolist())
 temperatures = np.random.default_rng(4).uniform(-10, 30, (24, 36))
 image = vs.Image(heat.at(temperatures))                      # one color per value
 bar = vs.rect(0, 0, 240, 14, rx=7, fill=heat.gradient())      # the colormap as a bar
-today = vs.rect(0, 20, 240, 14, rx=7, fill=heat.between(4, 22).gradient())  # just today's range
+todays_range = heat.between(4, 22)
+today = vs.rect(0, 20, 240, 14, rx=7, fill=todays_range.gradient())
 vs.show(image, bar, today)
 ```
 
@@ -347,7 +358,8 @@ that takes a colormap takes the name; packages ship them through the `vecscript.
 
 ```python
 vs.registry.colormap(vs.colors.Colormap(["#08306b", "#6baed6", "#f7fbff"]), name="ice")
-dots = vs.batch.circles(np.arange(10) * 12, 0, 5, fill=vs.batch.colormap("ice", np.arange(10)))
+colors = vs.batch.colormap("ice", np.arange(10))           # by name, like a built-in one
+dots = vs.batch.circles(np.arange(10) * 12, 0, 5, fill=colors)
 vs.registry.colormap.unregister("ice")
 dots
 ```
@@ -453,7 +465,10 @@ and the `icc-color` in `vecscript:<paint>-ink`. The profile's
 ```python
 import numpy as np
 
-scan = np.dstack([np.linspace(0, 1, 64)[None, :].repeat(64, 0), np.full((64, 64), 0.4), np.full((64, 64), 0.6)])
+first = np.tile(np.linspace(0, 1, 64), (64, 1))    # 0 to 1 across, the same on every row
+second = np.full((64, 64), 0.4)
+third = np.full((64, 64), 0.6)
+scan = np.dstack([first, second, third])            # a 64 x 64 picture of three channels
 photo = doc.add(vs.Image(scan, 0, 0, 40, 40, color_profile="print"))   # the values are in the print profile
 photo.align(doc.view_box, "bottom_right", to="bottom_right")
 doc

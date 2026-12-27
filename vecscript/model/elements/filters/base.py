@@ -16,7 +16,7 @@ from ..core import Category, Element
 from ._operators import FilterOperators
 
 if TYPE_CHECKING:
-    from ....types import Child, FilterInput, FilterLike
+    from ....types import ChildLike, FilterInput, FilterLike
     from ._filter import Filter
 
 __all__ = ["FilterPrimitive", "SingleInput", "StandardInput", "TwoInputs", "remember_source"]
@@ -95,7 +95,7 @@ class FilterPrimitive(FilterOperators, Positioned, PresentationAttributes, CoreA
     '<feOffset result="shifted"/>'
     """
 
-    def __init__(self, *args: Child, result: str | None = None, **kwargs: Any) -> None:
+    def __init__(self, *args: ChildLike, result: str | None = None, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self._assign(result=result)
 
@@ -199,7 +199,7 @@ class SingleInput(FilterPrimitive):
     '<feOffset in="SourceAlpha"/>'
     """
 
-    def __init__(self, *args: Child, in_: FilterInput | None = None, **kwargs: Any) -> None:
+    def __init__(self, *args: ChildLike, in_: FilterInput | None = None, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self._input("in", in_)
 
@@ -223,7 +223,7 @@ class TwoInputs(SingleInput):
     '<feBlend in="SourceGraphic" in2="shade"/>'
     """
 
-    def __init__(self, *args: Child, in2: FilterInput | None = None, **kwargs: Any) -> None:
+    def __init__(self, *args: ChildLike, in2: FilterInput | None = None, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self._input("in2", in2)
 

@@ -29,7 +29,7 @@ from ...formats.export._exchange import save
 from ...model.theme import Theme
 from ...model.units.sizes import PageSize
 from ...motion.video import Scene, animation_duration, frame_times
-from ..widgets._infer import controls_of
+from ..widgets._infer import controls_of, parameter_names, theme_applied
 from ._config import ProjectConfig
 from ._constants import (
     ANIMATED_FORMATS,
@@ -79,6 +79,10 @@ def control_arguments(function: Any, values: Mapping[str, Any]) -> dict[str, Any
             raise ProjectError(f"{function.__name__} has a control named {clash[0]!r}, which is also a vs.video.Scene "
                                f"attribute that the control's value would replace; rename the control "
                                f"(for example {'scene_' + clash[0]!r})")
+        keys = sorted(controls.keys() - set(parameter_names(controls)))
+        if keys:
+            raise ProjectError(f"{function.__name__}: control {keys[0]!r} is a vs.widgets.ThemeKey, which pages "
+                               "take; a scene class reads its theme while it plays, so set it on the scene instead")
     return {name: control.argument(control.check(values[name]) if name in values else control.initial)
             for name, control in controls.items()}
 
@@ -93,9 +97,13 @@ def blank_page(config: ProjectConfig) -> Document:
 
 
 def draw_page(config: ProjectConfig, function: Any, arguments: Mapping[str, Any]) -> Document:
-    """Call page *function* on a blank project page with ready *arguments*; return what it drew."""
-    doc = blank_page(config)
-    result = function(doc, **arguments)
+    """Call page *function* on a blank project page with ready *arguments*; return what it drew.
+
+    ThemeKey values among *arguments* vary the theme in effect for both the page and the call.
+    """
+    with theme_applied(arguments) as plain:
+        doc = blank_page(config)
+        result = function(doc, **plain)
     return result if isinstance(result, Document) else doc
 
 

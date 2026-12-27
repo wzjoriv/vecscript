@@ -16,7 +16,7 @@ from typing import Any, Final
 
 import numpy as np
 
-from ._color_math import apply_color_filter, blend, transfer_functions, unpremultiply
+from ._color_math import apply_color_filter, blend, specular_terms, transfer_functions, unpremultiply
 from ._paint import BlendMode, ColorChannel, ColorFilter, Paint, SamplingOptions, Shader, TileMode
 from ._support import Partial, PartialType
 from ._values import IPoint, IRect, ISize, Matrix, Point3, Rect
@@ -197,21 +197,26 @@ class TableColorFilter(metaclass=PartialType):
 
 
 class RuntimeEffect(Partial):
-    """A compiled SkSL color filter, as ``skia.RuntimeEffect``: only ``feComponentTransfer``'s, run in numpy."""
+    """A compiled SkSL color filter, as ``skia.RuntimeEffect``: ``feComponentTransfer``'s or
+    ``feSpecularLighting``'s, run in numpy."""
 
-    __slots__ = ("_functions",)
+    __slots__ = ("_spec",)
 
-    def __init__(self, functions: tuple[Any, ...]) -> None:
-        self._functions = functions
+    def __init__(self, spec: tuple[str, tuple[Any, ...]]) -> None:
+        self._spec = spec
 
     @classmethod
     def MakeForColorFilter(cls, sksl: str, options: Any = None) -> RuntimeEffect:
-        """The effect for *sksl*; RuntimeError for a program other than a component transfer."""
-        return cls(transfer_functions(str(sksl)))
+        """The effect for *sksl*; RuntimeError for a program other than a component transfer or specular light."""
+        source = str(sksl)
+        try:
+            return cls(("transfer", transfer_functions(source)))
+        except RuntimeError:
+            return cls(("specular", specular_terms(source)))
 
     def makeColorFilter(self, uniforms: Any = None) -> ColorFilter:
         """The color filter running the effect."""
-        return ColorFilter(("transfer", self._functions))
+        return ColorFilter(self._spec)
 
 
 class PerlinNoiseShader(metaclass=PartialType):

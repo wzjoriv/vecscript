@@ -91,8 +91,8 @@ def user_space_patterns(root: Element) -> None:
     ...     '<rect x="10" width="20" height="20" fill="url(#p)"/></svg>')
     >>> user_space_patterns(doc.root)
     >>> tile = doc.get_element_by_id(doc.root.find(vs.Rect).get("fill")[5:-1])
-    >>> tile.get("width"), tile.get("patternTransform")
-    (10.0, 'translate(10.0 0.0)')
+    >>> tile.get("width"), str(tile.get("patternTransform"))
+    (10.0, 'translate(10)')
     """
     from ._layers import viewport_extent
 

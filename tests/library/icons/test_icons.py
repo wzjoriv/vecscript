@@ -295,3 +295,20 @@ def test_size_takes_length_text() -> None:
     for wrong in ("big", "0mm", "-2px", None):
         with pytest.raises(ValueError, match="an icon's size is a positive length"):
             vs.icon("sun", wrong)  # type: ignore[arg-type]
+
+
+def test_icons_list_by_set() -> None:
+    sets = vs.registry.icon.sets()
+    assert {"ui", "weather", "shapes"} <= set(sets) and sets == sorted(sets)
+    every = vs.icons.list()
+    assert sorted(name for tag in sets for name in vs.icons.list(tag)) == sorted(n for n in every if "." in n)
+    assert vs.icons.list("weather") == sorted(n for n in every if n.startswith("weather."))
+    with pytest.raises(ValueError, match=r"no icon set 'wether'.*did you mean 'weather'"):
+        vs.icons.list("wether")
+
+
+def test_icons_swatches_by_set() -> None:
+    sheet = vs.icons.swatches("weather")
+    labels = [node.text_content for node in sheet.root.iter() if node.tag == "text"]
+    assert labels[0] == f"weather icons ({len(vs.icons.list('weather'))})"
+    assert "weather.rain" in labels and "ui.search" not in labels

@@ -38,7 +38,7 @@ OUTPUTS = {
 }
 """What each preset writes, in build order."""
 LAYOUT = {"vecscript.toml", "main.py", "theme.toml", "README.md", ".gitignore", "components/__init__.py",
-          "components/title_block.py", "animations/__init__.py", "animations/rise.py",
+          "components/title_block.py", "animations/__init__.py", "animations/my_rise.py",
           "assets/fonts/.gitkeep", "assets/images/.gitkeep", "assets/data/.gitkeep"}
 """The project layout the general presets generate."""
 
@@ -160,7 +160,7 @@ def test_new_with_only_a_preset_builds(preset: str, tmp_path: Path, monkeypatch:
     assert [path.name for path in written] == OUTPUTS[preset]
     for path in written:
         _check(path)
-    assert "rise" not in vs.registry.animation.list()
+    assert "my_rise" not in vs.registry.animation.list()
     if preset == "poster":
         page = vs.Document.open(root / "output" / "poster.svg").root
         assert str(page.get("width")) == "210mm" and page.view_box.width == 210

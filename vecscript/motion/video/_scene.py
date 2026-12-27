@@ -7,7 +7,7 @@ from __future__ import annotations
 import functools
 import inspect
 from collections.abc import Callable, Iterator
-from typing import TYPE_CHECKING, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar
 
 from ..._internal._animation._scenes import adopt
 from ...model.units.sizes import PageSize, resolve_size
@@ -370,8 +370,8 @@ class Scene(SceneMotion, SceneOutput):
     def _repr_svg_(self) -> str:
         return self._shown()._repr_svg_()
 
-    def _repr_png_(self) -> bytes:
-        return self._shown()._repr_png_()
+    def _repr_mimebundle_(self, include: Any = None, exclude: Any = None) -> dict[str, str]:
+        return self._shown()._repr_mimebundle_()  # type: ignore[no-any-return]
 
     def _repr_html_(self) -> str:
         return self._shown()._repr_html_()

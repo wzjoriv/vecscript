@@ -26,6 +26,7 @@ from .._live import (
     DISCONNECTS,
     VERSION_POLL_MS,
     ExclusiveServer,
+    VersionFeed,
     controls_form,
     readouts,
     render_page,
@@ -231,6 +232,7 @@ pages come first and the scenes, which play through to be drawn, one version lat
         self._lock = threading.Lock()
         self._pending = threading.Lock()
         self.stopped = threading.Event()
+        self.feed = VersionFeed(lambda: self.version)
         self.server = ExclusiveServer(("127.0.0.1", port), self._handler())
 
     @property
@@ -296,6 +298,7 @@ pages come first and the scenes, which play through to be drawn, one version lat
             with self._pending:
                 self._stale.clear()
             self.version += 1
+            self.feed.notify()
         if self._unloaded or not self.live.scenes_pending:
             return
         with self._lock:
@@ -309,6 +312,7 @@ pages come first and the scenes, which play through to be drawn, one version lat
                 self.error = traceback.format_exc()
             self.milliseconds = round((time.perf_counter() - start) * MILLISECONDS)
             self.version += 1
+            self.feed.notify()
 
     def submit(self, raw: Mapping[str, Any], view: str | None = None) -> tuple[int, dict[str, Any]]:
         """Take values posted by the form (as :meth:`Control.from_form` reads them) and draw with the latest values.
@@ -433,9 +437,12 @@ pages come first and the scenes, which play through to be drawn, one version lat
                 self._send(status, "application/json", json.dumps(answer))
 
             def do_GET(self) -> None:
-                if self.path == "/version":
+                path = urlsplit(self.path).path
+                if path == "/events":
+                    live.feed.stream(self)
+                elif path == "/version":
                     self._send(200, "text/plain", str(live.version))
-                elif self.path == "/state":
+                elif path == "/state":
                     self._json(200, live.state(form=True))
                 else:
                     self._send(200, "text/html; charset=utf-8", live.page())
@@ -479,6 +486,7 @@ pages come first and the scenes, which play through to be drawn, one version lat
             pass
         finally:
             self.stopped.set()
+            self.feed.close()
             self.server.server_close()
             with self._lock:
                 self.live.close()
@@ -486,4 +494,5 @@ pages come first and the scenes, which play through to be drawn, one version lat
     def close(self) -> None:
         """Stop serving; call it from another thread than :meth:`serve`."""
         self.stopped.set()
+        self.feed.close()
         self.server.shutdown()

@@ -11,7 +11,7 @@ from ...._internal._typing import LengthAdjust
 from ..core import Element
 
 if TYPE_CHECKING:
-    from ....types import Child, Coordinates, LengthLike
+    from ....types import ChildLike, Coordinates, LengthLike
     from ._text import TextDecoration
 
 __all__: list[str] = []
@@ -28,7 +28,7 @@ class _TextPositioning(Element):
 
     def __init__(
         self,
-        *content: Child,
+        *content: ChildLike,
         x: Coordinates | None = None,
         y: Coordinates | None = None,
         dx: Coordinates | None = None,
@@ -80,7 +80,7 @@ class _TextPositioning(Element):
 class _TextLength(Element):
     def __init__(
         self,
-        *content: Child,
+        *content: ChildLike,
         text_length: LengthLike | None = None,
         length_adjust: LengthAdjust | None = None,
         **kwargs: Any,

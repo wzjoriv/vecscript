@@ -19,7 +19,7 @@ vecscript build --format pdf   # one format only
 | `scenes/base.py` | `Slide`, the shared base: size, background (light or `dark`), label, heading |
 | `scenes/*.py` | One slide each: a class on `Slide` that draws its content in `draw` |
 | `components/` | `title_block`, used by the base and the cover |
-| `animations/` | `rise`, the cover product's animation |
+| `animations/` | `my_rise`, the cover product's animation |
 | `theme.toml` | Palette, fonts and role styles: every slide takes its look from here |
 | `assets/` | `fonts/` (registered before every build), `images/`, `data/` |
 | `output/` | Build results (not committed) |

@@ -162,14 +162,64 @@ def paint_tree(
         root.attributes["width"], root.attributes["height"] = width, height
     if view_box is not None:
         root.attributes["viewBox"] = view_box
-    parts = layers(root, needs_engine)
+    apart = _apart(root) if svgdom else needs_engine
+    parts = layers(root, apart)
     with frozen_rules(), settled_text(), layer_pass(root) if len(parts) > 1 else nullcontext():
-        _paint_parts(canvas, root, parts, wrap, width, height, view, native_text, svgdom)
+        _paint_parts(canvas, root, parts, wrap, width, height, view, native_text, svgdom, apart)
+
+
+def _apart(root: Element) -> Callable[[Element], bool]:
+    """Which elements of *root* are drawn outside skia's SVG renderer: those whose filter it cannot run, and
+    shapes with crisp edges (``shape-rendering="crispEdges"``), which it always antialiases.
+
+    A crisp shape stays with the renderer when it, or a group around it, is filtered, or when it is painted
+    with a pattern, which the shape painter draws only once patterns are expanded.
+    """
+    from ..._internal._constants import NONE
+    from ..._internal._tree import resolve
+    from ...model.attributes.cascade import computed
+    from ...model.attributes.rules import rules_of
+    from ...model.elements import PathOperand
+    from .._filters import needs_engine
+    from ._layers import _chain, aliased
+
+    rules = rules_of(root)
+    if not _sets(root, rules, "shape-rendering"):
+        return needs_engine
+
+    def patterned(shape: Element) -> bool:
+        for name in ("fill", "stroke"):
+            value = computed(shape, name, NONE, rules)
+            svg_value = getattr(value, "svg_value", None)
+            if str(svg_value() if svg_value is not None else value).startswith("url("):
+                server = resolve(shape, value)
+                if server is None or server.tag == "pattern":
+                    return True
+        return False
+
+    def apart(element: Element) -> bool:
+        if needs_engine(element):
+            return True
+        return (isinstance(element, PathOperand) and aliased(element, rules)
+                and all(node.get("filter") in (None, NONE) for node in _chain(element, root))
+                and not patterned(element))
+
+    return apart
+
+
+def _sets(root: Element, rules: Any, name: str) -> bool:
+    """Whether the property *name* is set anywhere under *root* (attribute or ``style``) or by its style *rules*."""
+    if any(declared == name for rule in rules or () for declared, _, _ in rule.declarations):
+        return True
+    for element in root.iter():
+        if name in element.attributes or name in str(element.attributes.get("style", "")):
+            return True
+    return False
 
 
 def _paint_parts(canvas: skia.Canvas, root: Element, parts: list[tuple[list[Element], Element | None]],
                  wrap: Callable[[str], str], width: float, height: float, view: Matrix,
-                 native_text: bool, svgdom: bool) -> None:
+                 native_text: bool, svgdom: bool, apart: Callable[[Element], bool]) -> None:
     """Paint the layers of :func:`paint_tree`, each vector run through the SVG renderer, or the shape painter
     when the backend has none."""
     from ...model.elements import Image
@@ -177,14 +227,13 @@ def _paint_parts(canvas: skia.Canvas, root: Element, parts: list[tuple[list[Elem
     from .._filters import draw_filtered, needs_engine
     from ._native_text import draw_text
     from ._native_text import native_text as drawable
+    from ._shapes import paint_shapes
 
     for run, item in parts:
         if not svgdom:
-            from ._shapes import paint_shapes
-
             paint_shapes(canvas, root, run, view)
         elif run or len(parts) == 1:
-            paint_svg(canvas, layer_markup(root, wrap, hidden(root, run, needs_engine) if len(parts) > 1 else []),
+            paint_svg(canvas, layer_markup(root, wrap, hidden(root, run, apart) if len(parts) > 1 else []),
                       width, height)
         if item is not None and needs_engine(item):
             draw_filtered(canvas, item, root, wrap, (width, height), view)
@@ -193,3 +242,5 @@ def _paint_parts(canvas: skia.Canvas, root: Element, parts: list[tuple[list[Elem
                       searchable=native_text)
         elif isinstance(item, Image):
             draw_image(canvas, item, root, view)
+        elif item is not None:
+            paint_shapes(canvas, root, [item], view)  # a crisp-edged shape

@@ -21,7 +21,7 @@ from ._placement import Placement
 if TYPE_CHECKING:
     import numpy as np
 
-    from ....types import Child, Pivot, TransformLike
+    from ....types import ChildLike, Pivot, TransformLike
 else:
     np = lazy_numpy(globals())
 
@@ -132,12 +132,13 @@ class Transformable(Placement, TransformMethods, Element):
     """
 
     _transform_attribute: ClassVar[str] = "transform"
+    _attribute_converters: ClassVar[dict[str, Any]] = {"transform": _as_matrix}
     __array_ufunc__ = None
     _anchor: tuple[float, float] | str | None = None
 
     def __init__(
         self,
-        *args: Child,
+        *args: ChildLike,
         transform: TransformLike | None = None,
         anchor: Pivot | None = None,
         **kwargs: Any,

@@ -16,7 +16,7 @@ from ...units.lengths import Length, Unit
 from ..core import Element
 
 if TYPE_CHECKING:
-    from ....types import Child, LengthLike, ViewBoxLike
+    from ....types import ChildLike, LengthLike, ViewBoxLike
 
 __all__ = ["FitToViewBox", "Positioned", "positioned_bbox", "unsized_error", "user_units"]
 
@@ -168,7 +168,7 @@ class FitToViewBox(Element):
 
     def __init__(
         self,
-        *args: Child,
+        *args: ChildLike,
         view_box: ViewBoxLike | None = None,
         preserve_aspect_ratio: PreserveAspectRatio | str | None = None,
         **kwargs: Any,
@@ -237,7 +237,7 @@ class Positioned(Element):
 
     def __init__(
         self,
-        *args: Child,
+        *args: ChildLike,
         x: LengthLike | None = None,
         y: LengthLike | None = None,
         width: LengthLike | None = None,

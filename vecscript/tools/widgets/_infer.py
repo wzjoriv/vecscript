@@ -25,8 +25,9 @@ from ._constants import (
 )
 from ._control import Control
 from ._numbers import Slider
+from ._theme_key import ThemeKey, theme_applied
 
-__all__ = ["accepts", "control", "controls", "controls_of", "is_color"]
+__all__ = ["accepts", "control", "controls", "controls_of", "is_color", "parameter_names", "theme_applied"]
 
 F = TypeVar("F", bound=Callable[..., Any])
 
@@ -161,6 +162,11 @@ def accepts(function: Callable[..., Any], names: Sequence[str]) -> None:
         raise TypeError(f"{getattr(function, '__name__', function)!r} has no parameter {', '.join(unknown)}")
 
 
+def parameter_names(controls: Mapping[str, Control]) -> list[str]:
+    """The names among *controls* the drawing function receives: all but :class:`ThemeKey` controls."""
+    return [name for name, item in controls.items() if not isinstance(item, ThemeKey)]
+
+
 def controls(**specs: Any) -> Callable[[F], F]:
     """Declare the controls of a drawing function, by parameter name.
 
@@ -206,7 +212,7 @@ def controls(**specs: Any) -> Callable[[F], F]:
     built = {name: control(spec) for name, spec in specs.items()}
 
     def attach(function: F) -> F:
-        accepts(function, list(built))
+        accepts(function, parameter_names(built))
         _agree(function, built)
         setattr(function, CONTROLS_ATTRIBUTE, {**getattr(function, CONTROLS_ATTRIBUTE, {}), **built})
         return function
@@ -295,11 +301,12 @@ def controls_of(function: Callable[..., Any], *, infer: bool = True, **specs: An
     >>> {name: c.initial for name, c in controls_of(vs.rect).items()}
     {'x': 0, 'y': 0, 'width': 50, 'height': 50}
     """
-    accepts(function, list(specs))
+    given = {name: control(s) for name, s in specs.items()}
+    accepts(function, parameter_names(given))
     parameters = _parameters(function)
     chosen = _inferred(parameters) if infer else {}
     chosen.update(getattr(function, CONTROLS_ATTRIBUTE, {}))
-    chosen.update({name: control(s) for name, s in specs.items()})
+    chosen.update(given)
     resolved = {}
     for name, item in chosen.items():
         item = item.titled(name)

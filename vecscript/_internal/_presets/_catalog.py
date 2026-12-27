@@ -41,12 +41,16 @@ BROWSING: Final = ("get", "list", "swatches")
 """The browsing functions every catalog module has: ``list()``, ``get(name)`` and ``swatches()``."""
 
 
-def catalog_sheet(registry: Registry[Any], *, limit: int | None = SHEET_LIMIT) -> Document:
-    """A document showing each entry of *registry* under its name, sized to fit; at most *limit* (None: all)."""
+def catalog_sheet(registry: Registry[Any], *, names: list[str] | None = None, title: str | None = None,
+                  limit: int | None = SHEET_LIMIT) -> Document:
+    """A document showing each entry of *registry* under its name, sized to fit; at most *limit* (None: all).
+
+    *names* shows only those entries, under the heading *title*.
+    """
     from ...document import Document
     from .._previews import registry_picture
 
-    picture = registry_picture(registry, limit=limit)
+    picture = registry_picture(registry, names=names, title=title, limit=limit)
     box = picture.visual_bbox
     margin = 8
     doc = Document(box.width + 2 * margin, box.height + 2 * margin)

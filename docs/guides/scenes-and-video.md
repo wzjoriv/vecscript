@@ -138,7 +138,8 @@ class Garden(vs.video.Scene):
     def build(self, doc):
         stem = doc.rect(76, 30, 8, 60, fill="seagreen", anchor="bottom")
         stem.animate.sway(angle=15)                        # by name, once it is in the scene
-        self.sun = self.attach(doc.circle(30, 25, 12, fill="gold"), vs.video.per_frame.bob, height=6)
+        sun = doc.circle(30, 25, 12, fill="gold")
+        self.sun = self.attach(sun, vs.video.per_frame.bob, height=6)    # by function, typed options
 
     def step(self, seconds):
         self.sun.fill = vs.Color(1, 0.84 - 0.3 * seconds / self.duration, 0)
@@ -152,8 +153,8 @@ motion
 `self.attach(element, function, **options)` is typed with the function's own options, so editors
 complete and check them, and it returns the element; `element.animate.<name>(...)` does the same by
 name once the element is in a scene's document (outside one it raises `ValueError`). There it shows only
-the animation's options (`element.animate.bob(height=, period=)`), in editors and `inspect.signature` alike. They run in
-the order they were attached, all before `step(seconds)`, so `step` sees their result.
+the animation's options (`element.animate.bob(height=, period=)`), in editors and `inspect.signature` alike.
+They run in the order they were attached, all before `step(seconds)`, so `step` sees their result.
 
 `element.home` is a copy of the element taken when its first per-frame animation is attached. Start each frame
 from it (`element.matrix = element.home.matrix`, then a relative move) rather than from the current state: the
@@ -191,8 +192,8 @@ the animation runs anywhere SMIL does. Saving a scene as `.svg`, `.svgz`, `.html
 automatically (no ffmpeg needed):
 
 ```python
-frame = garden.bake().snapshot(1.0)             # bake() is a Document; garden.document keeps its Python state
-                                          # the frame is the one the video shows at 1 s
+baked = garden.bake()                     # a Document; garden.document keeps its Python state
+frame = baked.snapshot(1.0)               # the frame the video shows at 1 s
 # garden.save("garden.svg")               # plays in a browser like the video
 # garden.save("garden.pptx")              # slide effects where PowerPoint has them
 frame
@@ -306,8 +307,7 @@ Every API that writes video takes `encoder=` (`doc.to_video`, `doc.save` of a vi
 `scene.save`, `footage.save`, `sweep.save`, `vecscript animate --encoder`), and `Footage` takes `decoder=`. A chosen
 backend that cannot handle the file raises a `ValueError` naming the ones that can. Settings live on the
 backend: `vs.video.backends.ffmpeg.configure(executable="/opt/ffmpeg/bin/ffmpeg")` is an ffmpeg backend
-that runs that program, usable wherever a name is. Earlier versions spelled this `ffmpeg="/path"`, which now
-raises an error showing the new form.
+that runs that program, usable wherever a name is.
 
 Your own backend subclasses `vs.video.VideoBackend`, names the suffixes it writes and reads, and registers
 with `vs.registry.video_backend.register(backend)`. Automatic selection tries it after the built-in ones,
@@ -316,7 +316,7 @@ except that a backend naming a suffix comes before one that takes any file.
 ## Video in
 
 `vs.video.Footage(path)` reads a video lazily through a video backend (`decoder=` picks one, as above):
-`footage[i]` is frame `i` as an `vs.Image`, `footage.frame(seconds)` the frame shown at that time, and
+`footage[i]` is frame `i` as a `vs.Image`, `footage.frame(seconds)` the frame shown at that time, and
 iterating streams every frame. Slices and `footage.trim(start, end)` (in seconds) are views of the same
 frames, so cutting costs nothing until a frame is used; `footage.save(path)` writes a view as a new file.
 `vs.video.Footage.from_array(frames, fps=)` makes footage from a `(count, height, width[, channels])` array
@@ -326,7 +326,9 @@ and `poster` (the first frame) describe it:
 ```python
 import numpy as np
 
-fade = vs.video.Footage.from_array(np.linspace(0, 1, 12)[:, None, None] * np.ones((12, 45, 80)), fps=6)
+levels = np.linspace(0, 1, 12)                       # 12 frames, black to white
+frames = levels[:, None, None] * np.ones((12, 45, 80))  # (count, height, width) grayscale
+fade = vs.video.Footage.from_array(frames, fps=6)
 print(len(fade), fade.fps, fade.duration, fade.width, fade.height)
 second = fade.trim(1, 2)                  # a view of the second second
 vs.show(fade[0], second[0], fade.frame(1.9))
@@ -340,7 +342,7 @@ is not.
 
 ## Video in a drawing
 
-`doc.video(source, x, y, width, height)` places an `vs.Video`: footage (or a video file) that plays with
+`doc.video(source, x, y, width, height)` places a `vs.Video`: footage (or a video file) that plays with
 the document. `doc.add(footage)` does the same at the origin.
 
 ```python
@@ -369,7 +371,7 @@ What each output does with a video:
 | PNG, PDF, EPS and other stills | the poster; `doc.snapshot(t)` shows the frame at that moment |
 | `to_video()`, `.mp4`, `.gif`, ... | the footage frame by frame in time with the document, through any filter on the video |
 | PowerPoint | the file embedded as a movie, with the poster |
-| Opening a saved SVG | an `vs.Video` again; a relative path is found next to the SVG file |
+| Opening a saved SVG | a `vs.Video` again; a relative path is found next to the SVG file |
 
 A filter on the video applies to every frame in every output, browsers included. Footage made with
 `Footage.from_array` has no file to play, so it is written as its poster. With `autoplay=False` the

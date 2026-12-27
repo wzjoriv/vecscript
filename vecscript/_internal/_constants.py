@@ -10,6 +10,10 @@ from types import MappingProxyType
 from typing import Final
 
 __all__ = [
+    "MIRROR_AXES",
+    "AXIS_SIDES",
+    "CENTER_SPELLINGS",
+    "SIDE_DIRECTIONS",
     "CSS_FILTER_FUNCTIONS",
     "ACCENT",
     "BUILD_EPOCH",
@@ -33,6 +37,7 @@ __all__ = [
     "DEFAULT_QUALITY",
     "SOURCE_GRAPHIC",
     "NEAREST_RENDERING",
+    "ALIASED_RENDERING",
     "DEFAULT_FPS",
     "ELEVATION_ROLES",
     "UI_TONES",
@@ -284,6 +289,8 @@ __all__ = [
     "MM_PER_INCH",
     "MOTION_3D",
     "MOTION_HELPERS",
+    "MOUSE_ENTER",
+    "MOUSE_LEAVE",
     "MOUSE_OUT",
     "MOUSE_OVER",
     "MOVED_ATTRIBUTES",
@@ -944,6 +951,8 @@ ACTIVATE: Final = "DOMActivate"
 """The event that follows a link."""
 MOUSE_OVER: Final = "mouseover"
 MOUSE_OUT: Final = "mouseout"
+MOUSE_ENTER: Final = "mouseenter"
+MOUSE_LEAVE: Final = "mouseleave"
 ANIMATED_DEFAULTS: Final = {
     "fill": "black", "stroke": "none", "color": "black", "opacity": "1", "fill-opacity": "1", "stroke-opacity": "1",
     "stroke-width": "1", "stop-color": "black", "stop-opacity": "1", "flood-color": "black", "flood-opacity": "1",
@@ -1056,7 +1065,7 @@ ANIMATION_TAGS: Final = frozenset({"animate", "animateColor", "animateMotion", "
 HOVER_SHEET_ID: Final = "vecscript-hover"
 """Id of the ``<style>`` holding the ``:hover`` rules while a document is written."""
 BUILTIN_EVENTS: Final = {
-    "click": "click", "hover": "mouseover", "enter": "mouseover", "leave": "mouseout", "press": "mousedown", "release": "mouseup",
+    "click": "click", "hover": "mouseenter", "enter": "mouseover", "leave": "mouseout", "press": "mousedown", "release": "mouseup",
     "focus": "focusin", "blur": "focusout", "double_click": "dblclick",
     **{name: name for name in ("mousedown", "mouseup", "mouseover", "mousemove", "mouseout", "focusin", "focusout",
                                "activate", "DOMActivate", "DOMFocusIn", "DOMFocusOut", "load", "SVGLoad", "dblclick",
@@ -1067,8 +1076,9 @@ BUILTIN_EVENTS: Final = {
 All are SVG 1.1 events except ``dblclick``, ``mouseenter`` and ``mouseleave``, DOM events that browsers start SMIL
 on too; ``mouseenter`` and ``mouseleave``, unlike ``mouseover`` and ``mouseout``, ignore the pointer moving between
 an element's children."""
-BUILTIN_EVENT_BACKS: Final = {"hover": "mouseout"}
-"""The built-in events that play back: each name and the SVG 1.1 event that reverses its animations."""
+BUILTIN_EVENT_BACKS: Final = {"hover": "mouseleave"}
+"""The built-in events that play back: each name and the event that reverses its animations. ``"hover"`` is the
+pointer entering and leaving the element, so moving between its children neither restarts nor plays it back."""
 KEY_TIME_DIGITS: Final = 10
 """Decimals of a key time written for a hold, whose first keyframes sit far below 1."""
 PLAY_BACK_HOLD: Final = 3600.0
@@ -1255,6 +1265,8 @@ nested element markup depth and array size."""
 
 NEAREST_RENDERING: Final = frozenset({"pixelated", "crisp-edges", "optimizeSpeed"})
 """``image-rendering`` values that draw each image pixel as a hard square instead of blending neighbors."""
+ALIASED_RENDERING: Final = frozenset({"crispEdges", "optimizeSpeed"})
+"""``shape-rendering`` values that draw shape edges without antialiasing (pixels fully on or off)."""
 SOURCE_GRAPHIC: Final = "SourceGraphic"
 DEFAULT_QUALITY: Final = 90
 NEON_BLUR: Final = 3.0
@@ -1268,3 +1280,16 @@ BUILD_EPOCH: Final = datetime(1980, 1, 1, tzinfo=timezone.utc)
 CSS_FILTER_FUNCTIONS: Final = frozenset({"blur", "brightness", "contrast", "drop-shadow", "grayscale", "hue-rotate",
                                          "invert", "opacity", "saturate", "sepia"})
 """The functions a CSS ``filter`` value may call, besides ``url()``."""
+
+
+CENTER_SPELLINGS: Final = frozenset({"centre", "middle"})
+"""Other spellings of ``center`` in a point or side name (``"centre"``, ``"top_middle"``)."""
+
+AXIS_SIDES: Final = (("left", "right"), ("top", "bottom"))
+"""The sides at the start and the end of each axis: x runs from left to right, y from top to bottom."""
+
+SIDE_DIRECTIONS: Final = ("a horizontal side", "a vertical side")
+"""How an error names the sides of each axis (x's left and right are horizontal sides)."""
+
+MIRROR_AXES: Final = ("x", "y")
+"""The words ``mirror()`` takes for its axis: ``x`` mirrors left-right, ``y`` top-bottom."""

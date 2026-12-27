@@ -10,7 +10,7 @@ import vecscript as vs
 
 doc = vs.Document(320, 180)
 card = doc.rect(20, 20, 140, 80, rx=10, fill="teal")
-doc.text("Quarterly", font_size=18, fill="white").place(card.bbox.center)
+doc.text("Quarterly", font_size=18, fill="white").place(card.center)
 dot = doc.circle(30, fill="gold").right_of(card, gap=60)
 doc.line(card, dot, stroke="black", marker_end=vs.markers.arrow())   # a connector glued to both
 doc.save("figure.pptx")                  # one slide
@@ -66,7 +66,7 @@ Runs keep their own font, size, color, bold and italics. A box set to shrink tex
 the scale PowerPoint saved, or shrinks the text until it fits when none was saved; a box set to
 resize to its text grows to fit it.
 
-On the way out, an `vs.TextBlock` (and a text box read from a deck) becomes one editable PowerPoint
+On the way out, a `vs.TextBlock` (and a text box read from a deck) becomes one editable PowerPoint
 text box with the same wrap, insets, anchor, autofit and paragraphs, so a deck read and written again
 keeps text you can edit and reflow in PowerPoint:
 
@@ -84,8 +84,8 @@ doc
 
 `.docx` gets the drawing as native Word shapes floating in one paragraph as tall as the drawing,
 with the same outlines, paints, text outlines, pictures, names, alt text and links as the PowerPoint
-export. A list of documents is not a Word format: save each drawing on its own. A drawing wider or taller than the page's text area gets a page that fits it (landscape when
-it is wider than tall).
+export. A drawing wider or taller than the page's text area gets a page that fits it (landscape when it
+is wider than tall). Word takes one drawing per file: save a list of documents one by one.
 
 Reading a Word file gives paragraphs, headings (`Title`, `Heading 1`-`6`), bulleted and numbered lists and line breaks laid out top to
 bottom like Markdown, with each run's bold, italics, underline, strike-through, size, color and
@@ -98,7 +98,7 @@ and shapes and pictures keep their turn, flips, clip, names and alt text.
 
 ## 3D models
 
-An [`vs.Model3D`](3d.md#models-on-the-page) becomes a 3D model in PowerPoint and Word: the reader turns it
+A [`vs.Model3D`](3d.md#models-on-the-page) becomes a 3D model in PowerPoint and Word: the reader turns it
 with its handle and resizes it like one inserted there, and it looks as the drawing does until turned. The
 model goes in as a GLB part (the very bytes it was read from when it came from an unchanged GLB file) with
 the drawing as its picture, which programs without 3D models show. A painted background stays a shape behind

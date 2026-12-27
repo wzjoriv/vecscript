@@ -188,6 +188,13 @@ class Polyline(Shape, tag="polyline"):
 
     geometry_attributes: ClassVar[frozenset[str]] = frozenset({"points"})
 
+    @staticmethod
+    def _stored_points(value: PointsLike | str) -> PointList:
+        """*value* as the :attr:`points` property stores it."""
+        return value if isinstance(value, PointList) else PointList(as_points(value))
+
+    _attribute_converters: ClassVar[dict[str, Any]] = {"points": _stored_points}
+
     def _map_points(self, matrix: Matrix) -> None:
         """Map the vertices by *matrix* (see :attr:`~vecscript.model.elements.Transformable.point_attributes`)."""
         if len(self.points):
@@ -340,7 +347,7 @@ class Polyline(Shape, tag="polyline"):
 
     @points.setter
     def points(self, value: PointsLike | str) -> None:
-        self.attributes["points"] = PointList(as_points(value))
+        self.attributes["points"] = self._stored_points(value)
 
     @classmethod
     def regular(cls, cx: float, cy: float, radius: float, sides: int = DEFAULT_SIDES, **kwargs: Any) -> Self:

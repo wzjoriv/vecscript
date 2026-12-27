@@ -516,7 +516,11 @@ class TreeEditing(_Host):
     @overload
     def add(self, child: C, /) -> C: ...
     @overload
+    def add(self, child: object, /) -> Element: ...
+    @overload
     def add(self, first: C, second: C, /, *more: C) -> list[C]: ...
+    @overload
+    def add(self, first: object, second: object, /, *more: object) -> list[Element | str]: ...
     def add(self, *children: Any) -> Any:
         """Add child elements or text nodes at the end and return them.
 
@@ -529,8 +533,8 @@ class TreeEditing(_Host):
 
         Parameters
         ----------
-        *children : Element or str
-            The children to add, in order.
+        *children : Element, str or object
+            The children to add, in order; other objects are converted as ``Document.add`` converts them.
 
         Returns
         -------
@@ -617,13 +621,17 @@ class TreeEditing(_Host):
 
             follow_theme(subtree)
 
-    def add_all(self, children: Iterable[C]) -> list[C]:
+    @overload
+    def add_all(self, children: Iterable[C]) -> list[C]: ...
+    @overload
+    def add_all(self, children: Iterable[object]) -> list[Element | str]: ...
+    def add_all(self, children: Iterable[Any]) -> list[Any]:
         """Add every child in *children* at the end and return them as a list.
 
         Parameters
         ----------
-        children : iterable of Element or str
-            The children to add, in order.
+        children : iterable of Element, str or Document
+            The children to add, in order; other objects are converted as :meth:`add` converts them.
 
         Returns
         -------

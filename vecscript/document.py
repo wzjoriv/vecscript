@@ -56,13 +56,20 @@ class Document(Building, Sizing, Theming, Typography, Output, Access, DrawingAid
     ----------
     width, height : float or Length, optional
         Canvas size; a matching ``viewBox`` is added unless one is given.
-        Defaults to None, which sizes the canvas from the content on output.
+        Defaults to None, which sizes the canvas from the content on output. A named size alone
+        (``Document("a4")``) or a :class:`~vecscript.PageSize` is read as `size`.
     size : str, PageSize or tuple, optional
         A ``(width, height)`` pair of numbers, lengths or length text (``(800, 600)``,
         ``(vs.mm(210), "297mm")``), a :class:`~vecscript.PageSize` (``vs.sizes.a4``), or a named size instead of `width` and `height`: ``"a4"``, ``"letter"``,
         ``"slide-16:9"``, ``"instagram-post"``, ... (see :data:`~vecscript.sizes`), with
         ``-landscape`` or ``-portrait`` appended to turn it. Paper sizes are in millimeters or
         inches, so the ``viewBox`` counts in those units. Defaults to None.
+    unit : str, optional
+        The unit the drawing counts in, whatever unit the page size is in: ``Document("a4", unit="px")`` is
+        an A4 page whose ``viewBox`` is about 793.7 by 1122.5 CSS pixels, and ``Document(800, 600,
+        unit="mm")`` a screen-sized page drawn in millimeters. An absolute length unit: ``"px"``, ``"mm"``,
+        ``"cm"``, ``"in"``, ``"pt"``, ... Defaults to None, the unit of the size (millimeters for ``"a4"``,
+        user units for plain numbers).
     root : Svg, optional
         Use an existing root instead of creating one. Defaults to None.
     theme : Theme or str, optional
@@ -87,9 +94,10 @@ class Document(Building, Sizing, Theming, Typography, Output, Access, DrawingAid
     ------
     TypeError
         If `size` is given together with `width` or `height`, or is not a name, a PageSize or a
-        ``(width, height)`` pair.
+        ``(width, height)`` pair; or if `unit` is given with a `view_box` or a `root`.
     ValueError
-        If `size` is not a registered name.
+        If `size` is not a registered name, or `unit` is given without a size or is not an absolute
+        length unit.
 
     See Also
     --------
@@ -121,10 +129,14 @@ class Document(Building, Sizing, Theming, Typography, Output, Access, DrawingAid
     >>> page = Document(size="a4")
     >>> page.root.get("width"), page.view_box.width
     (Length(value=210.0, unit=<Unit.MM: 'mm'>), 210.0)
+    >>> screen_units = Document("a4", unit="px")
+    >>> screen_units.width, screen_units.view_box.width
+    (Length(value=210.0, unit=<Unit.MM: 'mm'>), 793.700787)
     """
 
-    def __init__(self, width: LengthLike | None = None, height: LengthLike | None = None, *,
-                 size: str | PageSize | tuple[LengthLike, LengthLike] | None = None, root: Svg | None = None, theme: Theme | str | None = None,
+    def __init__(self, width: LengthLike | PageSize | None = None, height: LengthLike | None = None, *,
+                 size: str | PageSize | tuple[LengthLike, LengthLike] | None = None, unit: str | None = None,
+                 root: Svg | None = None, theme: Theme | str | None = None,
                  color_scheme: str | None = None, background: bool | PaintLike | Role = None,
                  link_target: str | None = None, **kwargs: Any) -> None:
         from .model.theme.plain import release_plain
@@ -132,14 +144,22 @@ class Document(Building, Sizing, Theming, Typography, Output, Access, DrawingAid
         from .model.theme.sheet import release_role_filters, sheet_theme
         from .model.theme.theme import Theme, set_document_theme
 
+        if size is None and height is None and _names_size(width):
+            size, width = width, None  # type: ignore[assignment]
+        if isinstance(width, PageSize):
+            raise TypeError("a PageSize is the whole size: give it alone or as size=")
         if size is not None:
             if width is not None or height is not None:
                 raise TypeError("give either size= or width and height, not both")
             width, height = size if isinstance(size, (tuple, list)) and len(size) == 2 else resolve_size(size).lengths  # noqa: PLR2004
         opened = root is not None
+        if unit is not None and (root is not None or width is None or height is None):
+            if root is not None:
+                raise TypeError("unit= sets the drawing unit of a new page; it takes no root=")
+            raise ValueError("unit= needs a page size: give width and height or size=")
         if root is None:
             if width is not None and height is not None:
-                root = Svg.with_size(width, height, **kwargs)
+                root = Svg.with_size(width, height, unit=unit, **kwargs)
             else:
                 root = Svg(width=width, height=height, **kwargs)
         else:
@@ -393,3 +413,18 @@ class Document(Building, Sizing, Theming, Typography, Output, Access, DrawingAid
 from ._internal._namespace import public_dir as _public_dir  # noqa: E402
 
 __dir__ = _public_dir(globals())
+
+
+def _names_size(value: object) -> bool:
+    """Whether *value*, given alone as the width, is a page size (a PageSize or a name such as ``"a4"``)."""
+    from .model.units.lengths import Length
+
+    if isinstance(value, PageSize):
+        return True
+    if not isinstance(value, str):
+        return False
+    try:
+        Length.from_string(value)
+    except ValueError:
+        return True
+    return False

@@ -63,7 +63,7 @@ class ViewBox(_ViewBoxFields, BoxPoints):
         return viewbox_picture(self)
 
     _repr_svg_ = Pictured._repr_svg_
-    _repr_png_ = Pictured._repr_png_
+    _repr_mimebundle_ = Pictured._repr_mimebundle_
 
     @classmethod
     def from_string(cls, text: str) -> ViewBox:
@@ -97,6 +97,30 @@ class ViewBox(_ViewBoxFields, BoxPoints):
         if box.width < 0 or box.height < 0:
             raise ValueError("viewBox width and height must be non-negative")
         return box
+
+    @property
+    def x(self) -> float:
+        """Left edge, the same number as `min_x`, so a view box reads like a :class:`~vecscript.BBox`.
+
+        Examples
+        --------
+        >>> from vecscript.model.attributes import ViewBox
+        >>> ViewBox(10, 20, 100, 50).x
+        10
+        """
+        return self.min_x
+
+    @property
+    def y(self) -> float:
+        """Top edge, the same number as `min_y`, so a view box reads like a :class:`~vecscript.BBox`.
+
+        Examples
+        --------
+        >>> from vecscript.model.attributes import ViewBox
+        >>> ViewBox(10, 20, 100, 50).y
+        20
+        """
+        return self.min_y
 
     @property
     def aspect_ratio(self) -> float:
@@ -214,7 +238,7 @@ class PreserveAspectRatio:
         return aspect_picture(self)
 
     _repr_svg_ = Pictured._repr_svg_
-    _repr_png_ = Pictured._repr_png_
+    _repr_mimebundle_ = Pictured._repr_mimebundle_
 
     @classmethod
     def from_string(cls, text: str) -> PreserveAspectRatio:

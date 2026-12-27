@@ -5,7 +5,7 @@ to `build`, and writes every output listed there.
 """
 
 # %%
-from animations import rise
+from animations import my_rise
 from components import title_block
 
 import vecscript as vs
@@ -16,7 +16,7 @@ MARGIN = 56
 # `build` only arranges pieces, each placed from another one: the background is the page, so its corners
 # and center place the rest. Colors come from theme roles (`theme.toml`), the title from a component, and
 # the star's halo is the star grown by an offset, less the star grown a little: a ring that follows its
-# points. The star moves with this project's own `rise` animation.
+# points. The star moves with this project's own `my_rise` animation.
 
 # %%
 def build(doc: vs.Document) -> None:
@@ -32,7 +32,7 @@ def build(doc: vs.Document) -> None:
     halo = vs.path(vs.ops.offset(star, 26, join="round")) - vs.path(vs.ops.offset(star, 14, join="round"))
     badge = doc.group(halo.as_role("shape"), star.as_role("accent"))
     badge.place(page.center + (0, heading.group.bbox.bottom / 2))
-    badge.animate.pipe(rise, height=16)
+    badge.animate.pipe(my_rise, height=16)
 
 
 # %%

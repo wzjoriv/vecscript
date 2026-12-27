@@ -27,10 +27,11 @@ the same; `vs.interactions` has `list()` and `get()`.
 ```python
 import vecscript as vs
 
-doc = vs.Document(220, 80)
-doc.rect(10, 10, 60, 60, fill=vs.patterns.stripes(angle=45, gap=6))
-doc.rect(80, 10, 60, 60, fill=vs.patterns.dots(gap=5, color="crimson", background="mistyrose"))
-doc.rect(150, 10, 60, 60, fill=vs.patterns.noise(seed=7, density=0.4))
+doc = vs.Document()
+swatches = doc.add(vs.HStack(gap=10, padding=10))
+swatches += vs.rect(0, 0, 60, 60, fill=vs.patterns.stripes(angle=45, gap=6))
+swatches += vs.rect(0, 0, 60, 60, fill=vs.patterns.dots(gap=5, color="crimson", background="mistyrose"))
+swatches += vs.rect(0, 0, 60, 60, fill=vs.patterns.noise(seed=7, density=0.4))
 doc
 ```
 
@@ -53,9 +54,10 @@ sky = vs.gradients.sunset()
 brand = vs.gradients.theme()                    # primary to accent of the current theme
 heat = vs.gradients.blend("navy", "crimson", "gold", angle=90)
 
-bars = vs.Document(180, 90)                     # the three as bars, stacked
-bars += vs.VStack(*(vs.rect(0, 0, 160, 22, rx=4, fill=gradient) for gradient in (sky, brand, heat)),
-                   gap=4, padding=10)
+bars = vs.Document()                            # the three as bars, stacked
+stack = bars.add(vs.VStack(gap=4, padding=10))
+for gradient in (sky, brand, heat):
+    stack += vs.rect(0, 0, 160, 22, rx=4, fill=gradient)
 bars
 ```
 
@@ -89,10 +91,11 @@ fades = {
     "radial, focus": vs.RadialGradient(vs.Stop(0, "white"), vs.Stop(1, "teal"), fx=0.3, fy=0.3),
     "reflect": vs.LinearGradient(vs.Stop(0, "tomato"), vs.Stop(1, "gold"), x2=0.25, spread_method="reflect"),
 }
-chips = [vs.rect(0, 0, 70, 50, rx=6, fill=gradient) for gradient in fades.values()]
 sheet = vs.Document()
-sheet += vs.Grid(*chips, *(vs.text(name, font_size=10) for name in fades), columns=5, gap=(10, 6), padding=6,
-                  justify="center")
+chips = sheet.add(vs.HStack(gap=10, padding=6))
+for name, gradient in fades.items():           # each gradient as a chip with its name underneath
+    chip = vs.rect(0, 0, 70, 50, rx=6, fill=gradient)
+    chips += vs.VStack(chip, vs.text(name, font_size=10), gap=6, align="center")
 sheet
 ```
 
@@ -211,10 +214,11 @@ lines), `crt` (an old screen's fringes, glow, scan lines and flicker on the elem
 are built the same way.
 
 ```python
-looks = vs.Document(640, 120)
-looks.rect(0, 0, 640, 120, fill=vs.gradients.blend("#7c3aed", "#db2777", "#f59e0b", angle=20))
-for column, look in enumerate(["glass", "embossed_metal", "sticker", "retro_print", "spotlight_sweep"]):
-    looks.rect(16 + column * 125, 20, 108, 80, rx=12, fill="#0ea5e9").effect(look)
+backdrop = vs.gradients.blend("#7c3aed", "#db2777", "#f59e0b", angle=20)
+looks = vs.Document()
+row = looks.add(vs.HStack(gap=17, padding=(20, 16), fill=backdrop))
+for look in ["glass", "embossed_metal", "sticker", "retro_print", "spotlight_sweep"]:
+    row += vs.rect(0, 0, 108, 80, rx=12, fill="#0ea5e9").effect(look)
 looks
 ```
 

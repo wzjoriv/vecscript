@@ -9,12 +9,13 @@ the cascade and layouts read (class rules, document themes, layout options, regi
 
 from __future__ import annotations
 
-from collections.abc import Generator, Iterable
+from collections.abc import Callable, Generator, Iterable, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
-from typing import Any, SupportsIndex, TypeVar
+from types import MappingProxyType
+from typing import Any, ClassVar, SupportsIndex, TypeVar
 
-__all__ = ["FROZEN_RULES", "LAYOUT_PASS", "Attributes", "Children", "arranged", "attributes_stamp", "bump",
+__all__ = ["FROZEN_RULES", "LAYOUT_PASS", "Attributes", "Children", "ConvertedAttributes", "arranged", "attributes_stamp", "bump",
            "frozen_rules", "generation", "id_epoch", "moved", "set_generation", "shape_generation", "tracked_attributes",
            "tracked_children"]
 
@@ -133,7 +134,7 @@ def moved(attributes: dict[str, Any], key: str, value: Any) -> None:
     else:
         dict.__setitem__(attributes, key, value)
     _CURRENT[0] = None
-    if type(attributes) is Attributes:
+    if isinstance(attributes, Attributes):
         attributes.stamp = None
 
 
@@ -268,6 +269,8 @@ class Attributes(dict[str, Any]):
     """
 
     __slots__ = ("stamp",)
+    converters: ClassVar[Mapping[str, Callable[[Any], Any]]] = MappingProxyType({})
+    """Functions that bring a value written by key into its stored form; none here (see :class:`ConvertedAttributes`)."""
 
     def __setitem__(self, key: str, value: Any) -> None:
         dict.__setitem__(self, key, value)
@@ -317,6 +320,29 @@ class Attributes(dict[str, Any]):
             return dict.__getitem__(self, key)
         self[key] = default
         return default
+
+
+class ConvertedAttributes(Attributes):
+    """The attribute dict of an element class whose properties convert some values (``points``, ``d``).
+
+    ``el.attributes["points"] = [(0, 0), (4, 2)]`` stores what ``el.points = ...`` does. Each element class
+    with such properties gets its own subclass, whose :attr:`converters` maps the SVG names to the
+    conversions; :meth:`update` loads values as they are, as the parser does.
+
+    Examples
+    --------
+    >>> import vecscript as vs
+    >>> line = vs.Polyline([(0, 0), (1, 1)])
+    >>> line.attributes["points"] = "5,5 6,6"
+    >>> type(line.attributes["points"]).__name__
+    'PointList'
+    """
+
+    __slots__ = ()
+
+    def __setitem__(self, key: str, value: Any) -> None:
+        convert = self.converters.get(key)
+        Attributes.__setitem__(self, key, value if convert is None or value is None else convert(value))
 
 
 class Children(list[T]):
@@ -406,7 +432,7 @@ def tracked_attributes(value: Any) -> Attributes:
     >>> type(tracked_attributes({"x": 1})).__name__
     'Attributes'
     """
-    return value if type(value) is Attributes else Attributes(value)
+    return value if isinstance(value, Attributes) else Attributes(value)
 
 
 def tracked_children(value: Any) -> Children[Any]:

@@ -111,7 +111,7 @@ def test_press_dips_down_and_back_in_a_quarter_of_the_default_duration():
 
 def test_a_duration_given_as_the_side_names_the_order() -> None:
     card = vs.rect(0, 0, 40, 20)
-    with pytest.raises(ValueError, match=r"the side comes first, as in drift_in\('left', 0.6\)"):
+    with pytest.raises(TypeError, match=r"drift_in\(\) takes the side first"):
         card.animate.drift_in(0.6)  # type: ignore[arg-type]
-    with pytest.raises(ValueError, match="side must be one of 'left', 'right', 'top', 'bottom', got 'up'"):
+    with pytest.raises(ValueError, match="slide_out side 'up': use one of 'left', 'right', 'top', 'bottom'"):
         card.animate.slide_out("up")

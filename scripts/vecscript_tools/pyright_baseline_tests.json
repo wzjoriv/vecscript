@@ -1,9 +1,8 @@
 {
  "tests/_document/test_converters.py": {
-  "reportArgumentType": 5
+  "reportArgumentType": 1
  },
  "tests/_document/test_document.py": {
-  "reportArgumentType": 1,
   "reportIndexIssue": 1,
   "reportOptionalMemberAccess": 3
  },
@@ -18,7 +17,7 @@
  "tests/_document/test_previews.py": {
   "reportAttributeAccessIssue": 1,
   "reportOperatorIssue": 4,
-  "reportOptionalMemberAccess": 2
+  "reportOptionalMemberAccess": 1
  },
  "tests/_document/test_proof.py": {
   "reportArgumentType": 1
@@ -29,7 +28,6 @@
   "reportOptionalMemberAccess": 5
  },
  "tests/_internal/_animation/test_events.py": {
-  "reportArgumentType": 7,
   "reportIndexIssue": 1,
   "reportOptionalMemberAccess": 4
  },
@@ -63,10 +61,6 @@
  "tests/docs/test_interactive_pictures.py": {
   "reportArgumentType": 1,
   "reportOptionalMemberAccess": 2
- },
- "tests/docs/test_tutorial_pages.py": {
-  "reportArgumentType": 1,
-  "reportOptionalMemberAccess": 3
  },
  "tests/formats/export/_geo/test_geo.py": {
   "reportOptionalMemberAccess": 4
@@ -374,8 +368,7 @@
  "tests/model/elements/core/test_elements.py": {
   "reportArgumentType": 2,
   "reportCallIssue": 1,
-  "reportOptionalMemberAccess": 1,
-  "reportOptionalSubscript": 1
+  "reportOptionalMemberAccess": 1
  },
  "tests/model/elements/core/test_signatures.py": {
   "reportArgumentType": 1
@@ -438,11 +431,10 @@
   "reportAbstractUsage": 1
  },
  "tests/model/layout/test_layout_box.py": {
-  "reportArgumentType": 1,
-  "reportOperatorIssue": 1
+  "reportArgumentType": 1
  },
  "tests/model/layout/test_layout_content.py": {
-  "reportArgumentType": 3,
+  "reportArgumentType": 2,
   "reportIndexIssue": 1,
   "reportOperatorIssue": 1,
   "reportOptionalSubscript": 5
@@ -608,8 +600,7 @@
   "reportOptionalMemberAccess": 1
  },
  "tests/tools/show/test_show.py": {
-  "reportAttributeAccessIssue": 1,
-  "reportOptionalMemberAccess": 34
+  "reportAttributeAccessIssue": 1
  },
  "tests/tools/widgets/test_controls.py": {
   "reportArgumentType": 3,

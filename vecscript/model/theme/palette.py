@@ -74,14 +74,6 @@ class Palette(Mapping[str, Color], Pictured):
 
     __slots__ = ("_groups", "_outside", "_resolving", "_sources", "_values")
 
-    @classmethod
-    def _linked(cls, sources: Mapping[str, PaletteSource | Mapping[str, Any]],
-                outside: Callable[[str], object] | None) -> Palette:
-        """A palette whose references outside ``palette`` go to *outside*, as a theme's palette reads its own tables."""
-        palette = cls.__new__(cls)
-        palette._setup(sources, outside)
-        return palette
-
     def __vecscript__(self) -> Any:
         """A chip, name and hex value for every color (``doc.add(palette)``, notebook display)."""
         from ..._internal._previews import palette_picture
@@ -89,12 +81,11 @@ class Palette(Mapping[str, Color], Pictured):
         return palette_picture(self)
 
     def __init__(self, sources: Mapping[str, PaletteSource | Mapping[str, Any]]) -> None:
-        self._setup(sources, None)
+        self._setup(sources, None, Resolving())
+        self._resolve_every()
 
     def _setup(self, sources: Mapping[str, PaletteSource | Mapping[str, Any]],
-               outside: Callable[[str], object] | None) -> None:
-        """Resolve *sources*; *outside* gives the references to other sections of a theme (its tables of your own)."""
-        self._outside = outside
+               outside: Callable[[str, str], object] | None, resolving: Resolving) -> None:
         flat = flat_palette(sources)
         groups = dotted_tables(flat)
         for name in [name for name in flat if name in groups]:
@@ -105,7 +96,18 @@ class Palette(Mapping[str, Color], Pictured):
             f"{name}.{PALETTE_BASE}" if name in groups else name: source for name, source in flat.items()}
         self._groups = groups
         self._values: dict[str, Color] = {}
-        self._resolving = Resolving()
+        self._outside = outside
+        self._resolving = resolving
+
+    @classmethod
+    def _linked(cls, sources: Mapping[str, PaletteSource | Mapping[str, Any]], outside: Callable[[str, str], object],
+                resolving: Resolving) -> Palette:
+        """A palette whose references outside ``palette`` go to *outside*, resolved later by ``_resolve_every``."""
+        palette = cls.__new__(cls)
+        palette._setup(sources, outside, resolving)
+        return palette
+
+    def _resolve_every(self) -> None:
         for name in self._sources:
             self._resolve(name)
 
@@ -130,13 +132,14 @@ class Palette(Mapping[str, Color], Pictured):
                 self._values[key] = self._evaluate(key, self._sources[key])
         return self._values[key]
 
-    def _reference(self, name: str, path: str) -> Any:
+    def _reference(self, name: str, path: str) -> object:
         section, _, key = path.partition(".")
         if section == "palette" and key in self:
             return self._resolve(key)
         if section != "palette" and self._outside is not None:
-            return self._outside(path)
-        raise ThemeError(f"palette.{name}: unknown reference {{{path}}}")
+            return self._outside(name, path)
+        known = [f"palette.{key}" for key in self._sources]
+        raise ThemeError(f"palette.{name}: unknown reference {{{path}}}{suggest(path, known)}")
 
     def _evaluate(self, name: str, source: PaletteSource) -> Color:
         if callable(source):
@@ -145,11 +148,13 @@ class Palette(Mapping[str, Color], Pictured):
             except AttributeError as error:
                 raise ThemeError(f"palette.{name}: {error}") from None
         if isinstance(source, str) and (whole := REFERENCE_RE.fullmatch(source.strip())) is not None:
-            return self._reference(name, whole.group(1))
-        if isinstance(source, str) and is_expression(source):
+            source = self._reference(name, whole.group(1))  # type: ignore[assignment]
+        elif isinstance(source, str) and is_expression(source):
             source = evaluate(source, lambda path: self._reference(name, path), f"palette.{name}")  # type: ignore[assignment]
             if isinstance(source, bool) or not isinstance(source, (str, Color)):
                 raise ThemeError(f"palette.{name}: expected a color, got {source!r}")
+        if callable(source):
+            raise ThemeError(f"palette.{name}: expected a color, got {source!r}")
         try:
             return as_color(source)
         except (TypeError, ValueError) as error:
@@ -190,7 +195,11 @@ class Palette(Mapping[str, Color], Pictured):
         >>> list(cat.replace(tiger={"light": "moccasin"}).tiger), list(cat.replace(tiger=None))
         (['base', 'shade', 'light'], [])
         """
-        return Palette._linked(merged_sources(self._sources, sources), self._outside)
+        if self._outside is None:
+            return Palette(merged_sources(self._sources, sources))
+        palette = Palette._linked(merged_sources(self._sources, sources), self._outside, Resolving())
+        palette._resolve_every()
+        return palette
 
     def __getitem__(self, name: str) -> Color:
         return self._resolve(name)
