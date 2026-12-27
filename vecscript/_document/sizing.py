@@ -16,6 +16,7 @@ from ..model.pathdata.data import BBox
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
+    from ..document import Document
     from ..model.attributes.viewbox import ViewBox
     from ..model.elements.shapes import Rect
     from ..model.elements.structure import Svg
@@ -35,6 +36,7 @@ class Sizing:
 
     if TYPE_CHECKING:
         def __iter__(self) -> Iterator[Element]: ...
+        def clone(self) -> Document: ...
 
     @property
     def width(self) -> float | Length | None:
@@ -369,6 +371,66 @@ class Sizing:
             self.root.update(width=box.width, height=box.height)
             self._fit_background()
         return self
+
+    def scaled(self, factor: float) -> Document:
+        """A copy drawn *factor* times larger: its width and height grow, its ``viewBox`` stays.
+
+        The content keeps its coordinates, so the copy is the same picture at another size; placed in a
+        layout or group (``vs.HStack(poster, card.scaled(0.5))``) it takes up the scaled size. A page without
+        a size is fitted to its content first.
+
+        Parameters
+        ----------
+        factor : float
+            How many times larger; below 1 draws smaller.
+
+        Returns
+        -------
+        Document
+            The scaled copy; the document itself is unchanged.
+
+        Raises
+        ------
+        ValueError
+            If *factor* is not above 0.
+
+        Examples
+        --------
+        >>> import vecscript as vs
+        >>> card = vs.Document(100, 60)
+        >>> half = card.scaled(0.5)
+        >>> half.size, half.view_box
+        ((50.0, 30.0), ViewBox(min_x=0, min_y=0, width=100, height=60))
+        >>> vs.Document(size="a6").scaled(2).width
+        Length(value=210.0, unit=<Unit.MM: 'mm'>)
+        """
+        if not factor > 0:
+            raise ValueError(f"scaled() takes a factor above 0, got {factor}")
+        twin = self.clone()
+        twin._fix_size()
+        root = twin.root
+        for name in ("width", "height"):
+            root.set(name, getattr(root, name) * factor)
+        return twin
+
+    def _fix_size(self) -> None:
+        """Give the page a ``viewBox`` and an absolute width and height, so it nests at the size it shows.
+
+        A page without a size is fitted to its content; a missing or relative side (``"100%"``) takes the
+        ``viewBox`` side.
+        """
+        from ..model.units.lengths import Length
+
+        if self.auto_size:
+            self.fit_to_content()
+        root = self.root
+        box = self.view_box
+        root.view_box = box
+        for name, side in (("width", box.width), ("height", box.height)):
+            value = getattr(root, name)
+            if value is None or (isinstance(value, Length) and not value.absolute):
+                root.set(name, side)
+        self._fit_background()
 
     @contextmanager
     def _sized(self) -> Generator[None, None, None]:

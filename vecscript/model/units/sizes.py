@@ -202,7 +202,11 @@ class SizeCatalog(Catalog[PageSize]):
         return IDENTIFIER_SEPARATORS.sub("_", name).strip("_")
 
     def find(self, name: str) -> PageSize | None:
-        """The size named *name*, turned for a ``-landscape`` or ``-portrait`` suffix, or None."""
+        """The size named *name* (in any case), turned for a ``-landscape`` or ``-portrait`` suffix, or None."""
+        page = self._find(name)
+        return page if page is not None or name == name.lower() else self._find(name.lower())
+
+    def _find(self, name: str) -> PageSize | None:
         base, turn = name, None
         for suffix in (LANDSCAPE_SUFFIX, PORTRAIT_SUFFIX):
             if name.endswith(suffix) and SIZES.find(name, plugins=False) is None:
@@ -219,7 +223,7 @@ class SizeCatalog(Catalog[PageSize]):
         ----------
         name : str
             A name from ``vs.sizes.list()`` (``"a4"``, ``"letter"``, ``"slide-16:9"``,
-            ``"instagram-story"``, ...), optionally followed by ``-landscape`` (long side across) or
+            ``"instagram-story"``, ...) in any case (``"A4"`` is ``"a4"``), optionally followed by ``-landscape`` (long side across) or
             ``-portrait`` (long side down).
 
         Returns
@@ -248,6 +252,7 @@ class SizeCatalog(Catalog[PageSize]):
         """
         page = self.find(name)
         if page is None:
+            name = name.lower()
             base = name
             for suffix in (LANDSCAPE_SUFFIX, PORTRAIT_SUFFIX):
                 if name.endswith(suffix) and SIZES.find(name, plugins=False) is None:
