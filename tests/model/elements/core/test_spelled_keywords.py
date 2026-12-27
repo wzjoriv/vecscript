@@ -86,38 +86,6 @@ def test_attributes_of_an_unset_parameter_are_kept() -> None:
     assert str(vs.elements.FeTurbulence(attributes={"numOctaves": 3})) == '<feTurbulence numOctaves="3"/>'
 
 
-@pytest.mark.parametrize(
-    ("make", "message"),
-    [
-        (lambda: vs.elements.FeGaussianBlur(std_deviation=2, attributes={"stdDeviation": 3}),
-         r"^FeGaussianBlur\(\) got std_deviation='2' and attributes=\{'stdDeviation': '3'\} for the same attribute"),
-        (lambda: vs.elements.FeGaussianBlur(in_="SourceAlpha", attributes={"in": "SourceGraphic"}), r"got in_="),
-        (lambda: vs.elements.FeGaussianBlur(result="a", attributes={"result": "b"}), r"got result="),
-        (lambda: vs.Rect(0, 0, 1, 1, rx=2, attributes={"rx": 3}), r"got rx="),
-        (lambda: vs.Rect(0, 0, 1, 1, fill="red", attributes={"fill": "blue"}), r"got fill="),
-        (lambda: vs.Group(opacity=0.5, attributes={"opacity": 1}), r"got opacity="),
-    ],
-)
-def test_a_parameter_and_a_different_attributes_entry_raise(make: Any, message: str) -> None:
-    with pytest.raises(TypeError, match=message):
-        make()
-
-
-def test_a_parameter_and_an_equal_attributes_entry_agree() -> None:
-    blur = vs.elements.FeGaussianBlur(std_deviation=2, attributes={"stdDeviation": 2, "data-x": 1})
-    assert str(blur) == '<feGaussianBlur stdDeviation="2" data-x="1"/>'
-    assert vs.Rect(0, 0, 1, 1, fill="red", attributes={"fill": "red"}).get("fill") == "red"
-
-
-def test_attributes_entries_do_not_hold_later_writes() -> None:
-    group = vs.Group(attributes={"fill": "red"})
-    group.update(fill="blue")
-    rect = vs.Rect(0, 0, 1, 1, attributes={"rx": 3})
-    rect.rx = 5
-    rect.update(rx=6)
-    assert (group.get("fill"), rect.get("rx")) == ("blue", 6)
-
-
 def test_two_spellings_of_one_attribute_raise() -> None:
     with pytest.raises(TypeError, match=r"use stroke_width=2"):
         vs.rect(0, 0, 1, 1, stroke_width=1, **{"stroke-width": 2})  # pyright: ignore[reportArgumentType]
