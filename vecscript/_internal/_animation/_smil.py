@@ -9,7 +9,16 @@ from collections.abc import Iterable
 from typing import TYPE_CHECKING, Any
 
 from ..._internal._constants import NUMBER_RE
-from .._constants import ANIMATED_DEFAULTS, EPSILON, HOVER_STYLE, MOUSE_ENTER, MOUSE_LEAVE, MOUSE_OUT, MOUSE_OVER, PLAY_HOOK
+from .._constants import (
+    ANIMATED_DEFAULTS,
+    EPSILON,
+    HOVER_STYLE,
+    MOUSE_ENTER,
+    MOUSE_LEAVE,
+    MOUSE_OUT,
+    MOUSE_OVER,
+    PLAY_HOOK,
+)
 from .._numbers import clamp01
 from ._easing import spline_progress
 from ._pointer import hit
