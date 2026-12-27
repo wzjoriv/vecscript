@@ -144,6 +144,26 @@ print(view.code())                     # the theme keys follow the call as a com
 view.document
 ```
 
+Palette entries computed from a key of your own follow it, so one slider recolors the whole theme:
+
+```python
+import vecscript as vs
+
+brand = vs.themes.get("default").replace(
+    data={"brand": {"hue": 200}}, palette={"primary": "=oklch(0.55, 0.14, {brand.hue})"})
+
+@vs.controls(hue=vs.widgets.ThemeKey("brand.hue", vs.widgets.Slider(0, 360)))
+def banner(doc):
+    title = doc.text("Launch", x=16, y=30).as_role("title")        # titles use palette.primary
+    doc.rect(width=120, height=8, fill=vs.Theme.current().palette.primary).below(title, gap=6)
+
+
+with brand:
+    view = vs.explore(banner, backend=vs.widgets.Recorder())
+    view.update(hue=20)
+view.document
+```
+
 A function that reads a key of its own gets it from `vs.Theme.current()`, for example
 `vs.Theme.current().data.brand.hue`. Built pages, docs and other static output draw at the starting value;
 in `vecscript preview` the starting value comes from the project's theme. A function that sets `doc.theme`

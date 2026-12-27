@@ -108,3 +108,19 @@ def test_forms_show_the_inner_input() -> None:
     with BRAND:
         form = controls_form({"hue": ThemeKey("brand.hue", Slider(0, 360)).titled("hue")}, {})
     assert "type='range'" in form and "value='40.0'" in form.replace('"', "'")
+
+
+def test_palette_computed_from_a_key_follows_the_control() -> None:
+    hued = vs.themes.get("default").replace(data={"brand": {"hue": 40}},
+                                            palette={"primary": "=oklch(0.55, 0.14, {brand.hue})"})
+
+    @controls(hue=ThemeKey("brand.hue", Slider(0, 360)))
+    def page(doc) -> None:
+        doc.rect(0, 0, 9, 9, fill=vs.Theme.current().palette.primary)
+
+    with hued:
+        view = vs.explore(page, backend=Recorder())
+        first = vs.Color(view.document.find("rect").get("fill")).hex
+        second = vs.Color(view.update(hue=220).document.find("rect").get("fill")).hex
+    assert first == hued.palette.primary.hex
+    assert second == hued.replace(data={"brand": {"hue": 220}}).palette.primary.hex != first
