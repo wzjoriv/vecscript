@@ -32,10 +32,15 @@ import vecscript as vs
 @vs.component("avatar.face", category="avatar", preview={"mood": "happy"})
 def face(mood: str = "happy", color: str = "#fcd34d") -> vs.Group:
     """A round face; *mood* is ``"happy"`` or ``"sad"``."""
-    smile = "M-8 4 Q0 12 8 4" if mood == "happy" else "M-8 8 Q0 0 8 8"
-    return vs.group(vs.circle(0, 0, 20, fill=color),
-                     vs.circle(-7, -5, 2.5), vs.circle(7, -5, 2.5),
-                     vs.path(smile, fill="none", stroke="black", stroke_width=2))
+    if mood == "happy":
+        smile = "M-8 4 Q0 12 8 4"
+    else:
+        smile = "M-8 8 Q0 0 8 8"
+    head = vs.circle(0, 0, 20, fill=color)
+    left_eye = vs.circle(-7, -5, 2.5)
+    right_eye = vs.circle(7, -5, 2.5)
+    mouth = vs.path(smile, fill="none", stroke="black", stroke_width=2)
+    return vs.group(head, left_eye, right_eye, mouth)
 
 
 @vs.component("avatar.badge", category="avatar", preview={"name": "Ada"})
@@ -66,7 +71,10 @@ class Faces(vs.formats.Format, name="faces", extensions=(".faces",), binary=Fals
     """One line per face: its mood."""
 
     def write(self, document, **options):
-        return "\n".join(str(element.get("data-mood", "happy")) for element in document)
+        moods = []
+        for element in document:
+            moods.append(str(element.get("data-mood", "happy")))
+        return "\n".join(moods)
 ```
 
 ## Entry points
@@ -138,7 +146,8 @@ def test_components_load():
 
 
 def test_theme_and_effect_load():
-    assert "avatar" in vs.themes and "blush" in vs.registry.effect.list()
+    assert "avatar" in vs.themes
+    assert "blush" in vs.registry.effect.list()
 ```
 
 Run it after `pip install -e .`, so the entry points are installed.
