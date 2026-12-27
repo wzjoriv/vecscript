@@ -546,6 +546,24 @@ shape <code class="docutils literal notranslate"><span class="pre">(height,</spa
 </tbody>
 </table>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">rasterize</span></code> has no resampling option: how an image is scaled follows its <code class="docutils literal notranslate"><span class="pre">image_rendering</span></code>, so
+<code class="docutils literal notranslate"><span class="pre">image_rendering=&quot;pixelated&quot;</span></code> (or <code class="docutils literal notranslate"><span class="pre">&quot;crisp-edges&quot;</span></code>) samples the nearest pixel and the default <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> blends
+neighbours smoothly. Shape edges are always antialiased: <code class="docutils literal notranslate"><span class="pre">shape_rendering</span></code> is written for browsers but does
+not change rasterized pixels.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">checker</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">indices</span><span class="p">((</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">%</span> <span class="mi">2</span>
+<span class="n">blocky</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">checker</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">64</span><span class="p">,</span> <span class="n">image_rendering</span><span class="o">=</span><span class="s2">"pixelated"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">blocky</span><span class="o">.</span><span class="n">rasterize</span><span class="p">()</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="n">blocky</span>
+</pre></div>
+</div>
+<div class="snippet-output highlight-none notranslate"><div class="highlight"><pre><span></span>(64, 64, 4)
+</pre></div>
+</div>
+<figure class="snippet-result align-default">
+<img alt="What the code above draws" src="../_images/guides-rendering-1-0.svg" />
+</figure>
 <p><code class="docutils literal notranslate"><span class="pre">rasterize</span></code> gives an array to compute with. For a file, <code class="docutils literal notranslate"><span class="pre">doc.export(&quot;png&quot;,</span> <span class="pre">scale=2)</span></code> returns PNG bytes and
 <code class="docutils literal notranslate"><span class="pre">doc.save(&quot;page.png&quot;)</span></code> writes one; JPEG, WebP, TIFF and the other raster formats take <code class="docutils literal notranslate"><span class="pre">dpi=</span></code>, <code class="docutils literal notranslate"><span class="pre">quality=</span></code>
 and their own options (see the <a class="reference internal" href="export.html#what-each-format-keeps"><span class="std std-ref">export guide</span></a>). For a picture to place
@@ -559,7 +577,7 @@ array, so pixels you computed can be placed, saved or rendered again
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/guides-rendering-1-0.svg" />
+<img alt="What the code above draws" src="../_images/guides-rendering-2-0.svg" />
 </figure>
 <p>Single elements render on their own, over their stroke-inclusive bounds, with the same options:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">star</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">paths</span><span class="o">.</span><span class="n">star</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="s2">"gold"</span><span class="p">,</span> <span class="n">stroke</span><span class="o">=</span><span class="s2">"black"</span><span class="p">)</span>
@@ -571,7 +589,7 @@ array, so pixels you computed can be placed, saved or rendered again
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/guides-rendering-2-0.svg" />
+<img alt="What the code above draws" src="../_images/guides-rendering-3-0.svg" />
 </figure>
 <section id="animated-drawings">
 <h2>Animated drawings<a class="headerlink" href="#animated-drawings" title="Link to this heading">¶</a></h2>
@@ -586,7 +604,7 @@ in place of a document:</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/guides-rendering-3-0.svg" />
+<img alt="What the code above draws" src="../_images/guides-rendering-4-0.svg" />
 </figure>
 <p>Animated GIF, APNG, WebP and video play every frame; see
 <a class="reference internal" href="animation.html#inspecting-and-saving"><span class="std std-ref">Inspecting and saving</span></a> and <a class="reference internal" href="scenes-and-video.html#video-files"><span class="std std-ref">Video files</span></a>.</p>
@@ -634,7 +652,7 @@ this process); scripts on Windows and macOS need the usual <code class="docutils
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/guides-rendering-4-0.svg" />
+<img alt="What the code above draws" src="../_images/guides-rendering-5-0.svg" />
 </figure>
 <p>For thousands of shapes in one drawing rather than many drawings, see <a class="reference internal" href="batches.html"><span class="std std-doc">Batches</span></a>.</p>
 </section>

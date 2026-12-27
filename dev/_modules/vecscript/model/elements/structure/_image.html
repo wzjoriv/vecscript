@@ -506,7 +506,16 @@
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
-    <span class="kn">from</span><span class="w"> </span><span class="nn">....types</span><span class="w"> </span><span class="kn">import</span> <span class="n">AlphaLike</span><span class="p">,</span> <span class="n">LengthLike</span><span class="p">,</span> <span class="n">PathLike</span><span class="p">,</span> <span class="n">Pivot</span><span class="p">,</span> <span class="n">PointLike</span><span class="p">,</span> <span class="n">StyleLike</span><span class="p">,</span> <span class="n">TransformLike</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">....types</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+        <span class="n">AlphaLike</span><span class="p">,</span>
+        <span class="n">LengthLike</span><span class="p">,</span>
+        <span class="n">PathLike</span><span class="p">,</span>
+        <span class="n">Pivot</span><span class="p">,</span>
+        <span class="n">PointLike</span><span class="p">,</span>
+        <span class="n">ProfileLike</span><span class="p">,</span>
+        <span class="n">StyleLike</span><span class="p">,</span>
+        <span class="n">TransformLike</span><span class="p">,</span>
+    <span class="p">)</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">...color</span><span class="w"> </span><span class="kn">import</span> <span class="n">Color</span><span class="p">,</span> <span class="n">LookLike</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">._pixel_arrays</span><span class="w"> </span><span class="kn">import</span> <span class="n">PixelMode</span><span class="p">,</span> <span class="n">PixelSpace</span>
 <span class="k">else</span><span class="p">:</span>
@@ -569,8 +578,9 @@
 <span class="sd">    ----------</span>
 <span class="sd">    source : array, Pixels, Color, str or None, optional</span>
 <span class="sd">        Pixels (such as ``photo.pixels &amp; shape``), a 2-D :class:`~vecscript.Color` or a pixel array</span>
-<span class="sd">        (``(H, W)``, ``(H, W, 3)`` or ``(H, W, 4)``; floats in ``0..1`` or</span>
-<span class="sd">        ``uint8``) to embed, or a URL/path to link. Defaults to None.</span>
+<span class="sd">        (in sRGB ``(H, W)`` or ``(H, W, 1)`` gray, ``(H, W, 2)`` gray and alpha, ``(H, W, 3)`` or</span>
+<span class="sd">        ``(H, W, 4)``; in another `space` or `profile` its channel count, optionally plus alpha;</span>
+<span class="sd">        floats in ``0..1`` or ``uint8``) to embed, or a URL/path to link. Defaults to None.</span>
 <span class="sd">    x, y : length or point, optional</span>
 <span class="sd">        Top-left corner; a point (``vs.Image(pixels, corner)``) fills both. Defaults to None.</span>
 <span class="sd">    width, height : length, optional</span>
@@ -583,9 +593,10 @@
 <span class="sd">        The color space of an array `source`: a CSS space such as ``"display-p3"``, ``"lab"`` or</span>
 <span class="sd">        ``"oklch"`` in its CSS units, or ``"cmyk"``; see :meth:`Pixels.from_array`. The pixels keep</span>
 <span class="sd">        that space; drawing, encoding and filters use their sRGB view. Defaults to ``"srgb"``.</span>
-<span class="sd">    profile : bytes, optional</span>
-<span class="sd">        An ICC profile describing an array `source` instead of `space`, such as a printer's CMYK</span>
-<span class="sd">        profile. Defaults to None.</span>
+<span class="sd">    profile : str, os.PathLike, bytes or lcms2.Profile, optional</span>
+<span class="sd">        An ICC profile describing an array `source` instead of `space`, such as a printer's CMYK profile:</span>
+<span class="sd">        a name from ``vs.colors.profiles`` (``"coated-cmyk"``), a path, the bytes or a loaded profile.</span>
+<span class="sd">        Defaults to None.</span>
 <span class="sd">    format : {"png", "jpeg"}, optional</span>
 <span class="sd">        How embedded pixels are written. ``"jpeg"`` is far smaller for photos but lossy, and an</span>
 <span class="sd">        image with transparency stays PNG. Defaults to ``"png"``.</span>
@@ -645,7 +656,7 @@
         <span class="o">*</span><span class="p">,</span>
         <span class="n">alpha</span><span class="p">:</span> <span class="n">AlphaLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">space</span><span class="p">:</span> <span class="n">PixelSpace</span> <span class="o">=</span> <span class="s2">"srgb"</span><span class="p">,</span>
-        <span class="n">profile</span><span class="p">:</span> <span class="nb">bytes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">profile</span><span class="p">:</span> <span class="n">ProfileLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="nb">format</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"png"</span><span class="p">,</span> <span class="s2">"jpeg"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"png"</span><span class="p">,</span>
         <span class="n">quality</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">90</span><span class="p">,</span>
         <span class="n">preserve_aspect_ratio</span><span class="p">:</span> <span class="n">PreserveAspectRatio</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -997,7 +1008,7 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">channels</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Color channels: 1 for grayscale, 3 for RGB; alpha is separate (see :attr:`alpha`).</span>
+<span class="w">        </span><span class="sd">"""Color channels: 1 for grayscale, else the space's count (3 for RGB, 4 for CMYK); alpha is separate (see :attr:`alpha`).</span>
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
@@ -1010,7 +1021,7 @@
 
 <div class="viewcode-block" id="Image.to_array">
 <a class="viewcode-back" href="../../../../../reference/elements.html#vecscript.model.elements.structure.Image.to_array">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">to_array</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">space</span><span class="p">:</span> <span class="n">PixelSpace</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">alpha</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">profile</span><span class="p">:</span> <span class="nb">bytes</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">to_array</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">space</span><span class="p">:</span> <span class="n">PixelSpace</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">alpha</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">profile</span><span class="p">:</span> <span class="n">ProfileLike</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
                  <span class="n">channel</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">mode</span><span class="p">:</span> <span class="n">PixelMode</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Read the pixels back as an array in a color space.</span>
 
@@ -1021,8 +1032,9 @@
 <span class="sd">            pixels' own space: the stored channels (one for grayscale sRGB).</span>
 <span class="sd">        alpha : bool, optional</span>
 <span class="sd">            Append alpha as the last channel. Defaults to False.</span>
-<span class="sd">        profile : bytes, optional</span>
-<span class="sd">            An ICC profile to convert into instead of `space`. Defaults to None.</span>
+<span class="sd">        profile : str, os.PathLike, bytes or lcms2.Profile, optional</span>
+<span class="sd">            An ICC profile to convert into instead of `space`: a registered name, a path, the bytes or a</span>
+<span class="sd">            loaded profile. Defaults to None.</span>
 <span class="sd">        channel : str, optional</span>
 <span class="sd">            Return just this channel as an ``(H, W)`` plane, by name: ``"k"`` for CMYK, ``"lightness"`` for OKLCH,</span>
 <span class="sd">            an ink name for an nCLR `profile`. Defaults to None, all channels.</span>
