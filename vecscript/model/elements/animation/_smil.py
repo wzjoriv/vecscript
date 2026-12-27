@@ -12,7 +12,7 @@ from ..core import Element
 from ._easing import apply_ease
 
 if TYPE_CHECKING:
-    from ....types import AttributeType, Child, Clock, EaseLike
+    from ....types import AttributeType, ChildLike, Clock, EaseLike
     from ._keywords import Accumulate, Additive, CalcMode
 
 __all__ = ["FadeShortcut", "SpinShortcut"]
@@ -33,7 +33,7 @@ def _list(value: Any, separator: str = ";") -> Any:
 class _AttributeTarget(Element):
     def __init__(
         self,
-        *args: Child,
+        *args: ChildLike,
         attribute_name: str | None = None,
         attribute_type: AttributeType | None = None,
         **kwargs: Any,
@@ -45,7 +45,7 @@ class _AttributeTarget(Element):
 class _ValueAnimation(Element):
     def __init__(
         self,
-        *args: Child,
+        *args: ChildLike,
         values: Sequence[Any] | str | None = None,
         from_: Any = None,
         to: Any = None,

@@ -20,6 +20,7 @@ from ..widgets import (
     Slider,
     SwatchPicker,
     TextInput,
+    ThemeKey,
     Toggle,
 )
 from ._constants import OPTION_CHARACTER, OPTION_PADDING
@@ -67,6 +68,8 @@ def _options(name: str, control: Dropdown, chosen: set[int], multiple: bool) -> 
 
 def _input(name: str, control: Control, value: Any) -> tuple[str, str]:
     """``(kind, inputs)``: how the script reads the field and its HTML."""
+    if isinstance(control, ThemeKey):
+        control = control.control
     if isinstance(control, RangeSlider):
         return "pair", _range(name, control, value[0]) + _range(name, control, value[1])
     if isinstance(control, Slider):

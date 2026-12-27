@@ -26,6 +26,7 @@ from ._control import Control
 from ._draw import draw, morph
 from ._infer import accepts, controls_of, is_color
 from ._numbers import NumberInput, RangeSlider, Slider
+from ._theme_key import ThemeKey
 
 if TYPE_CHECKING:
     from ...types import EaseLike, PathLike, Renderer, VideoBackendLike
@@ -305,12 +306,23 @@ def sweep(function: Callable[..., Any], *, duration: float = SWEEP_DURATION, fps
     for key, control in declared.items():
         if key not in params:
             fixed[key] = control.argument(control.initial)
-    accepts(function, list(params))
+    accepts(function, [name for name in params if not isinstance(declared.get(name), ThemeKey)])
     for key, value in params.items():
-        track = _track(value, declared.get(key))
+        own = declared.get(key)
+        if isinstance(own, ThemeKey):
+            track = _track(value, own.control)
+            if track is not None:
+                tracks[key] = _setting(own, track)
+            else:
+                fixed[key] = own.argument(own.check(value.initial if isinstance(value, Control) else value))
+            continue
+        track = _track(value, own)
         if track is not None:
             tracks[key] = track
         else:
             fixed[key] = value.argument(value.initial) if isinstance(value, Control) else value
     return Sweep(function, tracks, fixed, duration=duration, fps=fps, ease=ease, name=name)
 
+
+def _setting(key: ThemeKey, track: Track) -> Track:
+    return lambda progress: key.argument(track(progress))

@@ -57,7 +57,7 @@ class Document(Building, Sizing, Theming, Typography, Output, Access, DrawingAid
     width, height : float or Length, optional
         Canvas size; a matching ``viewBox`` is added unless one is given.
         Defaults to None, which sizes the canvas from the content on output. A named size alone
-        (``Document("a4")``) is read as `size`.
+        (``Document("a4")``) or a :class:`~vecscript.PageSize` is read as `size`.
     size : str, PageSize or tuple, optional
         A ``(width, height)`` pair of numbers, lengths or length text (``(800, 600)``,
         ``(vs.mm(210), "297mm")``), a :class:`~vecscript.PageSize` (``vs.sizes.a4``), or a named size instead of `width` and `height`: ``"a4"``, ``"letter"``,
@@ -134,7 +134,7 @@ class Document(Building, Sizing, Theming, Typography, Output, Access, DrawingAid
     (Length(value=210.0, unit=<Unit.MM: 'mm'>), 793.700787)
     """
 
-    def __init__(self, width: LengthLike | None = None, height: LengthLike | None = None, *,
+    def __init__(self, width: LengthLike | PageSize | None = None, height: LengthLike | None = None, *,
                  size: str | PageSize | tuple[LengthLike, LengthLike] | None = None, unit: str | None = None,
                  root: Svg | None = None, theme: Theme | str | None = None,
                  color_scheme: str | None = None, background: bool | PaintLike | Role = None,
@@ -146,6 +146,8 @@ class Document(Building, Sizing, Theming, Typography, Output, Access, DrawingAid
 
         if size is None and height is None and _names_size(width):
             size, width = width, None  # type: ignore[assignment]
+        if isinstance(width, PageSize):
+            raise TypeError("a PageSize is the whole size: give it alone or as size=")
         if size is not None:
             if width is not None or height is not None:
                 raise TypeError("give either size= or width and height, not both")

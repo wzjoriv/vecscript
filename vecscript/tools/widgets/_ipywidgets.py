@@ -30,6 +30,7 @@ from ._constants import (
 from ._control import Control
 from ._interact import Changed
 from ._numbers import NumberInput, RangeSlider, Slider
+from ._theme_key import ThemeKey
 
 _PACKAGE = __name__.rpartition(".")[0]
 
@@ -85,6 +86,8 @@ def _swatches(w: Any, control: SwatchPicker, value: Any, changed: Callable[[int]
 
 def _input(w: Any, control: Control, value: Any, send: Callable[[Any], None]) -> tuple[Any, Setter]:
     """The box shown for *control* and a setter that shows a new value; edits call ``send(raw)``."""
+    if isinstance(control, ThemeKey):
+        control = control.control
     shown_as: Callable[[Any], Any] = _same
     if isinstance(control, SwatchPicker):
         return _swatches(w, control, value, send)

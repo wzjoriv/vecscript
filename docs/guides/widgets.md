@@ -117,6 +117,58 @@ option, with a `ValueError` naming the problem.
 | `ValueError: 'c' is not one of ['a', 'b']` | an option of the control, as given |
 | `TypeError: no control for <object ...>; pass a Control such as vs.widgets.Slider(...)` | the value is no [shorthand](#controls); give a control |
 
+### Theme keys
+
+`vs.widgets.ThemeKey(key, control)` edits one key of the [theme](themes.md) instead of a parameter. While the
+function draws, the theme in effect is the current one with that key set to the control's value, so every
+element styled by the theme follows. The function takes no parameter for it: the name in `@vs.controls`
+only names the field. The control starts at the key's value in the theme, so the value is written once, in
+the theme. Keys are dotted, as `theme.keys()` lists them: `palette.primary`, `roles.box.fill`,
+`dimensions.radius`, `fonts.sizes.text`, or a key of your own such as `brand.hue`.
+
+```python
+import vecscript as vs
+
+@vs.controls(primary=vs.widgets.ThemeKey("palette.primary", vs.widgets.ColorPicker()),
+             card=vs.widgets.ThemeKey("roles.box.fill", vs.widgets.ColorPicker(label="card fill")))
+def status(doc):
+    title = doc.text("Status", x=16, y=30).as_role("title")
+    box = doc.rect(width=120, height=40).as_role("box")
+    box.below(title, gap=8)
+
+
+view = vs.explore(status, backend=vs.widgets.Recorder())
+print(view.values)                     # both start at the theme's values
+view.update(primary="#be123c", card="#fde68a")
+print(view.code())                     # the theme keys follow the call as a comment
+view.document
+```
+
+Palette entries computed from a key of your own follow it, so one slider recolors the whole theme:
+
+```python
+import vecscript as vs
+
+brand = vs.themes.get("default").replace(
+    data={"brand": {"hue": 200}}, palette={"primary": "=oklch(0.55, 0.14, {brand.hue})"})
+
+@vs.controls(hue=vs.widgets.ThemeKey("brand.hue", vs.widgets.Slider(0, 360)))
+def banner(doc):
+    title = doc.text("Launch", x=16, y=30).as_role("title")        # titles use palette.primary
+    doc.rect(width=120, height=8, fill=vs.Theme.current().palette.primary).below(title, gap=6)
+
+
+with brand:
+    view = vs.explore(banner, backend=vs.widgets.Recorder())
+    view.update(hue=20)
+view.document
+```
+
+A function that reads a key of its own gets it from `vs.Theme.current()`, for example
+`vs.Theme.current().data.brand.hue`. Built pages, docs and other static output draw at the starting value;
+in `vecscript preview` the starting value comes from the project's theme. A function that sets `doc.theme`
+itself replaces the varied theme.
+
 
 ## Exploring a function
 
