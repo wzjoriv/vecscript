@@ -141,19 +141,11 @@ def from_object(item: Any) -> Any:
 
 
 def _sized_root(document: Any) -> Svg:
-    """A copy of *document*'s root with a ``width`` and ``height``, so it nests at its page size.
-
-    An auto-sized document is fitted to its content; a root with only a ``viewBox`` takes its size.
-    """
+    """A copy of *document*'s root with a ``viewBox`` and an absolute ``width`` and ``height``, so it nests at its page size."""
     from ..document import Document
 
     root = document.root.clone()
-    copy = Document(root=root)
-    if copy.auto_size:
-        copy.fit_to_content()
-    elif (root.get("width") is None or root.get("height") is None) and root.view_box is not None:
-        box = root.view_box
-        root.update(width=root.get("width") or box.width, height=root.get("height") or box.height)
+    Document(root=root)._fix_size()
     return root
 
 

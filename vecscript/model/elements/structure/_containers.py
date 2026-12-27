@@ -70,8 +70,9 @@ class Group(PathOperand, GraphicsElement, GraphicsContainer, tag="g", category=C
 
     Parameters
     ----------
-    *children : Element
-        Initial content.
+    *children : Element or Document
+        Initial content. A document is drawn as a nested picture of its size (its ``<svg>`` copied in a
+        ``<g>``), which places and measures like any element.
     **kwargs
         Presentation, core and other SVG attributes in Python spelling.
 
