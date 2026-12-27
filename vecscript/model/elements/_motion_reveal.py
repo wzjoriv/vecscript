@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any, cast
 
 from ..._internal._boxes import measured_box
 from ..._internal._constants import WIPE_MASK, WIPE_SIDES, WRITE_LAG
+from ..._internal._sides import preset_side
 from ..theme.theme import motion_defaults
 from ._motion_parts import create_part, ink, longest_contour, parts, soft_window, texts
 from ._motion_transform import timing
@@ -164,8 +165,7 @@ class RevealPresets:
         duration, ease = motion_defaults(self.element, duration, ease)
         from .shapes import Rect
 
-        if side not in WIPE_SIDES:
-            raise ValueError(f"wipe side {side!r}: use one of {', '.join(map(repr, WIPE_SIDES))}")
+        preset_side("wipe_out" if out else "wipe_in", side, WIPE_SIDES)
         if soft < 0:
             raise ValueError(f"soft is a share of the element's size, 0 or more; got {soft}")
         element: Any = self.element

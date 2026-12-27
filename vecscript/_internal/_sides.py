@@ -6,7 +6,35 @@ from __future__ import annotations
 
 from ._constants import AXIS_SIDES, CENTER_SPELLINGS, SIDE_DIRECTIONS
 
-__all__ = ["side_choice"]
+__all__ = ["preset_side", "side_choice"]
+
+
+def preset_side(preset: str, side: object, choices: tuple[str, ...] | frozenset[str] | dict[str, object]) -> str:
+    """*side*, the first argument of an animation preset such as ``wipe_in``, checked against *choices*.
+
+    Raises
+    ------
+    TypeError
+        If *side* is a number: the duration given first, where the side goes.
+    ValueError
+        If *side* is another word.
+
+    Examples
+    --------
+    >>> from vecscript._internal._sides import preset_side
+    >>> preset_side("wipe_in", "top", ("left", "top"))
+    'top'
+    >>> preset_side("wipe_in", 1, ("left", "top"))
+    Traceback (most recent call last):
+    ...
+    TypeError: wipe_in() takes the side first, then the duration: wipe_in('left', 1) or wipe_in(duration=1)
+    """
+    if isinstance(side, (int, float)) and not isinstance(side, bool):
+        raise TypeError(f"{preset}() takes the side first, then the duration: {preset}('left', {side!r}) or "
+                        f"{preset}(duration={side!r})")
+    if side not in choices:
+        raise ValueError(f"{preset} side {side!r}: use one of {', '.join(map(repr, choices))}")
+    return str(side)
 
 
 def side_choice(value: str, axis: int, choices: tuple[str, ...], owner: str, keyword: str = "align") -> str:

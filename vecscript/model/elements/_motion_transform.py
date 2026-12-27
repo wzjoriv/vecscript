@@ -8,6 +8,7 @@ import math
 from typing import TYPE_CHECKING, Any
 
 from ..._internal._boxes import measured_box
+from ..._internal._sides import preset_side
 from ..._internal._constants import (
     BOUNCE_HEIGHT,
     BOUNCE_TIMES,
@@ -563,7 +564,7 @@ class TransformPresets:
                  ease: EaseLike | None = None) -> Motion:
         """Arrive from *distance* units toward a side (``left``, ``right``, ``top``, ``bottom``)."""
         duration, ease = motion_defaults(self.element, duration, ease)
-        dx, dy = SIDES[side]
+        dx, dy = SIDES[preset_side("slide_in", side, SIDES)]
         far, late = split_length(distance, self.element)
         return self._transform("translate", f"{dx * far:g} {dy * far:g}", "0 0", duration, begin, repeat,
                                freeze, ease, {"from": [[(dx * far, dx * late), (dy * far, dy * late)]]})
