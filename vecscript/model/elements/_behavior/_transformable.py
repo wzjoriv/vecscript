@@ -132,6 +132,7 @@ class Transformable(Placement, TransformMethods, Element):
     """
 
     _transform_attribute: ClassVar[str] = "transform"
+    _attribute_converters: ClassVar[dict[str, Any]] = {"transform": _as_matrix}
     __array_ufunc__ = None
     _anchor: tuple[float, float] | str | None = None
 

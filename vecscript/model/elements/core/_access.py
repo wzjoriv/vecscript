@@ -42,7 +42,7 @@ from ._constants import (
     SWITCH_ATTRIBUTES,
     XML_NAME_RE,
 )
-from ._spelled import parameters
+from ._spelled import parameters, python_property
 
 _set_item = dict.__setitem__
 
@@ -371,6 +371,8 @@ class AttributeAccess(_Host):
         straight through, while ``set`` removes what is ``None``.
 
         Attributes in other namespaces use Clark notation: ``"{uri}name"``.
+        An attribute with a converting property (``points``, ``d``, ``transform``) is stored as that
+        property stores it, and so is ``el.attributes[name] = value``.
         Colors with alpha are split into the color and its ``*-opacity``
         attribute, and elements are replaced by references to them. A
         presentation property the inline ``style`` already declares (as
@@ -408,6 +410,8 @@ class AttributeAccess(_Host):
         3
         >>> r.set(fill="red", stroke_width=None).get("fill"), r.has("stroke-width")
         ('red', False)
+        >>> type(vs.Path().set("d", "M0 0 L5 5").d).__name__
+        'PathData'
         >>> styled = vs.rect(0, 0, 1, 1, style="fill:#ff0000")
         >>> styled.fill = "blue"
         >>> styled.attributes["style"], styled.has("fill")
@@ -432,6 +436,13 @@ class AttributeAccess(_Host):
             self.attributes.pop(key, None)
             self._store(key, None)
             return
+        convert = self.attributes.converters.get(key)
+        if convert is not None:
+            routed = python_property(type(self), key)
+            if routed is not None:
+                setattr(self, routed, value)
+                return
+            value = convert(value)
         if key == "font" and _is_typeface(value):
             key = "font-family"
         if key == "font-family" and isinstance(value, (list, tuple)):

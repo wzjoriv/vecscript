@@ -7,7 +7,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from typing import TYPE_CHECKING, Any
 
-from ..._internal._generation import Attributes, Children
+from ..._internal._generation import Children
 from ..._internal._lazy import lazy_numpy
 from ..transform.matrix import Matrix
 from ._kinds import INSTANCES, TEXTS
@@ -43,7 +43,7 @@ def item_markup_names(batch: Batch) -> list[str]:
 def _blank(cls: type[Element], attributes: dict[str, Any], children: list[Any], parent: Element) -> Element:
     """An element of *cls* holding *attributes*, built without running each constructor."""
     element = cls.__new__(cls)
-    element.__dict__.update(attributes=Attributes(attributes), children=Children(children), parent=parent)
+    element.__dict__.update(attributes=cls._attributes_type(attributes), children=Children(children), parent=parent)
     return element
 
 

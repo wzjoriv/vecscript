@@ -227,3 +227,46 @@ def test_css_filter_values_are_written_as_given(value: str) -> None:
 def test_unknown_css_filter_function_suggests() -> None:
     with pytest.raises(ValueError, match=r"'blurr' is not a CSS filter function; did you mean 'blur'\?"):
         vs.rect(0, 0, 1, 1, filter="blurr(2px)")
+
+
+class TestConvertingProperties:
+    @pytest.mark.parametrize("write", ["set", "item", "update"])
+    def test_points_d_and_transform_store_what_the_properties_store(self, write):
+        cases = [
+            (vs.Polygon(), "points", [(0, 0), (5, 5)], "PointList"),
+            (vs.Path(), "d", "M0 0 L5 5", "PathData"),
+            (vs.Rect(1), "transform", "rotate(20)", "Matrix"),
+            (vs.LinearGradient(), "gradientTransform", "rotate(45)", "Matrix"),
+        ]
+        for element, name, value, kind in cases:
+            if write == "set":
+                element.set(name, value)
+            elif write == "item":
+                element.attributes[name] = value
+            else:
+                element.update({name: value})
+            assert type(element.attributes[name]).__name__ == kind
+
+    @pytest.mark.parametrize(
+        ("element", "name", "value"),
+        [(vs.Polygon(), "points", "1 2 3"), (vs.Path(), "d", "M0 0 Lx"), (vs.Rect(1), "transform", "rotat(1)")],
+    )
+    def test_bad_values_raise_as_the_properties_do(self, element, name, value):
+        with pytest.raises(ValueError):
+            setattr(element, name, value)
+        with pytest.raises(ValueError):
+            element.set(name, value)
+        with pytest.raises(ValueError):
+            element.attributes[name] = value
+
+    def test_set_transform_matches_the_property(self):
+        by_set, by_property = vs.Rect(1), vs.Rect(1)
+        by_set.set("transform", "translate(2 3)")
+        by_property.transform = "translate(2 3)"
+        assert str(by_set) == str(by_property) and by_set.position == by_property.position
+
+    def test_parsed_text_is_kept_as_written(self):
+        doc = vs.Document.from_string(
+            '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0L1 1" transform="rotate(3)"/></svg>')
+        path = doc.find("path")
+        assert isinstance(path.attributes["d"], str) and path.d.svg_value() == "M0 0 L1 1"

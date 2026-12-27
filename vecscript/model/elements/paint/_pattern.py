@@ -263,6 +263,7 @@ class Pattern(
         self._assign(pattern_units=pattern_units, pattern_content_units=pattern_content_units)
 
     _transform_attribute: ClassVar[str] = "patternTransform"
+    _attribute_converters: ClassVar[dict[str, Any]] = {"patternTransform": Transformable._attribute_converters["transform"]}
 
     def _local_bbox(self) -> BBox | None:
         """Box of one tile from its ``x``, ``y``, ``width`` and ``height``.
