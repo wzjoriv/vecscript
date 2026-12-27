@@ -85,7 +85,8 @@ def lighting_filter(primitive: Element, first: Any, frame: Frame, linear: bool) 
     if light.tag == "feDistantLight":
         if diffuse:
             return sk.ImageFilters.DistantLitDiffuse(_direction(light), color, scale, *shading, first)
-        return _distant_specular(_direction(light), color, scale, *shading, first)
+        constant, exponent = shading
+        return _distant_specular(_direction(light), color, scale, constant, exponent, first)
     location = _point(light, ("x", "y", "z"), frame)
     if light.tag == "fePointLight":
         make = sk.ImageFilters.PointLitDiffuse if diffuse else sk.ImageFilters.PointLitSpecular
