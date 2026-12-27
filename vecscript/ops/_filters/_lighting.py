@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import math
 from functools import lru_cache
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Final
 
 from ..._internal._backend import lazy_backend, on_switch
 from .._constants import LIGHT_SOURCES, SPECULAR_SHADER, SPOT_CUTOFF
@@ -21,6 +21,12 @@ else:
     sk = lazy_backend(globals(), "rendering filters")
 
 __all__ = ["lighting_filter"]
+
+CHANNEL_MAX: Final = 255
+PROBE_CONSTANT: Final = 0.5
+"""The ``specularConstant`` of the probe light that finds where a surface faces away from a point or spot."""
+PROBE_THRESHOLD: Final = 0.75
+"""Probe alphas at or over this mark a surface facing away (skia saturates those, the rest stay under half)."""
 
 
 def _color(primitive: Element, linear: bool) -> int:
@@ -90,13 +96,31 @@ def lighting_filter(primitive: Element, first: Any, frame: Frame, linear: bool) 
         return _distant_specular(_direction(light), color, scale, constant, exponent, first)
     location = _point(light, ("x", "y", "z"), frame)
     if light.tag == "fePointLight":
-        make = sk.ImageFilters.PointLitDiffuse if diffuse else sk.ImageFilters.PointLitSpecular
-        return make(location, color, scale, *shading, first)
+        if diffuse:
+            return sk.ImageFilters.PointLitDiffuse(location, color, scale, *shading, first)
+        lit = sk.ImageFilters.PointLitSpecular(location, color, scale, *shading, first)
+        return _facing_only(lit, location, scale, first)
     target = _point(light, ("pointsAtX", "pointsAtY", "pointsAtZ"), frame)
     cone = light.get("limitingConeAngle")
     cutoff = abs(float(cone)) if cone is not None else SPOT_CUTOFF
-    make = sk.ImageFilters.SpotLitDiffuse if diffuse else sk.ImageFilters.SpotLitSpecular
-    return make(location, target, float(light.get("specularExponent", 1)), cutoff, color, scale, *shading, first)
+    spot = (location, target, float(light.get("specularExponent", 1)), cutoff, color, scale, *shading, first)
+    if diffuse:
+        return sk.ImageFilters.SpotLitDiffuse(*spot)
+    return _facing_only(sk.ImageFilters.SpotLitSpecular(*spot), location, scale, first)
+
+
+def _facing_only(lit: Any, location: skia.Point3, scale: float, first: Any) -> Any:
+    """The point or spot specular filter *lit* kept where ``N.H > 0`` for a light at *location*.
+
+    Skia saturates every pixel whose ``N.H`` is negative, so surfaces facing away from the light come out
+    fully lit. A white point light with half strength and exponent 1 stays at or under half there wherever
+    ``N.H >= 0``; a table turns its alpha into a step that masks *lit*.
+    """
+    probe = sk.ImageFilters.PointLitSpecular(location, sk.Color(255, 255, 255), scale, PROBE_CONSTANT, 1.0, first)
+    cut = round(CHANNEL_MAX * PROBE_THRESHOLD)
+    step = sk.TableColorFilter.MakeARGB([CHANNEL_MAX] * cut + [0] * (CHANNEL_MAX + 1 - cut), None, None, None)
+    mask = sk.ImageFilters.ColorFilter(step, probe)
+    return sk.ImageFilters.Xfermode(sk.BlendMode.kSrcIn, mask, lit)
 
 
 def _distant_specular(direction: skia.Point3, color: int, scale: float, constant: float, exponent: float,

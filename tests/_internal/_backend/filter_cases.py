@@ -57,6 +57,9 @@ PRIMITIVES = {
                             'specularExponent="12"><fePointLight x="30" y="20" z="40"/></feSpecularLighting>',
     "specular spot light": '<feSpecularLighting in="SourceAlpha" surfaceScale="2"><feSpotLight x="10" y="10" z="60" '
                            'pointsAtX="60" pointsAtY="50" limitingConeAngle="30"/></feSpecularLighting>',
+    "specular low point light": '<feGaussianBlur in="SourceAlpha" stdDeviation="3"/><feSpecularLighting '
+                                'surfaceScale="20" specularConstant="0.6" specularExponent="7.5"><fePointLight '
+                                'x="-20" y="45" z="15"/></feSpecularLighting>',
     "fill paint": '<feComposite in="FillPaint" in2="SourceAlpha" operator="in"/>',
     "background image": '<feBlend in="SourceGraphic" in2="BackgroundImage" mode="multiply"/>',
     "bounding box units": '<feOffset dx="0.1" dy="0.05"/><feGaussianBlur stdDeviation="0.03"/>',
