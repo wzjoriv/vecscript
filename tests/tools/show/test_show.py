@@ -184,7 +184,39 @@ class TestLiveTab:
         server = live._start()
         threading.Timer(0.1, lambda: _get(server.url + "version")).start()
         live.show(vs.Document(5, 5))
+        live._opener.join()
         assert opened == []
+        live.close()
+
+    def test_show_does_not_wait_for_a_tab(self) -> None:
+        opened: list[str] = []
+        live = LiveTab(port=0, opener=lambda url: opened.append(url) or True, reconnect=0.3, at_exit=False)
+        live.show(vs.Document(5, 5))
+        assert opened == []
+        live._opener.join()
+        assert opened == [live.server.url]
+        live.close()
+
+    def test_events_send_each_new_version(self) -> None:
+        live = _tab_with([])
+        live.show(vs.Document(5, 5))
+        with urllib.request.urlopen(live.server.url + "events", timeout=5) as stream:
+            lines = [stream.readline(), stream.readline(), stream.readline(), stream.readline()]
+            assert lines[0].startswith(b"retry: ") and live.server.seen.is_set()
+            assert lines[2] == f"data: {live.server.version}\n".encode()
+            live.show(vs.Document(6, 6))
+            assert stream.readline() == f"data: {live.server.version}\n".encode()
+        live.close()
+
+    def test_state_leaves_out_pictures_the_page_has(self) -> None:
+        live = _tab_with([])
+        live.show(_doc("teal"))
+        first = json.loads(_get(live.server.url + "state"))
+        live.show(_doc("navy"))
+        since = json.loads(_get(live.server.url + f"state?since={first['version']}&session={first['session']}"))
+        assert ["svg" in view for view in since["views"]] == [False, True] and "navy" in since["views"][1]["svg"]
+        other = json.loads(_get(live.server.url + f"state?since={first['version']}&session=1"))
+        assert all("svg" in view for view in other["views"])
         live.close()
 
     def test_next_port_when_taken(self) -> None:

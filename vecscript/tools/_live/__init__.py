@@ -7,6 +7,6 @@ from __future__ import annotations
 from ._constants import DISCONNECTS, VERSION_POLL_MS
 from ._form import controls_form, readouts
 from ._page import page_style, render_page
-from ._server import ExclusiveServer
+from ._server import ExclusiveServer, VersionFeed
 
-__all__ = ["DISCONNECTS", "ExclusiveServer", "VERSION_POLL_MS", "controls_form", "page_style", "readouts", "render_page"]
+__all__ = ["DISCONNECTS", "ExclusiveServer", "VERSION_POLL_MS", "VersionFeed", "controls_form", "page_style", "readouts", "render_page"]

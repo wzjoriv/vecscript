@@ -19,7 +19,8 @@ group of controls per tab, shows the selected tab's group and posts a group's va
 which redraws that tab alone.
 
 `vecscript preview` serves the page before the project is first drawn: its state then says `loading` and lists no
-tab, and `page.js` fetches `/state` once `/version` moves. The canvas carries `aria-busy="true"` while what it shows is
+tab, and `page.js` fetches `/state` once the version moves: the server sends each new version on the event stream
+`/events` at once (the page polls `/version` only when it cannot keep a stream open). The canvas carries `aria-busy="true"` while what it shows is
 not the latest drawing (loading, or a control moved and its drawing has not come back), so assistive technology and
 browser tests can wait for the drawing itself instead of a fixed time.
 

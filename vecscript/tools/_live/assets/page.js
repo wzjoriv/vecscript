@@ -6,8 +6,9 @@
 //   - shows the controls of the selected tab only, and swaps them when another tab is selected,
 //   - posts a tab's control values to /values?view=<name> when one changes, and shows the tab's new drawing,
 //   - posts to /build when Export is clicked,
-//   - polls /version and refetches /state when the project changed on disk (or, while the state says loading,
-//     when the project has been drawn for the first time),
+//   - listens on /events, which sends the version whenever it changes, and refetches /state then (polling
+//     /version instead when the browser has no event streams or the server none); a state may leave out the svg
+//     of a view the page already holds, which it keeps,
 //   - keeps aria-busy on the canvas true while the drawing shown is not the latest one: the project is loading,
 //     a control moved and its drawing has not come back yet.
 // Element ids starting with vecscript- are set in page.html.
@@ -175,7 +176,11 @@
   // Take a new state. A partial one lists only the views that changed; the others stay as they were.
   const apply = d => {
     const partial = d.partial === true;
-    const views = partial ? state.views.map(v => ({...v, ...d.views.find(n => n.name === v.name)})) : d.views;
+    const held = new Map(state.views.map(v => [v.name, v]));
+    const fresh = d.views.filter(v => v.svg !== undefined);
+    const views = partial
+      ? state.views.map(v => ({...v, ...d.views.find(n => n.name === v.name)}))
+      : d.views.map(v => (v.svg === undefined ? {...held.get(v.name), ...v} : v));
     state = {...state, ...d, views};
     const names = new Set(views.map(v => v.name));
     for (const [name, u] of urls) {
@@ -184,7 +189,7 @@
         urls.delete(name);
       }
     }
-    for (const v of d.views) {
+    for (const v of fresh) {
       if (urls.has(v.name)) URL.revokeObjectURL(urls.get(v.name));
       urls.set(v.name, URL.createObjectURL(new Blob([v.svg], {type: 'image/svg+xml'})));
     }
@@ -303,19 +308,46 @@
 
   // ---- Following changes on disk ----
 
-  // Poll the version; when it differs, fetch the new state (with the controls of every view)
-  setInterval(() => fetch('/version')
+  // Fetch the state when the version differs from the one shown, one request at a time; the drawings the page
+  // holds already are left out of it when the server knows which those are
+  let fetching = false;
+  let wanted = null;
+  const follow = v => {
+    wanted = v;
+    if (fetching || wanted === state.version) return;
+    fetching = true;
+    const since = state.session === undefined ? '' : `?since=${state.version}&session=${state.session}`;
+    fetch('/state' + since)
+      .then(r => r.json())
+      .then(d => {
+        if (d.follow) tab = d.views.length - 1;
+        apply(d);
+      })
+      .catch(() => {
+        wanted = null;
+      })
+      .finally(() => {
+        fetching = false;
+        if (wanted !== null && wanted !== state.version) follow(wanted);
+      });
+  };
+
+  // Poll the version, for a browser or server without event streams
+  const poll = () => setInterval(() => fetch('/version')
     .then(r => r.text())
-    .then(v => {
-      if (Number(v) === state.version) return;
-      return fetch('/state')
-        .then(r => r.json())
-        .then(d => {
-          if (d.follow) tab = d.views.length - 1;
-          apply(d);
-        });
-    })
+    .then(v => follow(Number(v)))
     .catch(() => {}), state.poll);
+
+  // Hear of each new version from the event stream, which reconnects by itself when the server comes back
+  if (window.EventSource) {
+    const events = new EventSource('/events');
+    events.onmessage = e => follow(Number(e.data));
+    events.onerror = () => {
+      if (events.readyState === EventSource.CLOSED) poll();
+    };
+  } else {
+    poll();
+  }
 
 
   // ---- Start ----

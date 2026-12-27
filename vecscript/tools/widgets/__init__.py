@@ -20,6 +20,8 @@ Example
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING, Any
+
 from ._choices import (
     ColorPicker,
     Dropdown,
@@ -35,7 +37,9 @@ from ._infer import control, controls
 from ._interact import Backend, Interactive, explore
 from ._numbers import NumberInput, RangeSlider, Slider
 from ._recorder import Recorder
-from ._sweep import Sweep, sweep
+
+if TYPE_CHECKING:
+    from ._sweep import Sweep, sweep
 
 __all__ = [
     "Backend",
@@ -59,6 +63,17 @@ __all__ = [
     "explore",
     "sweep",
 ]
+
+
+def __getattr__(name: str) -> Any:
+    """Import :func:`sweep` and :class:`Sweep`, which bring in the video and GIF machinery, on first use."""
+    if name in ("Sweep", "sweep"):
+        from . import _sweep
+
+        value = getattr(_sweep, name)
+        globals()[name] = value
+        return value
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}", name=name)
 
 
 from ..._internal._namespace import public_dir as _public_dir  # noqa: E402
