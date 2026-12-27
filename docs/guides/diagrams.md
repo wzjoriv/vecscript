@@ -47,8 +47,10 @@ import vecscript as vs
 
 doc = vs.Document(300, 80)
 ask = doc.rect(0, 20, 80, 40, id="ask", fill="#a5d8ff", rx=6)
-doc.text("Ask", text_anchor="middle").center = ask.center   # a text centered on a shape is its label
-done = doc.circle(0, 0, 25, id="done").right_of(ask, gap=150)
+label = doc.text("Ask")
+label.center = ask.center                  # a text centered on a shape is its label
+done = doc.circle(0, 0, 25, id="done")
+done.right_of(ask, gap=150)
 doc.line(ask, done, marker_end="arrow", label="yes")
 print(doc.export("mermaid"))
 doc
@@ -81,6 +83,7 @@ g.es["weight"] = [1, 2, 3]
 graph = vs.Document()
 graph.add(vs.graphs.draw(g, layout="kamada_kawai", edge_labels=True))
 graph.fit_to_content(padding=10)                    # the page wraps the drawing, with a margin
+graph
 ```
 
 Each library reads its own way: networkx node and edge data; igraph vertex and edge attributes, with
@@ -104,8 +107,10 @@ import vecscript as vs
 
 doc = vs.Document(260, 90)
 ask = doc.rect(10, 25, 80, 40, rx=6, fill="#dae8fc", stroke="#6c8ebf")
-doc.text("Ask", font_size=14, text_anchor="middle").center = ask.center
-done = doc.ellipse(0, 0, 40, 22, fill="#d5e8d4", stroke="#82b366").right_of(ask, gap=80)
+label = doc.text("Ask", font_size=14)
+label.center = ask.center                  # becomes the box's label in draw.io
+done = doc.ellipse(0, 0, 40, 22, fill="#d5e8d4", stroke="#82b366")
+done.right_of(ask, gap=80)
 doc.line(ask, done, stroke="black", marker_end="arrow")
 
 doc.save("flow.drawio")          # open it in draw.io and move the boxes: the arrow follows
@@ -134,7 +139,7 @@ What the writer makes of each part:
   (`fallback=`, `dpi=`), and markers off connectors, patterns and clipping plain shapes. The export's
   report says what changed.
 
-`compressed=True` compresses each page as older draw.io versions do. `.drawio.svg` writes the SVG of the
+`compressed=True` compresses each page, a form draw.io also reads. `.drawio.svg` writes the SVG of the
 first page with the whole diagram in its `content` attribute, and `.drawio.png` the PNG with the diagram
 in a text chunk: pictures everywhere, diagrams in draw.io. Other programs read the SVG as the SVG it is.
 
@@ -159,8 +164,10 @@ import vecscript as vs
 
 doc = vs.Document(260, 90)
 ask = doc.rect(10, 25, 80, 40, rx=6, fill="#a5d8ff", stroke="#1e1e1e")
-doc.text("Ask", font_size=14, text_anchor="middle").center = ask.center
-done = doc.ellipse(0, 0, 40, 22, fill="#b2f2bb", stroke="#1e1e1e").right_of(ask, gap=80)
+label = doc.text("Ask", font_size=14)
+label.center = ask.center                  # bound to the box in Excalidraw
+done = doc.ellipse(0, 0, 40, 22, fill="#b2f2bb", stroke="#1e1e1e")
+done.right_of(ask, gap=80)
 doc.line(ask, done, stroke="#1e1e1e", marker_end="arrow", label="yes")
 
 doc.save("flow.excalidraw")       # drag a box in Excalidraw: the arrow stays bound
