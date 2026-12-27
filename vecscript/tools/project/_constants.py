@@ -19,6 +19,7 @@ __all__ = [
     "BROWSER_VIDEOS",
     "BUILD_IDLE_SECONDS",
     "BUILTIN_PRESETS",
+    "CELL_MAGIC",
     "CELL_MARKER",
     "DEFAULT_ENTRY",
     "DEFAULT_FORMATS",
@@ -32,11 +33,11 @@ __all__ = [
     "GALLERY_SHEET",
     "FONT_FOLDER",
     "FONT_SUFFIXES",
-    "HEADLESS_ENV",
     "KEEPS_ANIMATION",
     "KERNEL",
     "KILOBYTE",
     "LAYOUTS",
+    "MAGIC_PREFIXES",
     "MAIN_GUARD",
     "MANIFEST",
     "MARKDOWN_TAG",
@@ -45,7 +46,6 @@ __all__ = [
     "NBFORMAT",
     "NBFORMAT_MINOR",
     "NOTEBOOK_SUFFIX",
-    "NOTEBOOK_TIMEOUT",
     "OUTPUT_KEYS",
     "PLACEHOLDERS",
     "POLL_SECONDS",
@@ -88,10 +88,10 @@ ASSET_FOLDER: Final = "assets"
 EXPECTED_LOSSES: Final = "expected_losses"   # a format option naming losses that build without a warning
 FONT_SUFFIXES: Final = frozenset({".ttf", ".otf", ".ttc"})
 NOTEBOOK_SUFFIX: Final = ".ipynb"
-NOTEBOOK_TIMEOUT: Final = 600
-HEADLESS_ENV: Final = "VECSCRIPT_PROJECT_HEADLESS"
 MAIN_GUARD: Final = 'if __name__ == "__main__":'
 CELL_MARKER: Final = "# %%"
+CELL_MAGIC: Final = "%%"
+MAGIC_PREFIXES: Final = ("%", "!")
 MARKDOWN_TAG: Final = "[markdown]"
 NBFORMAT: Final = 4
 NBFORMAT_MINOR: Final = 5

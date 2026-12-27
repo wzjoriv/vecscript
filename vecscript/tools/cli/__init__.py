@@ -20,7 +20,9 @@ theme               check theme files (theme check FILE), list and explain theme
 
 from __future__ import annotations
 
+import os
 from collections.abc import Sequence
+from pathlib import Path
 
 import click
 
@@ -85,9 +87,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         click.secho("Aborted!", fg="red", err=True)
         return EXIT_FAILURE
     except (OSError, ValueError, TypeError) as error:
-        click.secho(f"vecscript: error: {error}", fg="red", err=True)
+        click.secho(f"vecscript: error: {_relative(str(error))}", fg="red", err=True)
         return EXIT_ERROR
     return status if isinstance(status, int) else 0
+
+
+def _relative(message: str) -> str:
+    """*message* with the working folder left out of the paths in it, as a terminal user would type them."""
+    folder = str(Path.cwd())
+    return message.replace(folder + os.sep, "").replace(folder, ".")
 
 
 from ..._internal._namespace import public_dir as _public_dir  # noqa: E402

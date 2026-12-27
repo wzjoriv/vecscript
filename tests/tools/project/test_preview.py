@@ -269,7 +269,7 @@ def test_preview_config(tmp_path: Path) -> None:
     settings = vs.Project.load(project.root).config.preview
     assert settings == PreviewConfig(background="#102030", layout="bottom", fit="actual", port=8123, open=False,
                                      debounce_ms=40, formats_on_build=("svg",))
-    for table, message in [("zoom = 2", "unknown key preview.'zoom'"), ('layout = "left"', "preview.layout is one of"),
+    for table, message in [("zoom = 2", "unknown key 'preview.zoom'"), ('layout = "left"', "preview.layout is one of"),
                            ('background = "plaid"', "preview.background is one of"),
                            ("open = 1", "preview.open is true or false"),
                            ("debounce_ms = -1", "preview.debounce_ms is a whole number"),

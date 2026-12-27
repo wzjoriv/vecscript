@@ -104,7 +104,7 @@ def test_a_font_format_needs_a_font(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(("text", "message"), [
     ('[outputs.pages.x]\nformats = ["nope"]\n', "unknown format 'nope'"),
-    ('[outputs.pages.x]\ncolour = 1\n', r"unknown key outputs\.pages\.x\.'colour'"),
+    ('[outputs.pages.x]\ncolour = 1\n', r"unknown key 'outputs\.pages\.x\.colour'"),
     ('[outputs.pages.x]\npng = 2\n', r"outputs\.pages\.x\.png is a table"),
     ('[outputs]\npages = 3\n', r"outputs\.pages is a table"),
 ])

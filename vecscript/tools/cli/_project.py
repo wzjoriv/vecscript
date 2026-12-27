@@ -4,12 +4,18 @@
 
 from __future__ import annotations
 
+import os
+import traceback
+from collections.abc import Generator
+from contextlib import contextmanager
 from pathlib import Path
 
 import click
 
+from ..._internal._messages import count
+from ...errors import ProjectError
 from .. import project
-from ._constants import DEFAULT_PRESET, PRESET_COLUMN
+from ._constants import DEFAULT_PRESET, EXIT_FAILURE, LISTED_OUTPUTS, PRESET_COLUMN
 from ._prompts import (
     ask_name,
     ask_notebook,
@@ -73,8 +79,9 @@ def new(name: str | None, preset: str | None, notebook: bool | None, theme: str 
         theme = ask_theme() if theme is None else theme
         choice = ask_size() if size is None else choice
     created = project.Project.new(name, preset, notebook=bool(notebook), theme=theme, size=choice)
-    click.echo(f"created {_shown(created.root)}")
-    click.echo(f"next: cd {name} && vecscript preview")
+    click.echo(f"created {_shown(created.root)} from the {preset} preset")
+    click.echo(f"next: cd {_shown(created.root)}, then vecscript preview (a live page) or vecscript build "
+               f"(writes {created.config.output}{os.sep})")
 
 
 @click.command()
@@ -82,9 +89,15 @@ def new(name: str | None, preset: str | None, notebook: bool | None, theme: str 
               help="only this format (repeat for more; default: [outputs] formats)")
 @PROJECT_PATH
 def build(formats: tuple[str, ...], path: Path) -> None:
-    """Write the project's outputs into its output folder."""
-    for written in project.Project.load(path).build(list(formats) or None):
-        click.echo(_shown(written))
+    """Write the project's outputs into its output folder.
+
+    Only the page functions and scenes the entry names are drawn; ``show()`` and ``explore()`` calls in
+    the project's code show nothing here.
+    """
+    loaded = project.Project.load(path)
+    with _project_code(loaded.root):
+        written = loaded.build(list(formats) or None)
+    click.echo(_summary(loaded.output, written))
 
 
 @click.command()
@@ -121,6 +134,46 @@ def add_project_commands(app: click.Group) -> None:
     """
     for command in (new, build, presets, preview):
         app.add_command(command)
+
+
+class _CodeFailed(click.ClickException):
+    """A failure in the project's own code, shown as one line naming the file and line."""
+
+    exit_code = EXIT_FAILURE
+
+    def show(self, file: object = None) -> None:
+        click.secho(f"vecscript: error: {self.message}", fg="red", err=True)
+
+
+@contextmanager
+def _project_code(root: Path) -> Generator[None, None, None]:
+    """Turn an error raised in the project's files into one line: ``main.py:24 in build: ZeroDivisionError: ...``."""
+    try:
+        yield
+    except (ProjectError, click.ClickException):
+        raise
+    except Exception as error:
+        folder = root.resolve()
+        frames = [frame for frame in traceback.extract_tb(error.__traceback__)
+                  if Path(frame.filename).resolve().is_relative_to(folder)]
+        if not frames:
+            raise
+        frame = frames[-1]
+        where = f"{Path(frame.filename).resolve().relative_to(folder).as_posix()}:{frame.lineno} in {frame.name}"
+        raise _CodeFailed(f"{where}: {type(error).__name__}: {error}") from error
+
+
+def _summary(folder: Path, written: list[Path]) -> str:
+    """``wrote 2 files to output/: card.svg, card.png``, naming at most ``LISTED_OUTPUTS`` of them."""
+    names = []
+    for path in written:
+        try:
+            names.append(path.resolve().relative_to(folder.resolve()).as_posix())
+        except ValueError:
+            names.append(_shown(path))
+    listed = ", ".join(names[:LISTED_OUTPUTS])
+    more = f" and {len(names) - LISTED_OUTPUTS} more" if len(names) > LISTED_OUTPUTS else ""
+    return f"wrote {count(len(names), 'file')} to {_shown(folder)}{os.sep}: {listed}{more}" if names else "wrote nothing"
 
 
 def _shown(path: Path) -> str:
