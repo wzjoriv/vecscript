@@ -11,8 +11,10 @@ import vecscript as vs
 
 doc = vs.Document(220, 90)
 card = doc.rect(10, 10, 80, 50, rx=6, fill="steelblue")
-badge = doc.circle(0, 0, 8, fill="tomato").right_of(card, gap=6, align="top")
-note = doc.rect(0, 0, 80, 12, fill="gold").below(card, gap=4, align="left")
+badge = doc.circle(0, 0, 8, fill="tomato")
+badge.right_of(card, gap=6, align="top")        # beside the card, tops lined up
+note = doc.rect(0, 0, 80, 12, fill="gold")
+note.below(card, gap=4, align="left")           # under the card, left edges lined up
 doc
 ```
 
@@ -27,7 +29,8 @@ affine {class}`~vecscript.Matrix`.
 
 ```python
 c = vs.circle(50, 50, 10, fill="tomato")
-c.translate(20, 0).rotate(90)
+c.translate(20, 0)
+c.rotate(90)
 print(c.cx)          # the local geometry never changes
 print(c.position)    # where the anchor (center) is now
 print(c.matrix)      # the transform as one matrix
@@ -60,8 +63,12 @@ screen whatever the current rotation. `local=True` uses the element's own (rotat
 ```python
 doc = vs.Document(80, 80)
 doc.rect(20, 20, 20, 20, fill="#ccc")                                       # where both start
-a = doc.rect(20, 20, 20, 20, fill="tomato").rotate(90).translate(20, 0)            # right on screen
-b = doc.rect(20, 20, 20, 20, fill="royalblue").rotate(90).translate(20, 0, local=True)   # its own x axis: down
+a = doc.rect(20, 20, 20, 20, fill="tomato")
+a.rotate(90)
+a.translate(20, 0)                       # right on screen
+b = doc.rect(20, 20, 20, 20, fill="royalblue")
+b.rotate(90)
+b.translate(20, 0, local=True)           # along its own turned x axis: down
 print(a.position, b.position)
 doc
 ```
@@ -104,15 +111,22 @@ an ordinary `transform`. Add `perspective(d)` after the turns to see depth: near
 shrink.
 
 ```python
+def make_card():
+    face = vs.rect(0, 0, 80, 100, rx=6, fill="steelblue")
+    sun = vs.circle(40, 40, 22, fill="gold")
+    label = vs.text("3D", x=40, y=88, font_size=18, text_anchor="middle", fill="white")
+    return vs.group(face, sun, label)
+
+
 doc = vs.Document(420, 150)
-for i, (turn, eye) in enumerate([(0, None), (50, None), (50, 300), (50, 120)]):
-    card = vs.group(vs.rect(0, 0, 80, 100, rx=6, fill="steelblue"),
-                     vs.circle(40, 40, 22, fill="gold"),
-                     vs.text("3D", x=40, y=88, font_size=18, text_anchor="middle", fill="white"))
-    card.translate(20 + 100 * i, 25).rotate_y(turn)
+row = doc.add(vs.HStack(gap=20, padding=(25, 20)))
+views = [(0, None), (50, None), (50, 300), (50, 120)]     # (turn, eye distance)
+for turn, eye in views:
+    card = make_card()
+    card.rotate_y(turn)
     if eye:
         card.perspective(eye)
-    doc.add(card)
+    row.add(card)
 doc
 ```
 
@@ -130,10 +144,14 @@ import numpy as np
 
 doc = vs.Document(360, 160)
 rows, columns = np.mgrid[0:60, 0:90]
-checks = ((rows // 10 + columns // 10) % 2)[..., None] * np.array([0.9, 0.5, 0.2]) + 0.1
+dark = (rows // 10 + columns // 10) % 2           # 0 and 1 in squares of 10 pixels
+orange = np.array([0.9, 0.5, 0.2])
+checks = dark[..., None] * orange + 0.1           # an RGB picture: orange and near-black squares
 floor = doc.add(vs.Image(checks, 20, 30, 320, 110))
-floor.rotate_x(60).perspective(200)
-doc.add(vs.text("rotate_x(60).perspective(200)", x=180, y=20, font_size=12, text_anchor="middle"))
+floor.rotate_x(60)
+floor.perspective(200)
+caption = doc.text("rotate_x(60).perspective(200)", font_size=12)
+caption.place(doc.view_box.top_center + (0, 16))
 doc
 ```
 
@@ -141,11 +159,17 @@ A card with two faces uses `backface_visible`: each face hides while it is turne
 
 ```python
 doc = vs.Document(300, 130)
-for i, turn in enumerate([0, 60, 120]):
+row = doc.add(vs.HStack(gap=25, padding=20))
+for turn in [0, 60, 120]:
     front = vs.rect(0, 0, 70, 90, rx=6, fill="steelblue")
-    back = vs.rect(0, 0, 70, 90, rx=6, fill="tomato").rotate_y(180)
-    front.backface_visible = back.backface_visible = False
-    doc.add(vs.group(back, front).translate(20 + 95 * i, 20).rotate_y(turn).perspective(250))
+    back = vs.rect(0, 0, 70, 90, rx=6, fill="tomato")
+    back.rotate_y(180)                     # facing the other way
+    front.backface_visible = False
+    back.backface_visible = False
+    card = vs.group(back, front)
+    card.rotate_y(turn)
+    card.perspective(250)
+    row.add(card)
 doc
 ```
 
@@ -157,9 +181,13 @@ video and animated GIF/APNG play the exact motion.
 ```python
 doc = vs.Document(140, 130)
 front = vs.rect(0, 0, 80, 100, rx=6, fill="steelblue")
-back = vs.rect(0, 0, 80, 100, rx=6, fill="tomato").rotate_y(180)
-front.backface_visible = back.backface_visible = False
-card = doc.add(vs.group(back, front).translate(30, 15).perspective(250))
+back = vs.rect(0, 0, 80, 100, rx=6, fill="tomato")
+back.rotate_y(180)
+front.backface_visible = False
+back.backface_visible = False
+card = doc.add(vs.group(back, front))
+card.translate(30, 15)
+card.perspective(250)
 card.animate.rotate_y(180, duration=2, repeat="indefinite")
 doc.snapshot(0.6)
 ```
@@ -205,8 +233,9 @@ box = doc.rect(30, 30, 40, 40, fill="lightsteelblue").rotate(45)
 print(box.local_bbox)     # before the transform
 print(box.bbox)             # after it, in parent coordinates
 print(box.exact_bbox)       # tight box of the transformed outline
-for found, color in ((box.local_bbox, "tomato"), (box.bbox, "seagreen"), (box.exact_bbox, "purple")):
-    doc.rect(*found, fill="none", stroke=color, stroke_width=1.5)      # the three boxes drawn on the shape
+boxes = [(box.local_bbox, "tomato"), (box.bbox, "seagreen"), (box.exact_bbox, "purple")]
+for found, color in boxes:                                  # the three boxes drawn on the shape
+    doc.rect(found.x, found.y, found.width, found.height, fill="none", stroke=color, stroke_width=1.5)
 doc
 ```
 
@@ -221,9 +250,12 @@ same names to move by their bounds:
 
 ```python
 title = vs.rect(0, 0, 80, 20, fill="steelblue")
-badge = vs.circle(0, 0, 6, fill="tomato").align(title, "center_left", to="center_right", offset=(4, 0))
-note = vs.rect(0, 0, 30, 8, fill="gold").align(title, "top_left", to="bottom_left", offset=(0, 2))
-logo = vs.Polygon.regular(0, 0, 10, 5, fill="seagreen").place(100, 100, at="bottom_right")
+badge = vs.circle(0, 0, 6, fill="tomato")
+badge.align(title, "center_left", to="center_right", offset=(4, 0))    # its left on the title's right
+note = vs.rect(0, 0, 30, 8, fill="gold")
+note.align(title, "top_left", to="bottom_left", offset=(0, 2))         # just under the title
+logo = vs.Polygon.regular(0, 0, 10, 5, fill="seagreen")
+logo.place(100, 100, at="bottom_right")                                 # its corner on a point
 print(note.bbox.top, badge.bbox.left)
 placed = vs.Document(110, 110, view_box=(-5, -5, 110, 110))
 placed += [title, badge, note, logo]
@@ -251,8 +283,10 @@ upright `bbox` instead:
 ```python
 yard = vs.Document(160, 120)
 post = yard.rect(70, 20, 8, 90, fill="sienna")
-sign = yard.rect(0, 0, 60, 18, rx=3, fill="gold").rotate(15).place(post.top_right, at="top_left")
-yard.circle(*post.top_right, 2.5, fill="tomato")
+sign = yard.rect(0, 0, 60, 18, rx=3, fill="gold")
+sign.rotate(15)
+sign.place(post.top_right, at="top_left")          # its own turned corner on the post
+yard.circle(post.top_right, 2.5, fill="tomato")    # marks the point
 yard
 ```
 
@@ -265,10 +299,16 @@ space clear when scaling into a box (or into a document's page):
 
 ```python
 poster = vs.Document(240, 140)
-frame = poster.rect(*poster.view_box.inset(10), rx=8, fill="none", stroke="steelblue", stroke_width=2)
-art = poster.add(vs.paths.star(5, 30, 12, fill="gold")).fit(poster, padding=(22, 60, 46, 60))
-label = poster.text("Sale", font_size=14).place(poster.view_box.bottom_center + (0, -24), at="baseline_center")
-poster.rect(*label.bbox.grow((2, 6)), rx=4, fill="tomato").to_back()
+inner = poster.view_box.inset(10)                  # the page inside a 10-unit margin
+frame = poster.rect(inner.left, inner.top, inner.width, inner.height, rx=8,
+                    fill="none", stroke="steelblue", stroke_width=2)
+art = poster.add(vs.paths.star(5, 30, 12, fill="gold"))
+art.fit(poster, padding=(22, 60, 46, 60))          # scaled into the page, leaving room below
+label = poster.text("Sale", font_size=14)
+label.place(poster.view_box.bottom_center + (0, -24), at="baseline_center")
+pad = label.bbox.grow((2, 6))                      # the label's box with some room around it
+tag = poster.rect(pad.x, pad.y, pad.width, pad.height, rx=4, fill="tomato")
+tag.to_back()
 poster
 ```
 
@@ -284,8 +324,10 @@ line up right edges; a side of the other axis (`below(align="top")`) raises an e
 ```python
 tag = vs.Document(200, 70)
 box = tag.rect(10, 10, 60, 30, rx=4, fill="steelblue")
-price = tag.text("42", font_size=28).right_of(box, gap=10)
-unit = tag.text("EUR", font_size=12).right_of(price, gap=3, align="baseline")   # sits on price's baseline
+price = tag.text("42", font_size=28)
+price.right_of(box, gap=10)
+unit = tag.text("EUR", font_size=12)
+unit.right_of(price, gap=3, align="baseline")      # sits on price's baseline
 tag
 ```
 
@@ -294,7 +336,8 @@ These moves happen once: moving `card` later leaves the badge where it was. With
 target moves, until the document is written or measured:
 
 ```python
-pinned = tag.circle(0, 0, 4, fill="seagreen").below(box, gap=4, keep=True)
+pinned = tag.circle(0, 0, 4, fill="seagreen")
+pinned.below(box, gap=4, keep=True)
 box.translate(0, 10)                         # the green dot moves along
 print(pinned.top - box.bottom)
 tag
@@ -328,13 +371,15 @@ proportions instead of coordinates:
 
 ```python
 clock = vs.Document(160, 160)
-face = clock.circle(*clock.view_box.center, 60, fill="white", stroke="black", stroke_width=3)
+face = clock.circle(clock.view_box.center, 60, fill="white", stroke="black", stroke_width=3)
 hub = face.center
 for hour in range(12):
-    tick = hub + vs.Point(0, -60).rotate(hour * 30)
-    clock.line(*(hub + (tick - hub) * 0.85), *tick, stroke="black", stroke_width=2)
-hand = hub + (face.at_angle(-60) - hub).normalize() * 40
-clock.line(*hub, *hand, stroke="tomato", stroke_width=4, stroke_linecap="round")
+    tick = hub + vs.Point(0, -60).rotate(hour * 30)    # on the rim, 30 degrees per hour
+    inner = hub + (tick - hub) * 0.85                  # 85% of the way out
+    clock.line(inner, tick, stroke="black", stroke_width=2)
+direction = (face.at_angle(-60) - hub).normalize()     # towards two o'clock, length 1
+hand = hub + direction * 40
+clock.line(hub, hand, stroke="tomato", stroke_width=4, stroke_linecap="round")
 clock
 ```
 
@@ -349,7 +394,7 @@ connectors can sit around a shape at even angles:
 wheel = vs.Document(220, 160)
 blob = wheel.ellipse(110, 80, 70, 40, fill="lightsteelblue").rotate(-15)
 for degrees in range(0, 360, 45):
-    wheel.circle(*blob.at_angle(degrees), 4, fill="tomato")
+    wheel.circle(blob.at_angle(degrees), 4, fill="tomato")
 wheel
 ```
 
@@ -363,7 +408,8 @@ when they sit in differently transformed groups:
 ```python
 doc = vs.Document(120, 60)
 g1 = doc.add(vs.Group())
-g1.translate(50, 0).scale(2)
+g1.translate(50, 0)
+g1.scale(2)
 g2 = doc.add(vs.Group())
 g2.translate(0, 100)
 a = g1.add(vs.rect(10, 10, fill="steelblue"))
@@ -379,8 +425,7 @@ doc
 - Arithmetic keeps the space: `a.center + (0, 8)` and `a.bottom + 4` still convert, with the offset
   measured in the space the value was read in. Mixing two spaces (`a.center - b.center`) gives a plain
   value.
-- Plain tuples and numbers have no space: `b.center = (5, 5)` is in `b`'s parent's coordinates, as it
-  always was.
+- Plain tuples and numbers have no space: `b.center = (5, 5)` is in `b`'s parent's coordinates.
 - Points read from an element still print, compare and unpack as `Point(x, y)`, and edges are floats.
   The numbers are those of the space they were read in (`b.center` above prints `(60, -90)`).
 - Shapes built from such points convert too: `line`, `circle`, `ellipse`, `rect`, `image`,
@@ -405,8 +450,8 @@ units):
 | `el.page_matrix` | the `Matrix` from `el`'s own coordinates to the page |
 
 ```python
-corner = a.to_page((0, 0))            # a's local origin on the page: (50, 0)
-inside = g2.from_page(corner)         # the same spot in g2's coordinates: (50, -100)
+corner = a.to_page((0, 0))            # a's local origin on the page
+inside = g2.from_page(corner)         # the same spot in g2's coordinates
 print(corner, inside, a.page_matrix)
 ```
 
@@ -430,7 +475,9 @@ each, like numpy broadcasting. Colors can be names, one color, or an `(n, 3|4)` 
 import numpy as np
 
 xs = np.linspace(0, 100, 50)
-cloud = vs.batch.circles(xs, 50 + 20 * np.sin(xs / 10), 2, fill=np.random.rand(50, 3))
+ys = 50 + 20 * np.sin(xs / 10)
+colors = np.random.rand(50, 3)            # one RGB row per dot
+cloud = vs.batch.circles(xs, ys, 2, fill=colors)
 dots = cloud.items                       # ordinary elements, when you need to edit one by one
 cloud
 ```
