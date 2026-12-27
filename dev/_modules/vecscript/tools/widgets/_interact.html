@@ -497,6 +497,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Protocol</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">..._internal</span><span class="w"> </span><span class="kn">import</span> <span class="n">_platform</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..._internal._pictured</span><span class="w"> </span><span class="kn">import</span> <span class="n">REDIRECT</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">...document</span><span class="w"> </span><span class="kn">import</span> <span class="n">Document</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">DEBOUNCE_SECONDS</span><span class="p">,</span> <span class="n">HEADLESS_NOTE</span><span class="p">,</span> <span class="n">RENDER_CACHE</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._control</span><span class="w"> </span><span class="kn">import</span> <span class="n">Control</span>
@@ -867,9 +868,15 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">default_backend</span><span class="p">(</span><span class="n">backend</span><span class="p">:</span> <span class="n">Backend</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">delay</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Backend</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""*backend* and *delay*, or without a backend: ipywidgets in a notebook, else the live browser tab.</span>
 
+<span class="sd">    While pictures are redirected (``vecscript run``, or a project being built), a recorder that shows nothing.</span>
+
 <span class="sd">    A backend whose inputs wait to settle themselves (``debounced = True``, as the browser page's) redraws at once.</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="n">backend</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">_platform</span><span class="o">.</span><span class="n">in_notebook</span><span class="p">():</span>
+    <span class="k">if</span> <span class="n">backend</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">REDIRECT</span><span class="o">.</span><span class="n">get</span><span class="p">()</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">._recorder</span><span class="w"> </span><span class="kn">import</span> <span class="n">Recorder</span>
+
+        <span class="n">backend</span> <span class="o">=</span> <span class="n">Recorder</span><span class="p">()</span>
+    <span class="k">elif</span> <span class="n">backend</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">_platform</span><span class="o">.</span><span class="n">in_notebook</span><span class="p">():</span>
         <span class="k">if</span> <span class="n">_platform</span><span class="o">.</span><span class="n">has_display</span><span class="p">():</span>
             <span class="kn">from</span><span class="w"> </span><span class="nn">..show</span><span class="w"> </span><span class="kn">import</span> <span class="n">tab</span>
 
