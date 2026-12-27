@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="100" height="40" viewBox="0 0 100 40" version="1.1">
-  <style id="s895b89_vecscript-theme" type="text/css">.s895b89_role-lettering { fill:#1f2933 }</style>
-  <text x="0" y="20" font-family="Times New Roman" class="s895b89_role-lettering" fill="#1f2933">Hi</text>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:vecscript="https://wzjoriv.github.io/vecscript/ns/2" width="10" height="10" viewBox="0 0 10 10" version="1.1">
+  <circle cx="5" cy="5" r="2"/>
+  <g inkscape:groupmode="layer" inkscape:label="Cut" vecscript:operation="cut">
+    <circle cx="5" cy="5" r="4" fill="none" stroke="magenta"/>
+  </g>
 </svg>

@@ -507,12 +507,12 @@ any browser:</p>
 
 
 <span class="nd">@vs</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">animation</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">rise</span><span class="p">(</span><span class="n">motion</span><span class="p">:</span> <span class="n">vs</span><span class="o">.</span><span class="n">types</span><span class="o">.</span><span class="n">Motion</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">height</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">8</span><span class="p">,</span> <span class="n">duration</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">vs</span><span class="o">.</span><span class="n">types</span><span class="o">.</span><span class="n">Motion</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">my_rise</span><span class="p">(</span><span class="n">motion</span><span class="p">:</span> <span class="n">vs</span><span class="o">.</span><span class="n">types</span><span class="o">.</span><span class="n">Motion</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">height</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">8</span><span class="p">,</span> <span class="n">duration</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">vs</span><span class="o">.</span><span class="n">types</span><span class="o">.</span><span class="n">Motion</span><span class="p">:</span>
     <span class="k">return</span> <span class="n">motion</span><span class="o">.</span><span class="n">translate</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="n">height</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="n">duration</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">translate</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="n">duration</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">begin</span><span class="o">=</span><span class="n">duration</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
 
 
 <span class="n">dot</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">circle</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
-<span class="n">dot</span><span class="o">.</span><span class="n">animate</span><span class="o">.</span><span class="n">rise</span><span class="p">(</span><span class="n">height</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">fade_out</span><span class="p">(</span><span class="n">begin</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">dot</span><span class="o">.</span><span class="n">animate</span><span class="o">.</span><span class="n">my_rise</span><span class="p">(</span><span class="n">height</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">fade_out</span><span class="p">(</span><span class="n">begin</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <span class="n">dot</span>
 </pre></div>
 </div>
@@ -537,8 +537,8 @@ frame is computed afresh. Saving the scene as SVG or PowerPoint bakes it into ke
 
 
 <span class="nb">print</span><span class="p">(</span><span class="n">Drifting</span><span class="p">()</span><span class="o">.</span><span class="n">bake</span><span class="p">()</span><span class="o">.</span><span class="n">snapshot</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">find_all</span><span class="p">(</span><span class="n">vs</span><span class="o">.</span><span class="n">Circle</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">bbox</span><span class="o">.</span><span class="n">x</span><span class="p">)</span>   <span class="c1"># moved 30 to the right</span>
-<span class="nb">print</span><span class="p">({</span><span class="s2">"rise"</span><span class="p">,</span> <span class="s2">"drift"</span><span class="p">,</span> <span class="s2">"fade_in"</span><span class="p">,</span> <span class="s2">"wiggle"</span><span class="p">}</span> <span class="o">&lt;=</span> <span class="nb">set</span><span class="p">(</span><span class="n">vs</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">animation</span><span class="o">.</span><span class="n">list</span><span class="p">()))</span>
-<span class="n">vs</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">animation</span><span class="o">.</span><span class="n">unregister</span><span class="p">(</span><span class="s2">"rise"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">({</span><span class="s2">"my_rise"</span><span class="p">,</span> <span class="s2">"drift"</span><span class="p">,</span> <span class="s2">"fade_in"</span><span class="p">,</span> <span class="s2">"wiggle"</span><span class="p">}</span> <span class="o">&lt;=</span> <span class="nb">set</span><span class="p">(</span><span class="n">vs</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">animation</span><span class="o">.</span><span class="n">list</span><span class="p">()))</span>
+<span class="n">vs</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">animation</span><span class="o">.</span><span class="n">unregister</span><span class="p">(</span><span class="s2">"my_rise"</span><span class="p">)</span>
 <span class="n">vs</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">animation</span><span class="o">.</span><span class="n">unregister</span><span class="p">(</span><span class="s2">"drift"</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -546,7 +546,7 @@ frame is computed afresh. Saving the scene as SVG or PowerPoint bakes it into ke
 True
 </pre></div>
 </div>
-<div class="snippet-output highlight-none notranslate"><div class="highlight"><pre><span></span>&lt;function drift at 0x7ff64eb911c0&gt;
+<div class="snippet-output highlight-none notranslate"><div class="highlight"><pre><span></span>&lt;function drift at 0x7fce15379620&gt;
 </pre></div>
 </div>
 <p>Name the second parameter <code class="docutils literal notranslate"><span class="pre">progress</span></code> and the scene passes a number from 0 to 1 instead of seconds, so the
@@ -572,7 +572,7 @@ are added to the animation’s own options). <code class="docutils literal notra
 <div class="snippet-output highlight-none notranslate"><div class="highlight"><pre><span></span>30.0
 </pre></div>
 </div>
-<div class="snippet-output highlight-none notranslate"><div class="highlight"><pre><span></span>&lt;function lengthen at 0x7ff64eb914e0&gt;
+<div class="snippet-output highlight-none notranslate"><div class="highlight"><pre><span></span>&lt;function lengthen at 0x7fce15379bc0&gt;
 </pre></div>
 </div>
 <p>The decorator marks the function with <code class="docutils literal notranslate"><span class="pre">drift.per_frame</span> <span class="pre">=</span> <span class="pre">True</span></code>; a package that ships a per-frame

@@ -498,7 +498,7 @@
 <p>The document, its shortcuts and its export entry points.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="vecscript.Document">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">Document</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">width</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="types.html#vecscript.types.LengthLike" title="vecscript.types.LengthLike"><span class="pre">LengthLike</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="types.html#vecscript.types.LengthLike" title="vecscript.types.LengthLike"><span class="pre">LengthLike</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="#vecscript.PageSize" title="vecscript.PageSize"><span class="pre">PageSize</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="types.html#vecscript.types.LengthLike" title="vecscript.types.LengthLike"><span class="pre">LengthLike</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="types.html#vecscript.types.LengthLike" title="vecscript.types.LengthLike"><span class="pre">LengthLike</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">root</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="elements.html#vecscript.model.elements.structure.Svg" title="vecscript.model.elements.structure.Svg"><span class="pre">Svg</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theme</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="theme.html#vecscript.model.theme.Theme" title="vecscript.model.theme.Theme"><span class="pre">Theme</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color_scheme</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">background</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="types.html#vecscript.types.PaintLike" title="vecscript.types.PaintLike"><span class="pre">PaintLike</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="theme.html#vecscript.model.theme.Role" title="vecscript.model.theme.Role"><span class="pre">Role</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/vecscript/document.html#Document"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#vecscript.Document" title="Link to this definition">¶</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">Document</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">width</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="types.html#vecscript.types.LengthLike" title="vecscript.types.LengthLike"><span class="pre">LengthLike</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="types.html#vecscript.types.LengthLike" title="vecscript.types.LengthLike"><span class="pre">LengthLike</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="#vecscript.PageSize" title="vecscript.PageSize"><span class="pre">PageSize</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="types.html#vecscript.types.LengthLike" title="vecscript.types.LengthLike"><span class="pre">LengthLike</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="types.html#vecscript.types.LengthLike" title="vecscript.types.LengthLike"><span class="pre">LengthLike</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">root</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="elements.html#vecscript.model.elements.structure.Svg" title="vecscript.model.elements.structure.Svg"><span class="pre">Svg</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theme</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="theme.html#vecscript.model.theme.Theme" title="vecscript.model.theme.Theme"><span class="pre">Theme</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color_scheme</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">background</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="types.html#vecscript.types.PaintLike" title="vecscript.types.PaintLike"><span class="pre">PaintLike</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="theme.html#vecscript.model.theme.Role" title="vecscript.model.theme.Role"><span class="pre">Role</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">link_target</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/vecscript/document.html#Document"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#vecscript.Document" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Building</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">Sizing</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">Theming</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">Typography</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">Output</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">Access</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">DrawingAids</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">ElementFactory</span></code></p>
 <p>An SVG document under construction.</p>
 <p>Shortcut methods (<code class="docutils literal notranslate"><span class="pre">doc.circle(...)</span></code>, <code class="docutils literal notranslate"><span class="pre">doc.linear_gradient(...)</span></code>)
@@ -526,6 +526,8 @@ draws Noir. Defaults to None, the theme as it is.</p></li>
 role, another role by name (<code class="docutils literal notranslate"><span class="pre">&quot;surface&quot;</span></code>) or read from a theme (<code class="docutils literal notranslate"><span class="pre">theme.roles.surface</span></code>), or a color
 or paint. It follows the page when it is resized.
 Defaults to None, no background.</p></li>
+<li><p><strong>link_target</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Where a browser opens the document’s links that name no <code class="docutils literal notranslate"><span class="pre">target</span></code> of their own (<a class="reference internal" href="#vecscript.Document.link_target" title="vecscript.Document.link_target"><code class="xref py py-attr docutils literal notranslate"><span class="pre">link_target</span></code></a>),
+such as <code class="docutils literal notranslate"><span class="pre">&quot;_top&quot;</span></code> for an SVG embedded in a page. Defaults to None.</p></li>
 <li><p><strong>**kwargs</strong> – Forwarded to <code class="xref py py-class docutils literal notranslate"><span class="pre">Svg</span></code>.</p></li>
 </ul>
 </dd>
@@ -577,6 +579,33 @@ add a <code class="docutils literal notranslate"><span class="pre">clone()</span
 <dd></dd></dl>
 
 <dl class="py property">
+<dt class="sig sig-object py" id="vecscript.Document.link_target">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">link_target</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><a class="headerlink" href="#vecscript.Document.link_target" title="Link to this definition">¶</a></dt>
+<dd><p>Where a browser opens the links of the written document that name no <code class="docutils literal notranslate"><span class="pre">target</span></code> of their own.</p>
+<p><code class="docutils literal notranslate"><span class="pre">&quot;_top&quot;</span></code> makes the links of an SVG embedded in a page replace the whole page; links within the
+document (<code class="docutils literal notranslate"><span class="pre">&quot;#id&quot;</span></code>) stay in place, and a link’s own <code class="docutils literal notranslate"><span class="pre">target</span></code> wins. The written file carries the
+target on each link. None (the default) leaves them without one.</p>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">vecscript</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">vs</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">doc</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">Document</span><span class="p">(</span><span class="mi">40</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="n">link_target</span><span class="o">=</span><span class="s2">"_top"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">rect</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span><span class="o">.</span><span class="n">link</span><span class="p">(</span><span class="s2">"https://example.com"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="s1">'target="_top"'</span> <span class="ow">in</span> <span class="n">doc</span><span class="o">.</span><span class="n">to_string</span><span class="p">()</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">doc</span><span class="o">.</span><span class="n">link_target</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="s1">'target="_top"'</span> <span class="ow">in</span> <span class="n">doc</span><span class="o">.</span><span class="n">to_string</span><span class="p">()</span>
+<span class="go">False</span>
+</pre></div>
+</div>
+<figure class="snippet-result align-default">
+<div class="snippet-inline"><svg style="width: 160px; height: auto" role="img" aria-label="What the code above draws" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="40" height="20" viewBox="0 0 40 20" version="1.1">
+  <a xlink:href="https://example.com">
+    <rect x="0" y="0" width="40" height="20"/>
+  </a>
+</svg>
+</div></figure>
+</dd></dl>
+
+<dl class="py property">
 <dt class="sig sig-object py" id="vecscript.Document.theme">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">theme</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="theme.html#vecscript.model.theme.Theme" title="vecscript.model.theme.Theme"><span class="pre">Theme</span></a></span><a class="headerlink" href="#vecscript.Document.theme" title="Link to this definition">¶</a></dt>
 <dd><p>The theme that styles elements marked with <code class="docutils literal notranslate"><span class="pre">as_role</span></code>; assign a theme or a registered name.</p>
@@ -591,7 +620,7 @@ add a <code class="docutils literal notranslate"><span class="pre">clone()</span
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-1-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-1-0-0.svg" style="width: 60px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-2-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-2-0-0.svg" style="width: 60px;" />
 </a>
 </figure>
 </dd></dl>
@@ -619,7 +648,7 @@ their own content with <code class="xref py py-attr docutils literal notranslate
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-2-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-2-0-0.svg" style="width: 120px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-3-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-3-0-0.svg" style="width: 120px;" />
 </a>
 </figure>
 </dd></dl>
@@ -665,7 +694,7 @@ a <code class="docutils literal notranslate"><span class="pre">data-vecscript-ba
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-document-3-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-document-4-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -700,9 +729,9 @@ root.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-4-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-4-0-0.svg" style="width: 160px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-5-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-5-0-0.svg" style="width: 160px;" />
 </a>
-<a class="reference internal image-reference" href="../_images/api-reference-document-4-0-1.svg"><img alt="What the code above draws" src="../_images/api-reference-document-4-0-1.svg" style="width: 160px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-5-0-1.svg"><img alt="What the code above draws" src="../_images/api-reference-document-5-0-1.svg" style="width: 160px;" />
 </a>
 </figcaption>
 </figure>
@@ -748,7 +777,7 @@ fitted to their content. <a class="reference internal" href="#vecscript.Document
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-5-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-5-0-0.svg" style="width: 18px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-6-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-6-0-0.svg" style="width: 18px;" />
 </a>
 </figure>
 </dd></dl>
@@ -869,7 +898,7 @@ Objects panel) matches is returned.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-8-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-8-0-0.svg" style="width: 60px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-9-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-9-0-0.svg" style="width: 60px;" />
 </a>
 </figure>
 </dd></dl>
@@ -918,7 +947,7 @@ Objects panel) matches is returned.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-9-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-9-0-0.svg" style="width: 60px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-10-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-10-0-0.svg" style="width: 60px;" />
 </a>
 </figure>
 </dd></dl>
@@ -952,7 +981,7 @@ Objects panel) matches is returned.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-10-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-10-0-0.svg" style="width: 60px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-11-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-11-0-0.svg" style="width: 60px;" />
 </a>
 </figure>
 </dd></dl>
@@ -998,7 +1027,7 @@ of the added elements for several.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-11-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-11-0-0.svg" style="width: 60px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-12-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-12-0-0.svg" style="width: 60px;" />
 </a>
 </figure>
 </dd></dl>
@@ -1030,7 +1059,7 @@ of the added elements for several.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-12-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-12-0-0.svg" style="width: 60px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-13-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-13-0-0.svg" style="width: 60px;" />
 </a>
 </figure>
 </dd></dl>
@@ -1058,7 +1087,7 @@ of the added elements for several.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-13-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-13-0-0.svg" style="width: 60px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-14-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-14-0-0.svg" style="width: 60px;" />
 </a>
 </figure>
 </dd></dl>
@@ -1102,7 +1131,7 @@ of the added elements for several.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-document-15-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-document-16-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -1136,7 +1165,7 @@ of the added elements for several.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-16-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-16-0-0.svg" style="width: 120px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-17-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-17-0-0.svg" style="width: 120px;" />
 </a>
 </figure>
 </dd></dl>
@@ -1156,7 +1185,7 @@ of the added elements for several.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-17-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-17-0-0.svg" style="width: 60px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-18-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-18-0-0.svg" style="width: 60px;" />
 </a>
 </figure>
 <dl class="field-list simple">
@@ -1194,7 +1223,7 @@ of the added elements for several.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-18-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-18-0-0.svg" style="width: 60px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-19-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-19-0-0.svg" style="width: 60px;" />
 </a>
 </figure>
 </dd></dl>
@@ -1212,7 +1241,7 @@ of the added elements for several.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-19-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-19-0-0.svg" style="width: 60px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-20-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-20-0-0.svg" style="width: 60px;" />
 </a>
 </figure>
 </dd></dl>
@@ -1293,7 +1322,7 @@ is drawn as outlines. matplotlib hints glyphs differently, so text looks slightl
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-20-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-20-0-0.svg" style="width: 24px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-21-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-21-0-0.svg" style="width: 24px;" />
 </a>
 </figure>
 <p>Onto matplotlib axes, filling the box from 0 to 4 across and 0 to 2 up:</p>
@@ -1356,7 +1385,7 @@ extra. A font it cannot read is embedded whole.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-21-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-21-0-0.svg" style="width: 160px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-22-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-22-0-0.svg" style="width: 160px;" />
 </a>
 </figure>
 </dd></dl>
@@ -1456,7 +1485,7 @@ extra. A font it cannot read is embedded whole.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-24-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-24-0-0.svg" style="width: 60px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-25-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-25-0-0.svg" style="width: 60px;" />
 </a>
 </figure>
 </dd></dl>
@@ -1489,7 +1518,7 @@ extra. A font it cannot read is embedded whole.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-25-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-25-0-0.svg" style="width: 60px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-26-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-26-0-0.svg" style="width: 60px;" />
 </a>
 </figure>
 </dd></dl>
@@ -1522,7 +1551,7 @@ extra. A font it cannot read is embedded whole.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-26-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-26-0-0.svg" style="width: 144px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-27-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-27-0-0.svg" style="width: 144px;" />
 </a>
 </figure>
 </dd></dl>
@@ -1555,7 +1584,7 @@ extra. A font it cannot read is embedded whole.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-27-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-27-0-0.svg" style="width: 60px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-28-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-28-0-0.svg" style="width: 60px;" />
 </a>
 </figure>
 </dd></dl>
@@ -1591,7 +1620,7 @@ which follows from the coordinates given.</p></li>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-28-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-28-0-0.svg" style="width: 160px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-29-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-29-0-0.svg" style="width: 160px;" />
 </a>
 </figure>
 </dd></dl>
@@ -1611,7 +1640,7 @@ store them where Inkscape shows them.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-29-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-29-0-0.svg" style="width: 160px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-30-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-30-0-0.svg" style="width: 160px;" />
 </a>
 </figure>
 </dd></dl>
@@ -1663,7 +1692,7 @@ store them where Inkscape shows them.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-document-31-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-document-32-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -1680,7 +1709,7 @@ store them where Inkscape shows them.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-32-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-32-0-0.svg" style="width: 160px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-33-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-33-0-0.svg" style="width: 160px;" />
 </a>
 </figure>
 <dl class="field-list simple">
@@ -1688,6 +1717,38 @@ store them where Inkscape shows them.</p>
 <dd class="field-odd"><p>The canvas height</p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="vecscript.Document.iter">
+<span class="sig-name descname"><span class="pre">iter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tag</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_depth</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">inf</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" title="(in Python v3.15)"><span class="pre">Iterator</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="elements.html#vecscript.model.elements.Element" title="vecscript.model.elements.core._element.Element"><span class="pre">Element</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#vecscript.Document.iter" title="Link to this definition">¶</a></dt>
+<dd><p>The root and every element under it, depth-first: <code class="xref py py-meth docutils literal notranslate"><span class="pre">Element.iter</span></code> on the root.</p>
+<p>Looping over the document itself (<code class="docutils literal notranslate"><span class="pre">for</span> <span class="pre">element</span> <span class="pre">in</span> <span class="pre">doc</span></code>) goes over the top-level content only.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>tag</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Keep only elements with this tag. Defaults to None, every element.</p></li>
+<li><p><strong>max_depth</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – How many levels under the root to visit. Defaults to all of them.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>iterator of Element</em> – The elements in document order.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">vecscript</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">vs</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">doc</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">Document</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">_</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">group</span><span class="p">()</span><span class="o">.</span><span class="n">circle</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">element</span><span class="o">.</span><span class="n">tag</span> <span class="k">for</span> <span class="n">element</span> <span class="ow">in</span> <span class="n">doc</span><span class="o">.</span><span class="n">iter</span><span class="p">()]</span>
+<span class="go">['svg', 'g', 'circle']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">element</span><span class="o">.</span><span class="n">r</span> <span class="k">for</span> <span class="n">element</span> <span class="ow">in</span> <span class="n">doc</span><span class="o">.</span><span class="n">iter</span><span class="p">(</span><span class="s2">"circle"</span><span class="p">)]</span>
+<span class="go">[2.0]</span>
+</pre></div>
+</div>
+<figure class="snippet-result align-default">
+<a class="reference internal image-reference" href="../_images/api-reference-document-34-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-34-0-0.svg" style="width: 60px;" />
+</a>
+</figure>
 </dd></dl>
 
 <dl class="py method">
@@ -1724,7 +1785,7 @@ finds or adds a sublayer.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-33-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-33-0-0.svg" style="width: 160px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-35-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-35-0-0.svg" style="width: 160px;" />
 </a>
 </figure>
 </dd></dl>
@@ -1743,7 +1804,7 @@ finds or adds a sublayer.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-document-34-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-document-36-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -1776,7 +1837,7 @@ finds or adds a sublayer.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-35-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-35-0-0.svg" style="width: 60px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-37-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-37-0-0.svg" style="width: 60px;" />
 </a>
 </figure>
 </dd></dl>
@@ -1906,7 +1967,7 @@ everything prints.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-38-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-38-0-0.svg" style="width: 160px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-40-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-40-0-0.svg" style="width: 160px;" />
 </a>
 </figure>
 </dd></dl>
@@ -1939,9 +2000,9 @@ draw, so the copy has the same drawing and saves without <code class="docutils l
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-39-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-39-0-0.svg" style="width: 160px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-41-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-41-0-0.svg" style="width: 160px;" />
 </a>
-<a class="reference internal image-reference" href="../_images/api-reference-document-39-0-1.svg"><img alt="What the code above draws" src="../_images/api-reference-document-39-0-1.svg" style="width: 160px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-41-0-1.svg"><img alt="What the code above draws" src="../_images/api-reference-document-41-0-1.svg" style="width: 160px;" />
 </a>
 </figcaption>
 </figure>
@@ -1993,9 +2054,9 @@ show it in a notebook.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-40-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-40-0-0.svg" style="width: 160px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-42-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-42-0-0.svg" style="width: 160px;" />
 </a>
-<a class="reference internal image-reference" href="../_images/api-reference-document-40-0-1.svg"><img alt="What the code above draws" src="../_images/api-reference-document-40-0-1.svg" style="width: 160px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-42-0-1.svg"><img alt="What the code above draws" src="../_images/api-reference-document-42-0-1.svg" style="width: 160px;" />
 </a>
 </figcaption>
 </figure>
@@ -2044,7 +2105,7 @@ uses the document size times <cite>scale</cite>.</p></li>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-41-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-41-0-0.svg" style="width: 120px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-43-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-43-0-0.svg" style="width: 120px;" />
 </a>
 </figure>
 </dd></dl>
@@ -2078,8 +2139,8 @@ uses the document size times <cite>scale</cite>.</p></li>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-document-42-0-0.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-document-42-0-1.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-document-44-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-document-44-0-1.svg" />
 </figcaption>
 </figure>
 </dd></dl>
@@ -2128,7 +2189,7 @@ extension of <cite>target</cite>, or SVG for streams.</p></li>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-43-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-43-0-0.svg" style="width: 60px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-45-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-45-0-0.svg" style="width: 60px;" />
 </a>
 </figure>
 </dd></dl>
@@ -2242,7 +2303,7 @@ through JavaScript Promise Integration.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-46-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-46-0-0.svg" style="width: 160px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-48-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-48-0-0.svg" style="width: 160px;" />
 </a>
 </figure>
 </dd></dl>
@@ -2356,7 +2417,7 @@ for the depth). Defaults to None, which compares the elements themselves.</p></l
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-49-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-49-0-0.svg" style="width: 60px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-51-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-51-0-0.svg" style="width: 60px;" />
 </a>
 </figure>
 </dd></dl>
@@ -2393,7 +2454,7 @@ for the depth). Defaults to None, which compares the elements themselves.</p></l
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-document-50-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-document-52-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -2434,8 +2495,8 @@ a picture is for when pixels are wanted (heavy content, effects to bake, raster-
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-document-51-0-0.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-document-51-0-1.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-document-53-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-document-53-0-1.svg" />
 </figcaption>
 </figure>
 </dd></dl>
@@ -2486,7 +2547,7 @@ axes are drawn on with <a class="reference internal" href="#vecscript.Document.d
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-52-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-52-0-0.svg" style="width: 24px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-54-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-54-0-0.svg" style="width: 24px;" />
 </a>
 </figure>
 </dd></dl>
@@ -2523,7 +2584,7 @@ axes are drawn on with <a class="reference internal" href="#vecscript.Document.d
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-53-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-53-0-0.svg" style="width: 60px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-55-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-55-0-0.svg" style="width: 60px;" />
 </a>
 </figure>
 </dd></dl>
@@ -2580,7 +2641,7 @@ Defaults to True.</p></li>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-54-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-54-0-0.svg" style="width: 160px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-56-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-56-0-0.svg" style="width: 160px;" />
 </a>
 </figure>
 </dd></dl>
@@ -2618,7 +2679,7 @@ made in this session.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-55-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-55-0-0.svg" style="width: 160px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-57-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-57-0-0.svg" style="width: 160px;" />
 </a>
 </figure>
 </dd></dl>
@@ -2649,7 +2710,7 @@ root’s <code class="docutils literal notranslate"><span class="pre">viewBox</s
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-document-56-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-56-0-0.svg" style="width: 120px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-document-58-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-document-58-0-0.svg" style="width: 120px;" />
 </a>
 </figure>
 </dd></dl>
@@ -2680,8 +2741,8 @@ CSS pixels.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-document-57-0-0.svg" />
-<img alt="What the code above draws" src="../_images/api-reference-document-57-0-1.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-document-59-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-document-59-0-1.svg" />
 </figcaption>
 </figure>
 <dl class="field-list simple">
@@ -3010,6 +3071,7 @@ name is also an attribute, turned into an identifier (<code class="docutils lite
 <li><a class="reference internal" href="#">Document</a><ul>
 <li><a class="reference internal" href="#vecscript.Document"><code class="docutils literal notranslate"><span class="pre">Document</span></code></a><ul>
 <li><a class="reference internal" href="#vecscript.Document.root"><code class="docutils literal notranslate"><span class="pre">Document.root</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.Document.link_target"><code class="docutils literal notranslate"><span class="pre">Document.link_target</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.Document.theme"><code class="docutils literal notranslate"><span class="pre">Document.theme</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.Document.color_scheme"><code class="docutils literal notranslate"><span class="pre">Document.color_scheme</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.Document.background"><code class="docutils literal notranslate"><span class="pre">Document.background</span></code></a></li>
@@ -3045,6 +3107,7 @@ name is also an attribute, turned into an identifier (<code class="docutils lite
 <li><a class="reference internal" href="#vecscript.Document.has_background"><code class="docutils literal notranslate"><span class="pre">Document.has_background</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.Document.heading"><code class="docutils literal notranslate"><span class="pre">Document.heading()</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.Document.height"><code class="docutils literal notranslate"><span class="pre">Document.height</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.Document.iter"><code class="docutils literal notranslate"><span class="pre">Document.iter()</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.Document.layer"><code class="docutils literal notranslate"><span class="pre">Document.layer()</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.Document.layers"><code class="docutils literal notranslate"><span class="pre">Document.layers</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.Document.nest"><code class="docutils literal notranslate"><span class="pre">Document.nest()</span></code></a></li>
