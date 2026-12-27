@@ -235,7 +235,7 @@ def find_maker(name: str) -> Maker | None:
 def maker_of(element: Any) -> Maker | None:
     """What *element* is saved as: the function component that returned it, else its component class, or None."""
     made = element.__dict__.get(MADE_BY)
-    if made is not None and COMPONENTS.find(made[0].name, plugins=False) is made[0]:
+    if made is not None and COMPONENTS.holds(made[0].name, made[0]):
         return made[0]  # type: ignore[no-any-return]
     return component_class(type(element))
 

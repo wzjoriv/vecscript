@@ -398,7 +398,7 @@ def describe_component(item: Maker, *, category: str | None, preview: Preview, t
 def saved_name(cls: type) -> str | None:
     """The name *cls* itself is saved under: its registered name, else its import path when indexed, else None."""
     name = cls.__dict__.get(_NAME)
-    if isinstance(name, str) and COMPONENTS.find(name, plugins=False) is cls:
+    if isinstance(name, str) and COMPONENTS.holds(name, cls):
         return name
     path = _qualified(cls)
     return path if _SAVED.get(path) is cls else None
