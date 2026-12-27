@@ -17,6 +17,7 @@ from ..._internal._constants import (
 )
 
 __all__ = [
+    "TYPO_LENGTH",
     "ABSOLUTE_UNITS",
     "ARRAY_CHANNELS",
     "ARRAY_INTEGER_MAX",
@@ -277,3 +278,7 @@ PLAIN_PASSED: Final = frozenset({"defs", "symbol", "marker", "pattern", "clipPat
 """Containers whose content takes its paint from where it is used, so a default paint chosen here could override it."""
 PLAIN_ROLES: Final = {INK_ROLE: "stroke", LETTERING_ROLE: "fill"}
 """Each role plain content takes while a document is written, with the property it gives."""
+TYPO_LENGTH: Final = 6
+"""The shortest name a changed, missing or extra letter counts as a typo for (``primery``, ``primay``); shorter ones
+such as ``tile`` or ``shade`` beside ``title`` and ``shape`` are usually words of their own. Two swapped letters
+count at any length (``titel``)."""

@@ -120,7 +120,8 @@ doc
 A group's own color is its `base`: `palette["tiger"]`, `{palette.tiger}` and the paint name `"tiger"` all give
 `tiger.base`. TOML cannot hold both `tiger = "#ff9a2e"` and a `[palette.tiger]` table, and this way a color can
 grow into a group without renaming anything that uses it. Keys and iteration give the full names
-(`"tiger.base"`); flat names such as `tiger_shade` work too.
+(`"tiger.base"`); flat names such as `tiger_shade` work too. A new name one letter off a built-in one (`primery`) warns
+with a `vs.errors.ThemeWarning` unless the built-in is given too, so typos do not pass as new colors or roles.
 
 In Python a group is a nested mapping, the same as the dotted names: `palette={"tiger": {"base": "#ff9a2e",
 "shade": "#f07f1a"}}`. Variants merge groups key by key, so `replace(palette={"tiger": {"light": "#fff4e6"}})`

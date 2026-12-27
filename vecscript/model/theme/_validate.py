@@ -5,11 +5,12 @@ Checks on resolved role styles: known property names, paints that parse and valu
 from __future__ import annotations
 
 import re
+import warnings
 from collections.abc import Iterable
 
 from ..._internal._constants import CSS_FILTER_FUNCTIONS
 from ..._internal._messages import suggest
-from ...errors import ThemeError
+from ...errors import ThemeError, ThemeWarning
 from ..attributes.names import PRESENTATION_ATTRIBUTES
 from ..color.color import Color
 from ._constants import (
@@ -18,10 +19,11 @@ from ._constants import (
     PAINT_PROPERTIES,
     RENAMED_ROLES,
     ROLE_ATTRIBUTES,
+    TYPO_LENGTH,
     UNSAFE_VALUE_RE,
 )
 
-__all__ = ["check_property", "check_value", "renamed_role", "role_hint"]
+__all__ = ["check_property", "check_value", "renamed_role", "role_hint", "warn_misspelled"]
 
 ROLE_PROPERTIES = PRESENTATION_ATTRIBUTES | ROLE_ATTRIBUTES | EXTRA_ROLE_PROPERTIES
 _FILTER_ITEM_RE = re.compile(r"\s*(?:url\([^()]*\)|([a-z-]+)\([^()]*\))\s*")
@@ -46,6 +48,44 @@ def role_hint(name: str, roles: Iterable[str]) -> str:
     """``"; it is now 'x'"`` for a former role name, else the closest *roles* (:func:`suggest`)."""
     now = renamed_role(name)
     return f"; it is now {now!r}" if now is not None else suggest(name, roles)
+
+
+def warn_misspelled(section: str, given: Iterable[str], builtin: Iterable[str], *, stacklevel: int = 3) -> None:
+    """Warn (:class:`~vecscript.errors.ThemeWarning`) for each new name of *given* that looks like a built-in one.
+
+    A name warns when it is not built in, a built-in name is one edit from it (two letters swapped; one changed,
+    missing or extra in names of at least ``TYPO_LENGTH`` letters) and that built-in is not also given, so a
+    deliberate color of one's own beside the built-in stays quiet.
+
+    Parameters
+    ----------
+    section : {"palette", "roles"}
+        Which table the names are from.
+    given : iterable of str
+        The names written (dotted, as flattened).
+    builtin : iterable of str
+        The built-in names of the table.
+    stacklevel : int, optional
+        Passed to :func:`warnings.warn`. Defaults to 3.
+
+    Examples
+    --------
+    >>> import warnings
+    >>> from vecscript.model.theme._validate import warn_misspelled
+    >>> with warnings.catch_warnings(record=True) as caught:
+    ...     warnings.simplefilter("always")
+    ...     warn_misspelled("roles", ["titel", "badge"], ["title", "text"])
+    >>> [str(w.message) for w in caught]
+    ["roles key 'titel' looks like 'title'; a new role 'titel' was added"]
+    """
+    names = set(given)
+    known = list(builtin)
+    kind = "color" if section == "palette" else "role"
+    for name in sorted(names.difference(known)):
+        close = next((other for other in known if _one_edit(name, other)), None)
+        if close is not None and close not in names:
+            warnings.warn(f"{section} key {name!r} looks like {close!r}; a new {kind} {name!r} was added",
+                          ThemeWarning, stacklevel=stacklevel)
 
 
 def check_property(where: str, prop: str) -> None:
@@ -91,3 +131,16 @@ def check_value(where: str, prop: str, value: object, *, palette: Iterable[str] 
             hint = (suggest(value.strip(), palette) or suggest(value.strip().lower(), NAMED_COLORS)
                     or "; use a palette name, a color name, #rrggbb, rgb(...), none or url(#id)")
             raise ThemeError(f"{where}: {value!r} is not a color{hint}") from None
+
+
+def _one_edit(name: str, other: str) -> bool:
+    """Whether *name* is *other* with one letter changed, two neighbours swapped, or one letter missing or extra."""
+    if len(name) == len(other):
+        diff = [index for index, (a, b) in enumerate(zip(name, other, strict=True)) if a != b]
+        swapped = (len(diff) == 2 and diff[1] == diff[0] + 1 and name[diff[0]] == other[diff[1]]
+                   and name[diff[1]] == other[diff[0]])
+        return swapped or (len(diff) == 1 and len(name) >= TYPO_LENGTH)
+    short, long = sorted((name, other), key=len)
+    if len(long) - len(short) != 1 or len(short) < TYPO_LENGTH:
+        return False
+    return any(long[:index] + long[index + 1:] == short for index in range(len(long)))

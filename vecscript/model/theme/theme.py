@@ -57,7 +57,7 @@ from ._resolve import PAINTS, check_role_name, flatten_roles, resolve_role, role
 from ._standard import flat_table, standard
 from ._tables import LazyRoles, LazySpecials, RoleTables
 from ._typed import resolve_typed
-from ._validate import renamed_role, role_hint
+from ._validate import renamed_role, role_hint, warn_misspelled
 from .data import ThemeData
 from .fonts import Fonts
 from .palette import Palette
@@ -349,6 +349,7 @@ class Theme(ThemeKeys, ThemeFiles, Pictured):
         for key in own:
             data_value(self, key)
         merged = {check_role_name(k): v for k, v in {**base.roles, **flatten_roles(roles or {})}.items()}
+        _warn_misspelled(base, sources, roles)
         object.__setattr__(self, "_roles", MappingProxyType(merged))
         object.__setattr__(self, "_role_groups", None)
         for role in merged:
@@ -1024,6 +1025,7 @@ class Theme(ThemeKeys, ThemeFiles, Pictured):
                         label=label if label is not None else None if renamed else self._label,
                         data=_unset(self._data_sources, flat_data(data or {}),
                                     parent._data_sources if parent is not None else {}))
+        _warn_misspelled(standard(), palette or {}, roles)
         registered = THEMES.find(self._name, plugins=False)
         if registered is self:
             return variant._from_file(self._name, None)
@@ -1532,3 +1534,9 @@ def check_roles(element: Element, roles: Iterable[str]) -> None:
 from ..._internal._namespace import public_dir as _public_dir  # noqa: E402
 
 __dir__ = _public_dir(globals())
+
+
+def _warn_misspelled(base: Any, palette: Mapping[str, Any], roles: Mapping[str, RoleSource] | None) -> None:
+    """Warn for palette and role names of one's own that look like misspelled built-in ones."""
+    warn_misspelled("palette", flat_palette(palette), base.palette, stacklevel=4)
+    warn_misspelled("roles", flatten_roles(roles or {}), base.roles, stacklevel=4)
