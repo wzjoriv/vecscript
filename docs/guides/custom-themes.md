@@ -15,23 +15,23 @@ follow their sources:
 ```python
 import vecscript as vs
 
-def border(palette):
+def border_color(palette):
     """The border color, worked out from the primary color."""
     return palette.primary.mix(palette.background, 0.6)
 
 
-def badge(theme):
+def badge_role(theme):
     """A new role, colored from the theme's palette."""
     return {"fill": theme.palette.accent, "stroke": theme.palette.primary}
 
 
 brand = vs.themes.get("default").replace(
     name="brand",
-    palette={"primary": "#7c3aed", "border": border},
+    palette={"primary": "#7c3aed", "border": border_color},
     fonts={"family": "Georgia, serif", "sizes": {"title": 28}},
     roles={
         "box": {"stroke-width": 2},     # merged into the existing box role
-        "badge": badge,
+        "badge": badge_role,
     },
 )
 print(brand.style("box"), brand.style("badge"))

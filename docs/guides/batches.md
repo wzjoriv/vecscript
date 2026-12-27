@@ -192,7 +192,7 @@ wave.animate.fade_in(0.5, stagger=0.1)                      # each dot 0.1 s aft
 starts = np.linspace(1, 2, 10)                              # one start time per dot
 wave.animate.translate(0, -10, duration=0.5, begin=starts)
 early = doc.snapshot(0.3)
-first_dots = early.root[0][:4]
+first_dots = early.find_all(vs.Circle)[:4]
 print([dot.get("opacity") for dot in first_dots])
 doc.snapshot(1.5)         # the dots part-way through their staggered hops
 ```
