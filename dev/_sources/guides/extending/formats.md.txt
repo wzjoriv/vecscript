@@ -29,17 +29,28 @@ class Shapes(vs.formats.Format, name="shapes", extensions=(".shapes.json",),
             if element.tag not in KEYS:
                 vs.formats.report_loss(f"<{element.tag}> dropped", f"<{element.tag}> elements dropped")
                 continue
-            shape = {"kind": element.tag, **{key: float(element.get(key, 0)) for key in KEYS[element.tag]}}
-            shapes.append({**shape, "fill": str(element.get("fill", "black"))})
-        size = {"width": float(document.root.width), "height": float(document.root.height)}
-        return json.dumps({"type": "shapes", "version": 1, **size, "shapes": shapes}, indent=indent)
+            shape = {"kind": element.tag}
+            for key in KEYS[element.tag]:
+                shape[key] = float(element.get(key, 0))
+            shape["fill"] = str(element.get("fill", "black"))
+            shapes.append(shape)
+        scene = {
+            "type": "shapes",
+            "version": 1,
+            "width": float(document.root.width),
+            "height": float(document.root.height),
+            "shapes": shapes,
+        }
+        return json.dumps(scene, indent=indent)
 
     def read(self, data):
         scene = json.loads(data)
         out = vs.Document(scene["width"], scene["height"])
         for shape in scene["shapes"]:
-            make = vs.circle if shape["kind"] == "circle" else vs.rect
-            out.add(make(*(shape[key] for key in KEYS[shape["kind"]]), fill=shape["fill"]))
+            if shape["kind"] == "circle":
+                out.circle(shape["cx"], shape["cy"], shape["r"], fill=shape["fill"])
+            else:
+                out.rect(shape["x"], shape["y"], shape["width"], shape["height"], fill=shape["fill"])
         return out
 
     def recognizes(self, data):
@@ -105,7 +116,7 @@ Everything else a format declares goes in its class line:
 | `read_extensions` | `()` | extensions it only reads: the `svg` format also reads `.svgz`, Excalidraw also reads `.json` |
 | `mime`, `mimes` | none | its MIME type and any others it is known by, for `vs.formats.get(mime=)`, detection and the clipboard |
 | `binary` | `True` | `write` returns `bytes`; `False` for `str` |
-| `raster` | `False` | `read` gives a picture, so a pasted clip becomes an `vs.Image` |
+| `raster` | `False` | `read` gives a picture, so a pasted clip becomes a `vs.Image` |
 | `multipage`, `page_option` | `False`, `"page"` | `write` also takes a list of documents, one page each, and `read` returns a list when the page option is `None`; `Document.save_all` and `open_all` use it |
 | `interactive`, `animated`, `links` | `False` | the file keeps hover states, SMIL animation, links; otherwise an export reports them dropped |
 | `timed` | `False` | the format holds only time-based media (video), so a still document needs a `duration` |
@@ -129,8 +140,10 @@ Excalidraw. Readable formats are asked in descending `priority=` (0 by default; 
 100):
 
 ```python
-data = open("badge.shapes.json", "rb").read()
-open("copy.json", "wb").write(data)
+from pathlib import Path
+
+data = Path("badge.shapes.json").read_bytes()
+Path("copy.json").write_bytes(data)                     # the same file under a plain .json name
 print(vs.formats.identify(data, name="copy.json").name)
 print(vs.formats.identify(b'{"type": "excalidraw", "elements": []}', name="copy.json").name)
 vs.Document.open("copy.json")
@@ -207,8 +220,15 @@ the shapes come back as a drawing.
 them; their entries carry a `write` (and a `read`) of their own:
 
 ```python
-vs.registry.clipboard_format("text/x-shape-count", write=lambda source: str(len(source)).encode(),
-                              read=lambda data: int(data))
+def write_count(source):
+    return str(len(source)).encode()
+
+
+def read_count(data):
+    return int(data)
+
+
+vs.registry.clipboard_format("text/x-shape-count", write=write_count, read=read_count)
 vs.clipboard.copy(badge, formats=["text/x-shape-count"])
 print(vs.clipboard.paste().to(int))
 ```
@@ -227,9 +247,9 @@ shapes-clipboard = "example_shapes:CLIPBOARD"
 Plugins and tests can clean up: `unregister` takes the name back.
 
 ```python
-for mime in ("application/vnd.example.shapes+json", "application/vnd.example.shapes.clipboard+json",
-             "text/x-shape-count"):
-    vs.registry.clipboard_format.unregister(mime)
+vs.registry.clipboard_format.unregister("application/vnd.example.shapes+json")
+vs.registry.clipboard_format.unregister("application/vnd.example.shapes.clipboard+json")
+vs.registry.clipboard_format.unregister("text/x-shape-count")
 vs.registry.format.unregister("shapes")
 print("shapes" in vs.formats.list())
 ```
@@ -284,7 +304,8 @@ class SwatchConverter(vs.formats.Converter):
         return Swatch(str(document.find(vs.Rect).fill))
 
 
-doc.add(Swatch("gold")).place(doc[0].bbox.center)
+card = doc[0]
+doc.add(Swatch("gold")).place(card.center)
 print(doc.to_object("swatch").color)      # the first rectangle's fill
 vs.registry.converter.unregister("swatch")
 doc

@@ -526,8 +526,10 @@ middle of a cell, from a loop, or from a script.</p>
 </figure>
 <p>A row that would grow wider than 960 user units wraps into a grid, each column as wide as its widest
 picture. <code class="docutils literal notranslate"><span class="pre">columns=</span></code> sets how many pictures go in each row:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">colors</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"tomato"</span><span class="p">,</span> <span class="s2">"gold"</span><span class="p">,</span> <span class="s2">"teal"</span><span class="p">,</span> <span class="s2">"steelblue"</span><span class="p">,</span> <span class="s2">"orchid"</span><span class="p">,</span> <span class="s2">"slategray"</span><span class="p">]</span>
-<span class="n">vs</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="o">*</span><span class="p">(</span><span class="n">vs</span><span class="o">.</span><span class="n">circle</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="n">color</span><span class="p">)</span> <span class="k">for</span> <span class="n">color</span> <span class="ow">in</span> <span class="n">colors</span><span class="p">),</span> <span class="n">columns</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">dots</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">color</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"tomato"</span><span class="p">,</span> <span class="s2">"gold"</span><span class="p">,</span> <span class="s2">"teal"</span><span class="p">,</span> <span class="s2">"steelblue"</span><span class="p">,</span> <span class="s2">"orchid"</span><span class="p">,</span> <span class="s2">"slategray"</span><span class="p">]:</span>
+    <span class="n">dots</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">vs</span><span class="o">.</span><span class="n">circle</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="n">color</span><span class="p">))</span>
+<span class="n">vs</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="o">*</span><span class="n">dots</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
@@ -561,8 +563,8 @@ animation. For controls beside the picture, see <a class="reference internal" hr
 </section>
 <section id="seeing-objects-in-notebooks">
 <h2>Seeing objects in notebooks<a class="headerlink" href="#seeing-objects-in-notebooks" title="Link to this heading">¶</a></h2>
-<p>In Jupyter, documents display as SVG (<code class="docutils literal notranslate"><span class="pre">_repr_svg_</span></code>) and PNG (<code class="docutils literal notranslate"><span class="pre">_repr_png_</span></code>). Every vecscript object shows a picture when it is the last line of a notebook cell, and <code class="docutils literal notranslate"><span class="pre">doc.add(obj)</span></code>
-draws the same picture, so a sheet of previews is one loop away:</p>
+<p>In Jupyter, documents display as SVG (<code class="docutils literal notranslate"><span class="pre">_repr_svg_</span></code>) and PNG (<code class="docutils literal notranslate"><span class="pre">_repr_png_</span></code>). Every vecscript object shows a
+picture when it is the last line of a notebook cell, and <code class="docutils literal notranslate"><span class="pre">doc.add(obj)</span></code> the same picture, so a sheet of previews is one loop away:</p>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
@@ -619,9 +621,10 @@ draws the same picture, so a sheet of previews is one loop away:</p>
 <img alt="What the code above draws" src="../_images/guides-show-3-0.svg" />
 </figure>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">sheet</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">Document</span><span class="p">()</span>
-<span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">ease</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">((</span><span class="s2">"linear"</span><span class="p">,</span> <span class="s2">"ease-in"</span><span class="p">,</span> <span class="s2">"ease-out"</span><span class="p">,</span> <span class="p">(</span><span class="mf">0.3</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">))):</span>
-    <span class="n">sheet</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">vs</span><span class="o">.</span><span class="n">Ease</span><span class="p">(</span><span class="n">ease</span><span class="p">))</span><span class="o">.</span><span class="n">translate</span><span class="p">(</span><span class="mi">150</span> <span class="o">*</span> <span class="n">x</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
-<span class="n">sheet</span><span class="o">.</span><span class="n">fit_to_content</span><span class="p">(</span><span class="n">padding</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<span class="n">row</span> <span class="o">=</span> <span class="n">sheet</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">vs</span><span class="o">.</span><span class="n">HStack</span><span class="p">(</span><span class="n">gap</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">padding</span><span class="o">=</span><span class="mi">10</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">ease</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"linear"</span><span class="p">,</span> <span class="s2">"ease-in"</span><span class="p">,</span> <span class="s2">"ease-out"</span><span class="p">,</span> <span class="p">(</span><span class="mf">0.3</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">)):</span>
+    <span class="n">row</span> <span class="o">+=</span> <span class="n">vs</span><span class="o">.</span><span class="n">Ease</span><span class="p">(</span><span class="n">ease</span><span class="p">)</span>
+<span class="n">sheet</span>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">

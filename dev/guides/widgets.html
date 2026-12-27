@@ -497,8 +497,8 @@
 <h1>Widgets: controls on a drawing<a class="headerlink" href="#widgets-controls-on-a-drawing" title="Link to this heading">¶</a></h1>
 <p>A drawing function with parameters becomes adjustable: <code class="docutils literal notranslate"><span class="pre">vs.explore</span></code> puts sliders, buttons and color
 pickers beside the drawing, in a notebook or in a script’s browser tab, <code class="docutils literal notranslate"><span class="pre">element.explore()</span></code> does the same
-for one element’s attributes, <code class="docutils literal notranslate"><span class="pre">vecscript</span> <span class="pre">preview</span></code> shows the same controls as a form above a
-project’s outputs, and <code class="docutils literal notranslate"><span class="pre">vs.sweep</span></code> steps the parameters over time into an animation. All three read one
+for one element’s attributes, <code class="docutils literal notranslate"><span class="pre">vecscript</span> <span class="pre">preview</span></code> shows the same controls beside a project’s
+drawing, and <code class="docutils literal notranslate"><span class="pre">vs.sweep</span></code> steps the parameters over time into an animation. All three read one
 declaration, because a control is plain data.</p>
 <section id="controls">
 <h2>Controls<a class="headerlink" href="#controls" title="Link to this heading">¶</a></h2>
@@ -515,11 +515,14 @@ directly still works; the controls only describe its parameters.</p>
 <span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">badge</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">40</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"#0ea5e9"</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="s2">"box"</span><span class="p">,</span> <span class="n">outline</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
     <span class="n">doc</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">Document</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
-    <span class="n">stroke</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"stroke"</span><span class="p">:</span> <span class="s2">"black"</span><span class="p">,</span> <span class="s2">"stroke_width"</span><span class="p">:</span> <span class="mi">3</span><span class="p">}</span> <span class="k">if</span> <span class="n">outline</span> <span class="k">else</span> <span class="p">{}</span>
     <span class="k">if</span> <span class="n">shape</span> <span class="o">==</span> <span class="s2">"box"</span><span class="p">:</span>
-        <span class="n">doc</span><span class="o">.</span><span class="n">rect</span><span class="p">(</span><span class="mi">50</span> <span class="o">-</span> <span class="n">size</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">50</span> <span class="o">-</span> <span class="n">size</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">size</span><span class="p">,</span> <span class="n">size</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="o">**</span><span class="n">stroke</span><span class="p">)</span>
+        <span class="n">mark</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">rect</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">size</span><span class="p">,</span> <span class="n">size</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="n">color</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="n">doc</span><span class="o">.</span><span class="n">circle</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="n">size</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="n">color</span><span class="p">,</span> <span class="o">**</span><span class="n">stroke</span><span class="p">)</span>
+        <span class="n">mark</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">circle</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">size</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="n">color</span><span class="p">)</span>
+    <span class="n">mark</span><span class="o">.</span><span class="n">place</span><span class="p">((</span><span class="mi">50</span><span class="p">,</span> <span class="mi">50</span><span class="p">),</span> <span class="n">at</span><span class="o">=</span><span class="s2">"center"</span><span class="p">)</span>             <span class="c1"># centered on the page</span>
+    <span class="k">if</span> <span class="n">outline</span><span class="p">:</span>
+        <span class="n">mark</span><span class="o">.</span><span class="n">stroke</span> <span class="o">=</span> <span class="s2">"black"</span>
+        <span class="n">mark</span><span class="o">.</span><span class="n">stroke_width</span> <span class="o">=</span> <span class="mi">3</span>
     <span class="k">return</span> <span class="n">doc</span>
 
 <span class="n">badge</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">60</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="s2">"dot"</span><span class="p">)</span>
@@ -598,14 +601,19 @@ for a fixed palette, where the color itself is the label; <code class="docutils 
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">vecscript</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">vs</span>
 
 <span class="nd">@vs</span><span class="o">.</span><span class="n">controls</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="n">vs</span><span class="o">.</span><span class="n">widgets</span><span class="o">.</span><span class="n">Slider</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">80</span><span class="p">),</span> <span class="n">glow</span><span class="o">=</span><span class="n">vs</span><span class="o">.</span><span class="n">widgets</span><span class="o">.</span><span class="n">Toggle</span><span class="p">(</span><span class="n">label</span><span class="o">=</span><span class="s2">"outer glow"</span><span class="p">),</span>
-                      <span class="n">ink</span><span class="o">=</span><span class="n">vs</span><span class="o">.</span><span class="n">widgets</span><span class="o">.</span><span class="n">ColorPicker</span><span class="p">())</span>
+             <span class="n">ink</span><span class="o">=</span><span class="n">vs</span><span class="o">.</span><span class="n">widgets</span><span class="o">.</span><span class="n">ColorPicker</span><span class="p">())</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">ring</span><span class="p">(</span><span class="n">doc</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">40</span><span class="p">,</span> <span class="n">glow</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">ink</span><span class="o">=</span><span class="s2">"#0ea5e9"</span><span class="p">):</span>
     <span class="n">doc</span><span class="o">.</span><span class="n">circle</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="n">size</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="n">ink</span><span class="p">)</span>       <span class="c1"># ink arrives as a vs.Color</span>
 
-<span class="nb">print</span><span class="p">({</span><span class="n">name</span><span class="p">:</span> <span class="n">c</span><span class="o">.</span><span class="n">initial</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">vs</span><span class="o">.</span><span class="n">explore</span><span class="p">(</span><span class="n">ring</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="n">vs</span><span class="o">.</span><span class="n">widgets</span><span class="o">.</span><span class="n">Recorder</span><span class="p">())</span><span class="o">.</span><span class="n">controls</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+
+<span class="n">view</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">explore</span><span class="p">(</span><span class="n">ring</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="n">vs</span><span class="o">.</span><span class="n">widgets</span><span class="o">.</span><span class="n">Recorder</span><span class="p">())</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">control</span> <span class="ow">in</span> <span class="n">view</span><span class="o">.</span><span class="n">controls</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">control</span><span class="o">.</span><span class="n">initial</span><span class="p">)</span>            <span class="c1"># each control starts at the function's default</span>
 </pre></div>
 </div>
-<div class="snippet-output highlight-none notranslate"><div class="highlight"><pre><span></span>{'size': 40.0, 'glow': False, 'ink': '#0ea5e9'}
+<div class="snippet-output highlight-none notranslate"><div class="highlight"><pre><span></span>size 40.0
+glow False
+ink #0ea5e9
 </pre></div>
 </div>
 <p>A control may still give <code class="docutils literal notranslate"><span class="pre">value=</span></code> (a parameter without a default needs one). If the parameter has a
@@ -811,9 +819,8 @@ the constructor call for the current state.</p>
 </section>
 <section id="controls-in-the-live-preview">
 <h2>Controls in the live preview<a class="headerlink" href="#controls-in-the-live-preview" title="Link to this heading">¶</a></h2>
-<p>A project’s entry declares controls the same way. <code class="docutils literal notranslate"><span class="pre">vecscript</span> <span class="pre">preview</span></code> shows them as a form above the
-outputs; each change is posted to the local server, which rebuilds with the new values and swaps the
-outputs in place. <code class="docutils literal notranslate"><span class="pre">vecscript</span> <span class="pre">build</span></code> uses the starting values, and <code class="docutils literal notranslate"><span class="pre">project.build(values={...})</span></code> others.</p>
+<p>A project’s entry declares controls the same way. <code class="docutils literal notranslate"><span class="pre">vecscript</span> <span class="pre">preview</span></code> shows them in a panel beside the
+drawing; each change is posted to the local server, which redraws the pages that use it in place. <code class="docutils literal notranslate"><span class="pre">vecscript</span> <span class="pre">build</span></code> uses the starting values, and <code class="docutils literal notranslate"><span class="pre">project.build(values={...})</span></code> others.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">vecscript</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">vs</span>
 
 <span class="nd">@vs</span><span class="o">.</span><span class="n">controls</span><span class="p">(</span><span class="n">hue</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">360</span><span class="p">),</span> <span class="n">corners</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">24</span><span class="p">))</span>
@@ -829,7 +836,7 @@ outputs in place. <code class="docutils literal notranslate"><span class="pre">v
 <figure class="snippet-result align-default">
 <img alt="What the code above draws" src="../_images/guides-widgets-6-0.svg" />
 </figure>
-<p>The form is plain HTML inputs and the server only the standard library. Editing <code class="docutils literal notranslate"><span class="pre">main.py</span></code> keeps the
+<p>The panel is plain HTML inputs and the server only the standard library. Editing <code class="docutils literal notranslate"><span class="pre">main.py</span></code> keeps the
 values that still fit the edited controls. See <a class="reference internal" href="projects.html"><span class="doc">Projects: a folder per design</span></a>.</p>
 </section>
 <section id="sweeps">
@@ -856,7 +863,7 @@ and a control runs through its range or options; anything else is passed unchang
 <img alt="What the code above draws" src="../_images/guides-widgets-7-0.svg" />
 </figure>
 <p><code class="docutils literal notranslate"><span class="pre">fps=</span></code> sets how many frames a second the function is called for (the scene’s default without it) and
-<code class="docutils literal notranslate"><span class="pre">ease=</span></code> how the values move between the ends (<code class="docutils literal notranslate"><span class="pre">&quot;linear&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;ease-in-out&quot;</span></code>, an <code class="docutils literal notranslate"><span class="pre">vs.Ease</span></code>, …).</p>
+<code class="docutils literal notranslate"><span class="pre">ease=</span></code> how the values move between the ends (<code class="docutils literal notranslate"><span class="pre">&quot;linear&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;ease-in-out&quot;</span></code>, a <code class="docutils literal notranslate"><span class="pre">vs.Ease</span></code>, …).</p>
 <p>Each frame redraws the function and carries the result over onto the scene’s drawing: elements that
 keep their place keep their identity and only take new attributes, so the baked SVG interpolates them
 with a few keyframes instead of swapping whole copies. A function that returns an element gets a canvas

@@ -497,103 +497,19 @@
 <h1>Animations, events and interpolators<a class="headerlink" href="#animations-events-and-interpolators" title="Link to this heading">¶</a></h1>
 <p>What moves, what starts it, and how values blend between keyframes. <a class="reference internal" href="../animation.html"><span class="doc">Animation</span></a> and
 <a class="reference internal" href="../scenes-and-video.html"><span class="doc">Scenes and video</span></a> cover using them.</p>
-<section id="animations">
-<h2>Animations<a class="headerlink" href="#animations" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">vs.registry.animation</span></code> holds two kinds of animation, both reached as <code class="docutils literal notranslate"><span class="pre">el.animate.&lt;name&gt;()</span></code> and sharing
-one set of names, one <code class="docutils literal notranslate"><span class="pre">list()</span></code> and one unknown-name error.</p>
-<p>A <strong>keyframe animation</strong> takes the element’s <code class="docutils literal notranslate"><span class="pre">vs.types.Motion</span></code> and returns it. It writes SMIL, so it plays in
-any browser:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">vecscript</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">vs</span>
-
-
-<span class="nd">@vs</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">animation</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">my_rise</span><span class="p">(</span><span class="n">motion</span><span class="p">:</span> <span class="n">vs</span><span class="o">.</span><span class="n">types</span><span class="o">.</span><span class="n">Motion</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">height</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">8</span><span class="p">,</span> <span class="n">duration</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">vs</span><span class="o">.</span><span class="n">types</span><span class="o">.</span><span class="n">Motion</span><span class="p">:</span>
-    <span class="k">return</span> <span class="n">motion</span><span class="o">.</span><span class="n">translate</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="n">height</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="n">duration</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">translate</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="n">duration</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">begin</span><span class="o">=</span><span class="n">duration</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
-
-
-<span class="n">dot</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">circle</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
-<span class="n">dot</span><span class="o">.</span><span class="n">animate</span><span class="o">.</span><span class="n">my_rise</span><span class="p">(</span><span class="n">height</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">fade_out</span><span class="p">(</span><span class="n">begin</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<span class="n">dot</span>
-</pre></div>
-</div>
-<figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../../_images/guides-extending-motion-0-0.svg" />
-</figure>
-<p>A <strong>per-frame animation</strong> (<code class="docutils literal notranslate"><span class="pre">per_frame=True</span></code>) is Python that a scene runs before every frame, with the
-element and the time in seconds. Start from <code class="docutils literal notranslate"><span class="pre">element.home</span></code>, the element as it was when attached, so each
-frame is computed afresh. Saving the scene as SVG or PowerPoint bakes it into keyframes; see
-<a class="reference internal" href="../scenes-and-video.html#per-frame-animations"><span class="std std-ref">Scenes and video</span></a>:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@vs</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">animation</span><span class="p">(</span><span class="n">per_frame</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">drift</span><span class="p">(</span><span class="n">element</span><span class="p">:</span> <span class="n">vs</span><span class="o">.</span><span class="n">types</span><span class="o">.</span><span class="n">Drawable</span><span class="p">,</span> <span class="n">seconds</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">speed</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">20</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-    <span class="n">element</span><span class="o">.</span><span class="n">matrix</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">home</span><span class="o">.</span><span class="n">matrix</span>
-    <span class="n">element</span><span class="o">.</span><span class="n">translate</span><span class="p">(</span><span class="n">speed</span> <span class="o">*</span> <span class="n">seconds</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
-
-
-<span class="k">class</span><span class="w"> </span><span class="nc">Drifting</span><span class="p">(</span><span class="n">vs</span><span class="o">.</span><span class="n">video</span><span class="o">.</span><span class="n">Scene</span><span class="p">):</span>
-    <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">duration</span> <span class="o">=</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mf">2.0</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">doc</span><span class="p">):</span>
-        <span class="n">doc</span><span class="o">.</span><span class="n">circle</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span><span class="o">.</span><span class="n">animate</span><span class="o">.</span><span class="n">drift</span><span class="p">(</span><span class="n">speed</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
-
-
-<span class="nb">print</span><span class="p">(</span><span class="n">Drifting</span><span class="p">()</span><span class="o">.</span><span class="n">bake</span><span class="p">()</span><span class="o">.</span><span class="n">snapshot</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">find_all</span><span class="p">(</span><span class="n">vs</span><span class="o">.</span><span class="n">Circle</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">bbox</span><span class="o">.</span><span class="n">x</span><span class="p">)</span>   <span class="c1"># moved 30 to the right</span>
-<span class="nb">print</span><span class="p">({</span><span class="s2">"my_rise"</span><span class="p">,</span> <span class="s2">"drift"</span><span class="p">,</span> <span class="s2">"fade_in"</span><span class="p">,</span> <span class="s2">"wiggle"</span><span class="p">}</span> <span class="o">&lt;=</span> <span class="nb">set</span><span class="p">(</span><span class="n">vs</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">animation</span><span class="o">.</span><span class="n">list</span><span class="p">()))</span>
-<span class="n">vs</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">animation</span><span class="o">.</span><span class="n">unregister</span><span class="p">(</span><span class="s2">"my_rise"</span><span class="p">)</span>
-<span class="n">vs</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">animation</span><span class="o">.</span><span class="n">unregister</span><span class="p">(</span><span class="s2">"drift"</span><span class="p">)</span>
-</pre></div>
-</div>
-<div class="snippet-output highlight-none notranslate"><div class="highlight"><pre><span></span>34.0
-True
-</pre></div>
-</div>
-<div class="snippet-output highlight-none notranslate"><div class="highlight"><pre><span></span>&lt;function drift at 0x7fb14ba1eb60&gt;
-</pre></div>
-</div>
-<p>Name the second parameter <code class="docutils literal notranslate"><span class="pre">progress</span></code> and the scene passes a number from 0 to 1 instead of seconds, so the
-animation works for any length. It is 0 before the call’s <code class="docutils literal notranslate"><span class="pre">begin=</span></code> (seconds, default 0) and 1 from
-<code class="docutils literal notranslate"><span class="pre">begin</span> <span class="pre">+</span> <span class="pre">duration</span></code> on; <code class="docutils literal notranslate"><span class="pre">duration=</span></code> defaults to the scene’s, and <code class="docutils literal notranslate"><span class="pre">ease=</span></code> shapes the curve (the keywords
-are added to the animation’s own options). <code class="docutils literal notranslate"><span class="pre">snapshot(progress=0.5)</span></code> shows the middle of the scene:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@vs</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">animation</span><span class="p">(</span><span class="n">per_frame</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">lengthen</span><span class="p">(</span><span class="n">element</span><span class="p">:</span> <span class="n">vs</span><span class="o">.</span><span class="n">types</span><span class="o">.</span><span class="n">Drawable</span><span class="p">,</span> <span class="n">progress</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">extra</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">40</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-    <span class="n">element</span><span class="o">.</span><span class="n">width</span> <span class="o">=</span> <span class="n">element</span><span class="o">.</span><span class="n">home</span><span class="o">.</span><span class="n">width</span> <span class="o">+</span> <span class="n">extra</span> <span class="o">*</span> <span class="n">progress</span>
-
-
-<span class="k">class</span><span class="w"> </span><span class="nc">Growing</span><span class="p">(</span><span class="n">vs</span><span class="o">.</span><span class="n">video</span><span class="o">.</span><span class="n">Scene</span><span class="p">):</span>
-    <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">duration</span> <span class="o">=</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mf">4.0</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">build</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">doc</span><span class="p">):</span>
-        <span class="n">doc</span><span class="o">.</span><span class="n">rect</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">animate</span><span class="o">.</span><span class="n">lengthen</span><span class="p">(</span><span class="n">begin</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">ease</span><span class="o">=</span><span class="s2">"ease-in-out"</span><span class="p">)</span>
-
-
-<span class="nb">print</span><span class="p">(</span><span class="n">Growing</span><span class="p">()</span><span class="o">.</span><span class="n">snapshot</span><span class="p">(</span><span class="n">progress</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span><span class="o">.</span><span class="n">root</span><span class="o">.</span><span class="n">find_all</span><span class="p">(</span><span class="n">vs</span><span class="o">.</span><span class="n">Rect</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">width</span><span class="p">)</span>   <span class="c1"># 2 s in: halfway</span>
-<span class="n">vs</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">animation</span><span class="o">.</span><span class="n">unregister</span><span class="p">(</span><span class="s2">"lengthen"</span><span class="p">)</span>
-</pre></div>
-</div>
-<div class="snippet-output highlight-none notranslate"><div class="highlight"><pre><span></span>30.0
-</pre></div>
-</div>
-<div class="snippet-output highlight-none notranslate"><div class="highlight"><pre><span></span>&lt;function lengthen at 0x7fb14ba1e8e0&gt;
-</pre></div>
-</div>
-<p>The decorator marks the function with <code class="docutils literal notranslate"><span class="pre">drift.per_frame</span> <span class="pre">=</span> <span class="pre">True</span></code>; a package that ships a per-frame
-animation through the <code class="docutils literal notranslate"><span class="pre">vecscript.animation</span></code> entry-point group sets that attribute itself.</p>
-</section>
-<section id="events">
-<h2>Events<a class="headerlink" href="#events" title="Link to this heading">¶</a></h2>
-<p>Custom events register by name with the SVG 1.1 event they start on; see
-<a class="reference internal" href="../animation.html#started-by-a-click-or-hover"><span class="std std-ref">Animation</span></a>.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">vs</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">event</span><span class="p">(</span><span class="s2">"longpress"</span><span class="p">,</span> <span class="n">svg_event</span><span class="o">=</span><span class="s2">"mousedown"</span><span class="p">)</span>
-<span class="n">doc</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">Document</span><span class="p">(</span><span class="mi">60</span><span class="p">,</span> <span class="mi">60</span><span class="p">)</span>
-<span class="n">doc</span><span class="o">.</span><span class="n">circle</span><span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
-<span class="n">doc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">animate</span><span class="o">.</span><span class="n">on</span><span class="p">(</span><span class="s2">"longpress"</span><span class="p">)</span><span class="o">.</span><span class="n">fade_out</span><span class="p">()</span>
-<span class="n">vs</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">event</span><span class="o">.</span><span class="n">unregister</span><span class="p">(</span><span class="s2">"longpress"</span><span class="p">)</span>
-<span class="n">doc</span>
-</pre></div>
-</div>
-<figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../../_images/guides-extending-motion-3-0.svg"><img alt="What the code above draws" src="../../_images/guides-extending-motion-3-0.svg" style="width: 160px;" />
-</a>
-</figure>
+<section id="animations-and-events">
+<h2>Animations and events<a class="headerlink" href="#animations-and-events" title="Link to this heading">¶</a></h2>
+<p>Animations and events are taught beside the built-in ones:</p>
+<ul class="simple">
+<li><p>Keyframe animations (<code class="docutils literal notranslate"><span class="pre">&#64;vs.registry.animation</span></code>, reached as <code class="docutils literal notranslate"><span class="pre">el.animate.&lt;name&gt;()</span></code>):
+<a class="reference internal" href="../animation.html#presets-of-your-own"><span class="std std-ref">Presets of your own</span></a>.</p></li>
+<li><p>Per-frame animations (<code class="docutils literal notranslate"><span class="pre">&#64;vs.registry.animation(per_frame=True)</span></code>, Python a scene runs every frame):
+<a class="reference internal" href="../scenes-and-video.html#per-frame-animations"><span class="std std-ref">Per-frame animations</span></a>.</p></li>
+<li><p>Events (<code class="docutils literal notranslate"><span class="pre">vs.registry.event(&quot;longpress&quot;,</span> <span class="pre">svg_event=&quot;mousedown&quot;)</span></code>):
+<a class="reference internal" href="../animation.html#started-by-a-click-or-hover"><span class="std std-ref">Started by a click or hover</span></a>.</p></li>
+</ul>
+<p>A package that ships a per-frame animation through the <code class="docutils literal notranslate"><span class="pre">vecscript.animation</span></code> entry-point group marks the
+function with <code class="docutils literal notranslate"><span class="pre">per_frame</span> <span class="pre">=</span> <span class="pre">True</span></code> itself, which is what the decorator does.</p>
 </section>
 <section id="interpolators">
 <h2>Interpolators<a class="headerlink" href="#interpolators" title="Link to this heading">¶</a></h2>
@@ -601,7 +517,10 @@ animation through the <code class="docutils literal notranslate"><span class="pr
 numbers, points, colors, matrices and path data; register one for a value type of your own with <code class="docutils literal notranslate"><span class="pre">kind=</span></code>
 (a class, whose instances match), or for one attribute with <code class="docutils literal notranslate"><span class="pre">attribute=</span></code>. Yours are tried before the
 built-in ones:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Temperature</span><span class="p">:</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">vecscript</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">vs</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Temperature</span><span class="p">:</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">celsius</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">celsius</span> <span class="o">=</span> <span class="n">celsius</span>
 
@@ -622,11 +541,13 @@ built-in ones:</p>
     <span class="k">return</span> <span class="nb">round</span><span class="p">(</span><span class="n">a</span> <span class="o">+</span> <span class="p">(</span><span class="n">b</span> <span class="o">-</span> <span class="n">a</span><span class="p">)</span> <span class="o">*</span> <span class="n">t</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
 
 
-<span class="n">faint</span><span class="p">,</span> <span class="n">solid</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">circle</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="n">opacity</span><span class="o">=</span><span class="mf">0.1</span><span class="p">),</span> <span class="n">vs</span><span class="o">.</span><span class="n">circle</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="n">opacity</span><span class="o">=</span><span class="mf">0.9</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">vs</span><span class="o">.</span><span class="n">ops</span><span class="o">.</span><span class="n">interpolate</span><span class="p">(</span><span class="n">faint</span><span class="p">,</span> <span class="n">solid</span><span class="p">,</span> <span class="mf">0.33</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"opacity"</span><span class="p">))</span>   <span class="c1"># blended with stepped_opacity</span>
+<span class="n">faint</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">circle</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="n">opacity</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+<span class="n">solid</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">circle</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="n">opacity</span><span class="o">=</span><span class="mf">0.9</span><span class="p">)</span>
+<span class="n">between</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">ops</span><span class="o">.</span><span class="n">interpolate</span><span class="p">(</span><span class="n">faint</span><span class="p">,</span> <span class="n">solid</span><span class="p">,</span> <span class="mf">0.33</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">between</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"opacity"</span><span class="p">))</span>   <span class="c1"># blended with stepped_opacity</span>
 <span class="n">vs</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">interpolator</span><span class="o">.</span><span class="n">unregister</span><span class="p">(</span><span class="s2">"temperature"</span><span class="p">)</span>
 <span class="n">vs</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">interpolator</span><span class="o">.</span><span class="n">unregister</span><span class="p">(</span><span class="s2">"stepped_opacity"</span><span class="p">)</span>
-<span class="n">vs</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">faint</span><span class="p">,</span> <span class="n">solid</span><span class="p">)</span>
+<span class="n">vs</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">faint</span><span class="p">,</span> <span class="n">between</span><span class="p">,</span> <span class="n">solid</span><span class="p">)</span>
 </pre></div>
 </div>
 <div class="snippet-output highlight-none notranslate"><div class="highlight"><pre><span></span>Temperature(15.0)
@@ -634,7 +555,7 @@ built-in ones:</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../../_images/guides-extending-motion-4-0.svg" />
+<img alt="What the code above draws" src="../../_images/guides-extending-motion-0-0.svg" />
 </figure>
 </section>
 </section>
@@ -695,8 +616,7 @@ built-in ones:</p>
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Animations, events and interpolators</a><ul>
-<li><a class="reference internal" href="#animations">Animations</a></li>
-<li><a class="reference internal" href="#events">Events</a></li>
+<li><a class="reference internal" href="#animations-and-events">Animations and events</a></li>
 <li><a class="reference internal" href="#interpolators">Interpolators</a></li>
 </ul>
 </li>

@@ -41,8 +41,9 @@ note.span("2", baseline_shift="sub", font_size=11)       # raised or lowered: "s
 note.span("O and x", font_size=16)
 note.span("2", baseline_shift="super", font_size=11)
 upright = vs.text("縦書き", font_size=18, writing_mode="vertical-rl")   # top to bottom, as in Japanese
+column = vs.VStack(*lines, note, gap=8, align="start")
 sheet = vs.Document()
-sheet += vs.HStack(vs.VStack(*lines, note, gap=8, align="start"), upright, gap=30, padding=10)
+sheet += vs.HStack(column, upright, gap=30, padding=10)
 sheet
 ```
 
@@ -64,11 +65,11 @@ take the same keywords as `doc.text`, and changing `doc.theme` restyles them all
 import vecscript as vs
 
 doc = vs.Document(320, 158, theme="paper", background=True)
-doc.title("Quarterly report", x=16, y=38)
-doc.heading("Revenue", level=2, x=16, y=74)
-doc.body("Up 12% on the last quarter.", x=16, y=98)
-doc.heading("Outlook", level=3, x=16, y=126)
-doc.body("Steady.", x=16, y=144)
+title = doc.title("Quarterly report", x=16, y=38)
+revenue = doc.heading("Revenue", level=2).below(title, gap=14, align="left")
+growth = doc.body("Up 12% on the last quarter.").below(revenue, gap=8, align="left")
+outlook = doc.heading("Outlook", level=3).below(growth, gap=14, align="left")
+doc.body("Steady.").below(outlook, gap=6, align="left")
 doc
 ```
 
@@ -174,13 +175,15 @@ character, for drawing behind or under single letters.
 
 Measurement, outlines and every export apply the font's pair kerning, as browsers do, so `AV` and `To`
 sit closer than their plain advances and measured widths match what a browser draws. The CSS property
-`font-kerning: none` (`font_kerning="none"` on any element) turns it off for the element and what it holds; `text_width`, `text_outline` and
-`layout_glyphs` take `font_kerning="none"`.
+`font-kerning: none` (`font_kerning="none"` on any element) turns it off for the element and what it holds;
+`text_width`, `text_outline` and `layout_glyphs` take `font_kerning="none"` too.
 
 ```python
 tight = vs.text("AVATAR", x=0, y=40, font_size=36)
 loose = vs.text("AVATAR", x=0, y=80, font_size=36, font_kerning="none")
-print(vs.ops.text_width("AVATAR", font_size=36) < vs.ops.text_width("AVATAR", font_size=36, font_kerning="none"))
+kerned = vs.ops.text_width("AVATAR", font_size=36)
+unkerned = vs.ops.text_width("AVATAR", font_size=36, font_kerning="none")
+print(kerned < unkerned)
 vs.show(tight, loose)
 ```
 
@@ -284,7 +287,7 @@ doc = vs.Document(240, 120)
 card = doc.rect(0, 0, 240, 120, rx=16, fill="#fef3c7")
 fox = doc.add(vs.fonts.emoji("🦊", size=72)).place(card.center, at="center")
 fox[0].set("fill", "#94a3b8")                     # recolor one layer
-label = doc.text("fox", font_size=14).place(fox.bottom_center + (0, 4), at="top_center")
+label = doc.text("fox", font_size=14).below(fox, gap=4)
 doc
 ```
 
@@ -327,7 +330,7 @@ outlines leave emoji out with a warning.
 ## Typography
 
 `font_family` takes names of installed fonts. For a family you ship with the drawing, or to measure and
-embed one, make an `vs.Typeface`: a font family made of faces (regular, bold, italic, condensed, or one
+embed one, make a `vs.Typeface`: a font family made of faces (regular, bold, italic, condensed, or one
 variable font covering a whole range). It works like a CSS `@font-face` family.
 
 ```python
@@ -339,8 +342,9 @@ sans = vs.Typeface("sans-serif")      # an installed family; generic names pick 
 # custom = vs.Typeface("Brand", {(400, "normal"): "brand.ttf", (700, "italic"): "brand-heavy.ttf"})
 
 doc = vs.Document(240, 60)
-doc.text("Regular", x=10, y=25, font_family=sans, font_size=18)
-doc.text("Bold italic", x=10, y=50, font=sans, font_size=18, font_weight="bold", font_style="italic")
+regular = doc.text("Regular", x=10, y=25, font_family=sans, font_size=18)
+bold = doc.text("Bold italic", font=sans, font_size=18, font_weight="bold", font_style="italic")
+bold.below(regular, gap=6, align="left")
 doc
 ```
 
@@ -383,12 +387,15 @@ import vecscript as vs
 
 family = "'Roboto Flex', Bahnschrift, 'Segoe UI Variable Text', sans-serif"
 doc = vs.Document(340, 100)
-doc.text("Regular", x=10, y=30, font_family=family, font_size=22)
-doc.text("Bold and narrow", x=10, y=60, font_family=family, font_size=22,
-         font_variation_settings={"wght": 700, "wdth": 80, "GRAD": 50})
-doc.text("Caption at its own optical size", x=10, y=85, font_family=family, font_size=9)
-doc.text("Caption with the default optical size", x=170, y=85, font_family=family, font_size=9,
-         font_optical_sizing="none")
+regular = doc.text("Regular", x=10, y=30, font_family=family, font_size=22)
+narrow = doc.text("Bold and narrow", font_family=family, font_size=22,
+                  font_variation_settings={"wght": 700, "wdth": 80, "GRAD": 50})
+narrow.below(regular, gap=6, align="left")
+auto = doc.text("Caption at its own optical size", font_family=family, font_size=9)
+auto.below(narrow, gap=6, align="left")
+fixed = doc.text("Caption with the default optical size", font_family=family, font_size=9,
+                 font_optical_sizing="none")
+fixed.right_of(auto, gap=12, align="baseline")
 doc
 ```
 
@@ -405,7 +412,11 @@ A face takes axis values too, for measuring before drawing. `face.axes` lists ea
 ```python
 sans = vs.Typeface("sans-serif")
 face = sans.face()
-narrow = face.at(axes={"wdth": face.axes["wdth"][0]}) if "wdth" in face.axes else face
+if "wdth" in face.axes:
+    narrowest = face.axes["wdth"][0]               # (minimum, default, maximum)
+    narrow = face.at(axes={"wdth": narrowest})
+else:
+    narrow = face                                  # this machine's sans-serif has no width axis
 narrow.measure("Total", font_size=18) <= face.measure("Total", font_size=18)
 ```
 
@@ -464,9 +475,10 @@ DejaVu Sans (see [the bundled font](#the-bundled-font)).
 
 ```python
 data = vs.Typeface("sans-serif").faces[0].data          # any .ttf/.otf path, folder or bytes
-[family] = vs.registry.font(data, name="Brand Sans")
+families = vs.registry.font(data, name="Brand Sans")    # the names registered
+family = families[0]
 print(vs.ops.text_width("Hello", font_family=family, font_size=32) > 0)
-outlined = vs.text("Hello", x=0, y=40, font_family=family, font_size=32).to_path()   # outlines: any viewer shows them
+outlined = vs.text("Hello", x=0, y=40, font_family=family, font_size=32).to_path()   # any viewer shows outlines
 vs.registry.font.unregister("Brand Sans")
 outlined
 ```

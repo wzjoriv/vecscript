@@ -501,7 +501,7 @@ connectors you can edit, not as a picture. Opening those files gives a drawing b
 
 <span class="n">doc</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">Document</span><span class="p">(</span><span class="mi">320</span><span class="p">,</span> <span class="mi">180</span><span class="p">)</span>
 <span class="n">card</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">rect</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">140</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="n">rx</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="s2">"teal"</span><span class="p">)</span>
-<span class="n">doc</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="s2">"Quarterly"</span><span class="p">,</span> <span class="n">font_size</span><span class="o">=</span><span class="mi">18</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="s2">"white"</span><span class="p">)</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="n">card</span><span class="o">.</span><span class="n">bbox</span><span class="o">.</span><span class="n">center</span><span class="p">)</span>
+<span class="n">doc</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="s2">"Quarterly"</span><span class="p">,</span> <span class="n">font_size</span><span class="o">=</span><span class="mi">18</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="s2">"white"</span><span class="p">)</span><span class="o">.</span><span class="n">place</span><span class="p">(</span><span class="n">card</span><span class="o">.</span><span class="n">center</span><span class="p">)</span>
 <span class="n">dot</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">circle</span><span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="s2">"gold"</span><span class="p">)</span><span class="o">.</span><span class="n">right_of</span><span class="p">(</span><span class="n">card</span><span class="p">,</span> <span class="n">gap</span><span class="o">=</span><span class="mi">60</span><span class="p">)</span>
 <span class="n">doc</span><span class="o">.</span><span class="n">line</span><span class="p">(</span><span class="n">card</span><span class="p">,</span> <span class="n">dot</span><span class="p">,</span> <span class="n">stroke</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span> <span class="n">marker_end</span><span class="o">=</span><span class="n">vs</span><span class="o">.</span><span class="n">markers</span><span class="o">.</span><span class="n">arrow</span><span class="p">())</span>   <span class="c1"># a connector glued to both</span>
 <span class="n">doc</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"figure.pptx"</span><span class="p">)</span>                  <span class="c1"># one slide</span>
@@ -555,7 +555,7 @@ paragraph’s alignment, line spacing, space before and after, indent level and 
 Runs keep their own font, size, color, bold and italics. A box set to shrink text on overflow uses
 the scale PowerPoint saved, or shrinks the text until it fits when none was saved; a box set to
 resize to its text grows to fit it.</p>
-<p>On the way out, an <code class="docutils literal notranslate"><span class="pre">vs.TextBlock</span></code> (and a text box read from a deck) becomes one editable PowerPoint
+<p>On the way out, a <code class="docutils literal notranslate"><span class="pre">vs.TextBlock</span></code> (and a text box read from a deck) becomes one editable PowerPoint
 text box with the same wrap, insets, anchor, autofit and paragraphs, so a deck read and written again
 keeps text you can edit and reflow in PowerPoint:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">vecscript</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">vs</span>
@@ -575,8 +575,8 @@ keeps text you can edit and reflow in PowerPoint:</p>
 <h2>Word<a class="headerlink" href="#word" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">.docx</span></code> gets the drawing as native Word shapes floating in one paragraph as tall as the drawing,
 with the same outlines, paints, text outlines, pictures, names, alt text and links as the PowerPoint
-export. A list of documents is not a Word format: save each drawing on its own. A drawing wider or taller than the page’s text area gets a page that fits it (landscape when
-it is wider than tall).</p>
+export. A drawing wider or taller than the page’s text area gets a page that fits it (landscape when it
+is wider than tall). Word takes one drawing per file: save a list of documents one by one.</p>
 <p>Reading a Word file gives paragraphs, headings (<code class="docutils literal notranslate"><span class="pre">Title</span></code>, <code class="docutils literal notranslate"><span class="pre">Heading</span> <span class="pre">1</span></code>-<code class="docutils literal notranslate"><span class="pre">6</span></code>), bulleted and numbered lists and line breaks laid out top to
 bottom like Markdown, with each run’s bold, italics, underline, strike-through, size, color and
 font as a styled <code class="docutils literal notranslate"><span class="pre">&lt;tspan&gt;</span></code>. Inline pictures and shapes take their place in the flow; floating ones
@@ -588,7 +588,7 @@ and shapes and pictures keep their turn, flips, clip, names and alt text.</p>
 </section>
 <section id="d-models">
 <span id="3d-models"></span><h2>3D models<a class="headerlink" href="#d-models" title="Link to this heading">¶</a></h2>
-<p>An <a class="reference internal" href="3d.html#models-on-the-page"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">vs.Model3D</span></code></span></a> becomes a 3D model in PowerPoint and Word: the reader turns it
+<p>A <a class="reference internal" href="3d.html#models-on-the-page"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">vs.Model3D</span></code></span></a> becomes a 3D model in PowerPoint and Word: the reader turns it
 with its handle and resizes it like one inserted there, and it looks as the drawing does until turned. The
 model goes in as a GLB part (the very bytes it was read from when it came from an unchanged GLB file) with
 the drawing as its picture, which programs without 3D models show. A painted background stays a shape behind

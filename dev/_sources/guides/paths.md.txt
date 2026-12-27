@@ -153,9 +153,13 @@ import numpy as np
 wave = vs.path(fill="none", stroke="black").move_to(0, 0)
 for x in range(10, 101, 10):
     wave.line_to(x, 0)
-wave.nodes = wave.nodes + np.column_stack([np.zeros(11), 5 * np.sin(np.arange(11))])
+lift = np.column_stack([np.zeros(11), 5 * np.sin(np.arange(11))])    # (11, 2): no x change, a sine in y
+wave.nodes = wave.nodes + lift
+
 rng = np.random.default_rng(0)
-poly = vs.polyline(np.column_stack([np.linspace(0, 100, 50), rng.random(50) * 10]), fill="none", stroke="black")
+xs = np.linspace(0, 100, 50)
+ys = rng.random(50) * 10
+poly = vs.polyline(np.column_stack([xs, ys]), fill="none", stroke="black")
 print(poly.points.shape)        # read-only
 vs.show(wave, poly)
 ```
@@ -171,10 +175,12 @@ swoosh = vs.path("M10 60 C40 10 80 10 110 60 L150 60", fill="none", stroke="#7c3
 swoosh[0].handle_out = (30, 8)        # pull the curve higher at the start
 swoosh[-1].x += 20                    # lengthen the tail
 tail = swoosh[1:].update(stroke="#f59e0b")   # the nodes from 1 on, as their own path
-handles = [vs.circle(*point, 3, fill="#7c3aed") for node in swoosh for point in (node.handle_in, node.handle_out)
-           if point is not None]
 sketch = vs.Document(190, 80)
-sketch += [swoosh, tail, *handles]
+sketch += [swoosh, tail]
+for node in swoosh:                   # a dot on every curve handle
+    for handle in (node.handle_in, node.handle_out):
+        if handle is not None:
+            sketch += vs.circle(handle, 3, fill="#7c3aed")
 sketch
 ```
 
@@ -183,7 +189,8 @@ sketch
 Shapes, text, groups and `<use>` all have outlines, so they combine:
 
 ```python
-a, b = vs.circle(0, 0, 30), vs.rect(0, -10, 60, 20)
+a = vs.circle(0, 0, 30)
+b = vs.rect(0, -10, 60, 20)
 union = a | b
 inter = a & b
 cut = a - b
@@ -192,12 +199,19 @@ logo = vs.rect(0, 0, 120, 50) - vs.text("SVG", x=10, y=40, font_size=40)
 many = a.union(b, vs.circle(40, 0, 10))      # n-ary, one skia operation
 
 operands = vs.group(a.update(fill="#ccc", opacity=0.7), b.update(fill="#999", opacity=0.7))
-results = [(operands, "a and b"), (union.update(fill="steelblue"), "a | b"), (inter.update(fill="tomato"), "a & b"),
-           (cut.update(fill="seagreen"), "a - b"), (either.update(fill="gold"), "a ^ b"),
-           (logo.update(fill="purple"), "rect - text"), (many.update(fill="teal"), "a.union(b, c)")]
-row = vs.Document()                          # the results side by side, each labelled underneath
-row += vs.Grid(*(shape for shape, _ in results), *(vs.text(label, font_size=11) for _, label in results),
-                columns=len(results), gap=(24, 8), padding=10, justify="center", align="center")
+results = {
+    "a and b": operands,
+    "a | b": union.update(fill="steelblue"),
+    "a & b": inter.update(fill="tomato"),
+    "a - b": cut.update(fill="seagreen"),
+    "a ^ b": either.update(fill="gold"),
+    "rect - text": logo.update(fill="purple"),
+    "a.union(b, c)": many.update(fill="teal"),
+}
+row = vs.Document()
+results_row = row.add(vs.HStack(gap=24, padding=10, align="end"))
+for label, shape in results.items():          # each result with its label underneath
+    results_row += vs.VStack(shape, vs.text(label, font_size=11), gap=8, align="center")
 row
 ```
 
@@ -214,17 +228,18 @@ fill the overlap; with `evenodd` the overlap becomes a hole. `|` computes the tr
 is the same under either rule:
 
 ```python
-a, b = vs.path("M0 0 H40 V40 H0 Z", fill="steelblue"), vs.path("M20 0 H60 V40 H20 Z", fill="tomato")
+a = vs.path("M0 0 H40 V40 H0 Z", fill="steelblue")
+b = vs.path("M20 0 H60 V40 H20 Z", fill="tomato")
 joined = a + b                                # two subpaths, overlap filled (nonzero)
 holed = (a + b).update(fill_rule="evenodd")   # overlap left empty
 merged = a | b                                # one outline, overlap filled under any rule
 print(joined.contains(28, 20), holed.contains(28, 20), merged.contains(28, 20))
 
-results = [shape.update(fill="seagreen") for shape in (joined, holed, merged)]
 operands = vs.Group(a.update(opacity=0.6), b.update(opacity=0.6))
 row = vs.Document(350, 50)
-row += vs.HStack(operands, *results, gap=30, padding=5)          # the operands, then the three results
-
+results = row.add(vs.HStack(operands, gap=30, padding=5))      # the operands, then the three results
+for shape in (joined, holed, merged):
+    results += shape.update(fill="seagreen")
 row
 ```
 
@@ -237,7 +252,8 @@ print(ring.at_length(10))
 print(ring.contains(50, 50), ring.contains(15, 50))
 print(ring.exact_bbox)
 marked = vs.Document(100, 100)               # the ring with the point 10 units along it marked
-marked += [ring.update(fill="steelblue"), vs.circle(*ring.at_length(10), 3, fill="tomato")]
+marked += ring.update(fill="steelblue")
+marked += vs.circle(ring.at_length(10), 3, fill="tomato")
 marked
 ```
 
@@ -254,8 +270,12 @@ first = wave.between(0, 20, by="length")      # or by distance
 ticks = vs.ops.distribute([vs.rect(-1, -4, 2, 8) for _ in range(9)], along=wave)   # turned to follow it
 
 board = vs.Document(100, 100)
-board += [wave, middle.update(stroke="crimson", stroke_width=6), *ticks, first.update(stroke="orange", stroke_width=6)]
-board += [vs.circle(x, y, 3, fill="gold", stroke="black") for x, y in points]
+board += wave
+board += middle.update(stroke="crimson", stroke_width=6)
+board += first.update(stroke="orange", stroke_width=6)
+board += ticks
+for point in points:
+    board += vs.circle(point, 3, fill="gold", stroke="black")
 board
 ```
 
@@ -289,8 +309,8 @@ def width(t):
 
 
 ribbon = spine.taper(width)                                     # widest in the middle
-rails = [spine.offset(side, join="round").update(stroke="#94a3b8", stroke_dasharray="4 3")
-         for side in (22, -22)]                                 # parallel curves on either side
+left_rail = spine.offset(22, join="round")                      # parallel curves on either side
+right_rail = spine.offset(-22, join="round")
 stripes = []
 for step in range(1, 12):
     frame = spine.frame_at(step / 12)                           # point, tangent, normal, angle
@@ -300,7 +320,11 @@ arrow = vs.polygon([(-6, -6), (8, 0), (-6, 6)], fill="#0f766e").place_along(spin
 label = vs.text("downstream", font_size=12, fill="#334155").place_along(spine, 0.25, at="bottom_center", offset=26)
 
 river = vs.Document(320, 180)
-river += [*rails, ribbon, *stripes, arrow, label]
+for rail in (left_rail, right_rail):
+    river += rail.update(stroke="#94a3b8", stroke_dasharray="4 3")
+river += ribbon
+river += stripes
+river += [arrow, label]
 vs.show(spine, river)
 ```
 
@@ -317,10 +341,11 @@ grows the whole drawing with a positive distance. `holes=False` keeps only the o
 draw the white border and the cut line of a die-cut sticker:
 
 ```python
-face = vs.group(vs.circle(0, 0, 40, fill="#f59e0b"),
-                 vs.path("M-16 10 Q0 26 16 10", fill="none", stroke="#422006", stroke_width=6,
-                          stroke_linecap="round"),
-                 vs.circle(-14, -10, 6, fill="#422006"), vs.circle(14, -10, 6, fill="#422006"))
+head = vs.circle(0, 0, 40, fill="#f59e0b")
+smile = vs.path("M-16 10 Q0 26 16 10", fill="none", stroke="#422006", stroke_width=6, stroke_linecap="round")
+left_eye = vs.circle(-14, -10, 6, fill="#422006")
+right_eye = vs.circle(14, -10, 6, fill="#422006")
+face = vs.group(head, smile, left_eye, right_eye)
 outline = face.silhouette(holes=False)
 border = outline.offset(10, join="round").update(fill="white")          # the white edge around the art
 cut = outline.offset(14, join="round").update(fill="none", stroke="magenta")   # where the blade runs
@@ -339,14 +364,20 @@ quadratics with `fillet="quad"`) on any shape; fillets shrink when the sides are
 ```python
 tri = vs.polygon([(0, 0), (60, 0), (0, 40)], fill="gold", stroke="black")
 print([(c.index, round(c.angle.degrees)) for c in tri.corners()])
-soft = tri.round_corners(6)                                  # every corner
-blunt = tri.round_corners(6, where=lambda c: c.angle > vs.deg(120))  # only the sharpest
-one = tri.round_corners(4, where=1, fillet="quad")          # a single vertex
 
-shapes = [shape.update(stroke="black") for shape in (tri, soft, blunt, one)]
-labels = [vs.text(label, font_size=12) for label in ("tri", "soft", "blunt", "one")]
-row = vs.Document(340, 90)                                   # the four side by side, labels underneath
-row += vs.Grid(*shapes, *labels, columns=4, gap=(24, 6), padding=10, justify="center")
+
+def sharpest(corner):
+    return corner.angle > vs.deg(120)
+
+
+soft = tri.round_corners(6)                                  # every corner
+blunt = tri.round_corners(6, where=sharpest)                 # only the sharpest
+one = tri.round_corners(4, where=1, fillet="quad")           # a single vertex
+
+row = vs.Document(340, 90)
+shapes = row.add(vs.HStack(gap=24, padding=10, align="end"))
+for label, shape in {"tri": tri, "soft": soft, "blunt": blunt, "one": one}.items():
+    shapes += vs.VStack(shape.update(stroke="black"), vs.text(label, font_size=12), gap=6, align="center")
 row
 ```
 
@@ -366,7 +397,8 @@ shore = [(x * 20, 60 + 14 * math.sin(x * 1.3)) for x in range(13)]
 line = vs.polyline(shore, fill="none", stroke="#94a3b8")
 curve = line.smooth().update(stroke="#0f766e", stroke_width=2)
 tight = line.smooth(tension=0.6).update(stroke="#ea580c")
-land = vs.polygon([(0, 0), (240, 0), *reversed(shore)]).smooth(keep=[0, 1, 2, len(shore) + 1])
+coast = [(0, 0), (240, 0)] + shore[::-1]                 # the top corners, then the shore back west
+land = vs.polygon(coast).smooth(keep=[0, 1, 2, len(coast) - 1])
 blob = vs.polygon([(300, 20), (370, 40), (350, 100), (290, 90)]).smooth().update(fill="#fde68a")
 
 doc = vs.Document(400, 120)
@@ -392,20 +424,19 @@ as it looks here:
 - `smooth(tension, keep=)` curves it through its vertices (see [Smooth curves through points](#smooth-curves-through-points)).
 - `round_corners(radius, where=, fillet=)` rounds its sharp corners (see [Corners](#corners)).
 
-Five more redraw the outline in another line style, each a preset, an `vs.ops` function and, but for
-`wiggle` (an animation is called that), an element method: `el.path_effect.wiggle(wavelength, amplitude)` swings it into a smooth wave and `zigzag(wavelength, amplitude)`
-into straight zigzags; `scallop(size, inward=)` turns it into a row of half-circle bumps (a cloud, a stamp's
+Five more redraw the outline in another line style. Each is a preset and a `vs.ops` function, and all but
+`wiggle` (an animation has that name) are element methods too. `el.path_effect.wiggle(wavelength, amplitude)`
+swings the outline into a smooth wave and `zigzag(wavelength, amplitude)` into straight zigzags; `scallop(size, inward=)` turns it into a row of half-circle bumps (a cloud, a stamp's
 edge); `sketch(passes, deviation, seed=)` draws it over a few times by an unsteady hand; and
 `dotted(spacing, radius)` puts round dots along it, filled with the stroke paint. A closed outline takes a
 whole number of waves, scallops or dots, so the pattern meets itself:
 
 ```python
-names = ["wiggle", "zigzag", "scallop", "sketch", "dotted"]
-cards = [vs.rect(0, 0, 64, 50, fill="#e0f2fe", stroke="#0369a1", stroke_width=2).path_effect(name)
-         for name in names]
 sheet = vs.Document()
-sheet += vs.Grid(*cards, *(vs.text(name, font_size=11) for name in names), columns=5, gap=(18, 6), padding=10,
-                  justify="center")
+cards = sheet.add(vs.HStack(gap=18, padding=10))
+for name in ["wiggle", "zigzag", "scallop", "sketch", "dotted"]:
+    card = vs.rect(0, 0, 64, 50, fill="#e0f2fe", stroke="#0369a1", stroke_width=2).path_effect(name)
+    cards += vs.VStack(card, vs.text(name, font_size=11), gap=6, align="center")
 sheet
 ```
 
