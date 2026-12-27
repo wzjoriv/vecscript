@@ -16,6 +16,7 @@ from .._live import (
     DISCONNECTS,
     VERSION_POLL_MS,
     ExclusiveServer,
+    VersionFeed,
     controls_form,
     readouts,
     render_page,
@@ -41,8 +42,10 @@ class Panel:
 class ShowServer:
     """Serve the live page at ``http://127.0.0.1:<port>`` with the pictures pushed to it, newest selected.
 
-    The page asks for ``/version`` a few times a second and fetches ``/state`` when it changes, so a tab
-    left open by an earlier run picks up a new process on the same port. Each :meth:`push` adds a picture to
+    The page keeps an event stream (``/events``) open that sends the version as soon as it changes, and
+    fetches ``/state`` then with the pictures it lacks only; its stream reconnects within a moment when
+    the server goes away, so a tab left open by an earlier run picks up a new process on the same port.
+    A browser without event streams polls ``/version`` instead. Each :meth:`push` adds a picture to
     the history strip. A picture may bring a :class:`Panel` of controls of its own: the page shows the panel
     of the picture selected, and an edit redraws that picture only. Only the newest
     :data:`LIVE_PANELS <vecscript.tools.show._constants.LIVE_PANELS>` panels stay live; older pictures remain as they were drawn.
@@ -60,13 +63,17 @@ class ShowServer:
 
     def __init__(self, port: int) -> None:
         self.version = time.time_ns() // MILLISECONDS
+        self.session = self.version
         self.views: list[dict[str, str]] = []
+        self.changed: dict[str, int] = {}
+        """The version at which each picture was last drawn, so a page fetches only those it has not seen."""
         self.panels: dict[str, Panel] = {}
         self.fetched = -1
         self.seen = threading.Event()
         self._count = 0
         self._quiet = False
         self._lock = threading.RLock()
+        self.feed = VersionFeed(lambda: self.version)
         self.server = ExclusiveServer(("127.0.0.1", port), self._handler())
         self._thread: threading.Thread | None = None
 
@@ -83,6 +90,7 @@ class ShowServer:
 
     def close(self) -> None:
         """Stop serving."""
+        self.feed.close()
         if self._thread is not None:
             self.server.shutdown()
         self.server.server_close()
@@ -105,14 +113,22 @@ class ShowServer:
                 if panel is not None:
                     self.panels[key] = panel
                 self._trim()
-            if not self._quiet:
-                self.version += 1
             assert key is not None
+            self.changed[key] = self.version + 1
+            if not self._quiet:
+                self._bump()
             return key
+
+    def _bump(self) -> None:
+        self.version += 1
+        self.feed.notify()
 
     def _trim(self) -> None:
         """Forget the panels of pictures that left the history, and the callbacks of those beyond the live few."""
         names = [view["name"] for view in self.views]
+        for name in list(self.changed):
+            if name not in names:
+                del self.changed[name]
         for name in list(self.panels):
             if name not in names:
                 del self.panels[name]
@@ -126,7 +142,7 @@ class ShowServer:
             panel = self.panels.get(key)
             if panel is not None:
                 panel.values.update(values)
-                self.version += 1
+                self._bump()
 
     def fail(self, key: str, message: str | None) -> None:
         """Show *message* under picture *key*, or clear it."""
@@ -163,16 +179,21 @@ class ShowServer:
                 self._quiet = False
             return 200, self.state(ms=round((time.perf_counter() - start) * MILLISECONDS), only=key)
 
-    def state(self, *, form: bool = False, ms: int = 0, only: str | None = None) -> dict[str, Any]:
+    def state(self, *, form: bool = False, ms: int = 0, only: str | None = None,
+              since: int | None = None) -> dict[str, Any]:
         """What the page shows, as JSON; with *form* the controls of each picture as well.
 
-        With *only*, just the picture of that key is listed (the answer to an edit).
+        With *only*, just the picture of that key is listed (the answer to an edit). With *since*, a version
+        of this server the page holds, pictures drawn no later than that come without their ``svg``: the page
+        has them already.
         """
         with self._lock:
             views = []
             for view in self.views:
                 if only is not None and view["name"] != only:
                     continue
+                if since is not None and self.changed.get(view["name"], since + 1) <= since:
+                    view = {"name": view["name"]}
                 panel = self.panels.get(view["name"])
                 shown = {**view, "error": panel.error if panel else "",
                          "readouts": readouts(panel.controls, panel.values) if panel else {}}
@@ -181,7 +202,7 @@ class ShowServer:
                                      if panel else "")
                 views.append(shown)
             return {"version": self.version, "views": views, "partial": only is not None, "error": "", "ms": ms,
-                    "follow": True}
+                    "follow": True, "session": self.session}
 
     def page(self) -> str:
         """The whole page, with the current state inside it."""
@@ -189,6 +210,15 @@ class ShowServer:
         return render_page(
             title=TITLE, layout="auto", fit="contain", backdrop="checker", backdrop_style="",
             build_hidden=" hidden", panel_hidden=" hidden", state=json.dumps(state).replace("</", "<\\/"))
+
+    def _since(self, query: Mapping[str, list[str]]) -> int | None:
+        """The version the page asking holds, when it came from this server; None for any other."""
+        try:
+            if int(query["session"][0]) == self.session:
+                return int(query["since"][0])
+        except (KeyError, ValueError):
+            pass
+        return None
 
     def _fetched(self, version: int) -> None:
         self.fetched = max(self.fetched, version)
@@ -220,11 +250,15 @@ class ShowServer:
                 self.wfile.write(data)
 
             def do_GET(self) -> None:
-                if self.path == "/version":
+                url = urlsplit(self.path)
+                if url.path == "/events":
+                    live.seen.set()
+                    live.feed.stream(self)
+                elif url.path == "/version":
                     live.seen.set()
                     self._send(200, "text/plain", str(live.version))
-                elif self.path == "/state":
-                    answer = live.state(form=True)
+                elif url.path == "/state":
+                    answer = live.state(form=True, since=live._since(parse_qs(url.query)))
                     live._fetched(answer["version"])
                     self._send(200, "application/json", json.dumps(answer))
                 else:

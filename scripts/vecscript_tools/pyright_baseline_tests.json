@@ -601,8 +601,7 @@
   "reportOptionalMemberAccess": 1
  },
  "tests/tools/show/test_show.py": {
-  "reportAttributeAccessIssue": 1,
-  "reportOptionalMemberAccess": 34
+  "reportAttributeAccessIssue": 1
  },
  "tests/tools/widgets/test_controls.py": {
   "reportArgumentType": 3,
