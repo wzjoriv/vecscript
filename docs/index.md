@@ -9,10 +9,11 @@ PDF, TikZ, DXF, G-code, Excalidraw, icons and more.
 import vecscript as vs
 
 doc = vs.Document()
-doc.rect(0, 0, 160, 60, rx=12, fill=vs.LinearGradient.horizontal("gold", "tomato"))
-title = doc.text("vecscript", x=88, y=36, font_size=18, text_anchor="middle")
+badge = doc.rect(0, 0, 160, 60, rx=12, fill=vs.LinearGradient.horizontal("gold", "tomato"))
+star = doc.add(vs.paths.star(10, fill="navy")).align(badge, "center_left", offset=(20, 0))
+star.rotate(15)
+title = doc.text("vecscript", font_size=18).align(badge, "center_right", offset=(-24, 0))
 title[3:].fill = "navy"
-doc += vs.paths.star(0, 0, 10, fill="navy").place(30, 30).rotate(15)
 doc.save("badge.png", scale=3)
 doc
 ```
