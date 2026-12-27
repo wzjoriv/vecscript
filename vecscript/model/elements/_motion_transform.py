@@ -8,7 +8,6 @@ import math
 from typing import TYPE_CHECKING, Any
 
 from ..._internal._boxes import measured_box
-from ..._internal._sides import preset_side
 from ..._internal._constants import (
     BOUNCE_HEIGHT,
     BOUNCE_TIMES,
@@ -24,6 +23,7 @@ from ..._internal._constants import (
 )
 from ..._internal._numbers import format_number
 from ..._internal._page import split_length
+from ..._internal._sides import preset_side
 from ..theme.theme import motion_defaults
 from .animation import AnimateTransform
 

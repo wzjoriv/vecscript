@@ -10,8 +10,8 @@ from ...._internal._frames import take_points
 from ...._internal._pathbuilder import PathBuilder
 from ...._internal._points import split_point
 from ...attributes.descriptors import LengthAttr
-from ...units.lengths import Length
 from ...pathdata.data import BBox, PathData
+from ...units.lengths import Length
 from ._base import UNSET, Shape, require_sizes, user_units
 from ._rectbuild import RectConstructors
 
