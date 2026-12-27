@@ -1,20 +1,19 @@
 <!--
-  The live preview page, served by `vecscript show` and `vecscript project`.
+  The live preview page, served by `vecscript preview` and the show() tab.
 
   Places filled in when the page is served (see _live/_page.py, render_page):
     {{ title }}          page title, already HTML-escaped
     {{ style }}          the contents of page.css
     {{ script }}         the contents of page.js
-    {{ layout }}         "auto" or "right": where the controls panel sits (class layout-...)
-    {{ fit }}            "contain" or "actual": how the drawing is sized (class fit-...)
+    {{ layout }}         "auto", "right" or "bottom": where the inspector sits (class layout-...)
+    {{ fit }}            "contain" or "actual": how the drawing is sized at first (class fit-...)
     {{ backdrop }}       "checker", "light", "dark" or "custom": the canvas backdrop (class backdrop-...)
     {{ backdrop_style }} a ready-made style attribute (with a leading space) for a custom backdrop, or empty
-    {{ build_hidden }}   " hidden" to hide the Export button, or empty
-    {{ panel_hidden }}   " hidden" to hide the controls panel, or empty
-    {{ state }}          the page's first state as JSON; page.js reads it, and builds the controls from it
+    {{ panel_hidden }}   " hidden" to hide the inspector until a tab with controls is shown, or empty
+    {{ state }}          the page's first state as JSON; page.js reads it, and builds the tabs and controls from it
 
   Comments and layout are removed when the file is loaded, so write it for people.
-  Keep an attribute that is followed by a place on the same line, as in id='x'{{ build_hidden }}.
+  Keep an attribute that is followed by a place on the same line, as in id='x'{{ panel_hidden }}.
 -->
 <!doctype html>
 <html lang='en'>
@@ -23,27 +22,41 @@
 <title>{{ title }}</title>
 <style>{{ style }}</style>
 
-<!-- Top bar: title, one tab per page or scene, export button -->
-<header>
-  <h1>{{ title }}</h1>
-  <nav id='vecscript-tabs' role='tablist' aria-label='Pages and scenes'></nav>
-  <button type='button' id='vecscript-build'{{ build_hidden }}
-    title='Write the output files into the output folder'>
-    Export
-  </button>
+<!-- Tab bar: the title, then one document tab per page, scene or picture -->
+<header class='tabbar'>
+  <span class='brand' title='{{ title }}'>{{ title }}</span>
+  <nav id='vecscript-tabs' class='tabs' role='tablist' aria-label='Documents'></nav>
 </header>
 
-<main class='layout-{{ layout }}'>
-  <!-- The drawing, a status line and the error text (hidden until there is an error) -->
+<main class='workspace layout-{{ layout }}'>
+  <!-- The drawing on its backdrop, and the error text (hidden until there is an error) -->
   <section class='stage' aria-label='Drawing'>
     <div id='vecscript-canvas' class='canvas fit-{{ fit }} backdrop-{{ backdrop }}'{{ backdrop_style }}></div>
-    <p id='vecscript-status' class='status' role='status' aria-live='polite'></p>
     <pre id='vecscript-error' class='error' role='alert' hidden></pre>
   </section>
 
-  <!-- The controls of the shown tab (page.js fills it: one group per tab, built in _form.py) -->
-  <aside id='vecscript-panel' class='panel' aria-label='Controls'{{ panel_hidden }}></aside>
+  <!-- The inspector: the controls of the shown tab (page.js fills the body: one group per tab, built in _form.py) -->
+  <aside id='vecscript-panel' class='panel' aria-labelledby='vecscript-inspector'{{ panel_hidden }}>
+    <div class='panel-head'>
+      <h2 id='vecscript-inspector'>Controls</h2>
+      <span id='vecscript-subject' class='subject'></span>
+      <button type='button' id='vecscript-collapse' class='icon' aria-expanded='true'
+        aria-controls='vecscript-groups' aria-label='Hide the controls' title='Hide the controls'>
+        <svg viewBox='0 0 16 16' width='16' height='16' aria-hidden='true'><path d='M6 3l5 5-5 5'/></svg>
+      </button>
+    </div>
+    <div id='vecscript-groups' class='panel-body'></div>
+  </aside>
 </main>
+
+<!-- Status bar: connection, last render, picture size, zoom -->
+<footer class='statusbar'>
+  <span id='vecscript-link' class='link' data-state='connecting'>Connecting</span>
+  <p id='vecscript-status' class='status' role='status' aria-live='polite'></p>
+  <span id='vecscript-size' class='size'></span>
+  <button type='button' id='vecscript-zoom' class='zoom' aria-pressed='false'
+    title='Switch between fitting the window and actual size (Z)'>Fit</button>
+</footer>
 
 <!-- First state, then the script that uses it -->
 <script id='vecscript-state' type='application/json'>{{ state }}</script>

@@ -23,7 +23,7 @@ from ..widgets import (
     ThemeKey,
     Toggle,
 )
-from ._constants import OPTION_CHARACTER, OPTION_PADDING
+from ._constants import FORM_SECTIONS, OPTION_CHARACTER, OPTION_PADDING
 
 __all__ = ["controls_form", "readouts"]
 
@@ -102,17 +102,22 @@ def readouts(controls: Mapping[str, Control], values: Mapping[str, Any]) -> dict
 def controls_form(controls: Mapping[str, Control], values: Mapping[str, Any], scope: str = "") -> str:
     """The controls as a form starting at *values*, one labeled group per control; empty without controls.
 
-    *scope* is put before each control's element ids, so forms of several tabs can share a page.
+    *scope* is put before each control's element ids, so forms of several tabs can share a page. When the
+    controls mix parameters and :class:`ThemeKey` controls, the theme keys come last under a heading of their own.
     """
     if not controls:
         return ""
     shown = readouts(controls, values)
-    fields = []
+    parameters, theme = [], []
     for name, control in controls.items():
         ident = f"{scope}{name}"
         kind, inputs = _input(ident, control, values.get(name, control.initial))
-        fields.append(f"<div class='field' role='group'{_attributes(data_name=name, data_kind=kind)}{_labeled(ident)}>"
-                      f"<div class='head'><span class='name'{_attributes(id=f'label-{ident}')}>"
-                      f"{html.escape(control.label or name)}</span><output>{html.escape(shown[name])}</output></div>"
-                      f"{inputs}</div>")
-    return f"<form class='vecscript-controls'>{''.join(fields)}</form>"
+        (theme if isinstance(control, ThemeKey) else parameters).append(
+            f"<div class='field' role='group'{_attributes(data_name=name, data_kind=kind)}{_labeled(ident)}>"
+            f"<div class='head'><span class='name'{_attributes(id=f'label-{ident}')}>"
+            f"{html.escape(control.label or name)}</span><output>{html.escape(shown[name])}</output></div>"
+            f"{inputs}</div>")
+    if parameters and theme:
+        parameters.insert(0, f"<h3 class='section'>{FORM_SECTIONS[0]}</h3>")
+        theme.insert(0, f"<h3 class='section'>{FORM_SECTIONS[1]}</h3>")
+    return f"<form class='vecscript-controls'>{''.join(parameters + theme)}</form>"

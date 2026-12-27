@@ -25,7 +25,7 @@ def render_page(**fields: Any) -> str:
     ----------
     **fields
         The values for the placeholders of ``page.html`` other than ``style`` and ``script``: ``title``,
-        ``layout``, ``fit``, ``backdrop``, ``backdrop_style``, ``build_hidden``, ``panel_hidden`` and ``state``.
+        ``layout``, ``fit``, ``backdrop``, ``backdrop_style``, ``panel_hidden`` and ``state``.
 
     Returns
     -------

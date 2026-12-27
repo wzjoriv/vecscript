@@ -120,6 +120,16 @@ def test_forms_show_the_inner_input() -> None:
     with BRAND:
         form = controls_form({"hue": ThemeKey("brand.hue", Slider(0, 360)).titled("hue")}, {})
     assert "type='range'" in form and "value='40.0'" in form.replace('"', "'")
+    assert "class='section'" not in form
+
+
+def test_forms_put_theme_keys_under_their_own_heading() -> None:
+    from vecscript.tools._live._form import controls_form
+
+    with BRAND:
+        form = controls_form({"hue": ThemeKey("brand.hue", Slider(0, 360)), "size": Slider(1, 9)}, {})
+    assert form.index(">Parameters<") < form.index('data-name="size"') < form.index(">Theme<") \
+        < form.index('data-name="hue"')
 
 
 def test_palette_computed_from_a_key_follows_the_control() -> None:

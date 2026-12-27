@@ -34,7 +34,7 @@ EXIT_SECONDS: Final = 5.0
 """How long a finishing script waits for its tab to fetch the last picture."""
 WAIT_STEP: Final = 0.05
 HISTORY: Final = 30
-"""Pictures kept in the tab's history strip."""
+"""Pictures kept in the tab's history, one document tab each."""
 LIVE_PANELS: Final = 8
 """Newest pictures that keep their controls working; older ones stay as pictures, their controls dropped."""
 GAP: Final = 16
