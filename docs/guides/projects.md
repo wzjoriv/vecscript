@@ -104,7 +104,7 @@ The entry object in `vecscript.toml` decides what gets drawn:
 |---|---|
 | A function taking a `Document` | One page: `output/<name>.<ext>` per format |
 | A list of such functions | One page each: one PDF or PowerPoint file, numbered files (`<name>-1.svg`) for other formats |
-| A dict of such functions | One page each, named by its key: `<name>-<key>.svg`; a page function may return a document of its own size |
+| A dict of such functions | One page each, named by its key: `<name>-<key>.svg`; a page function may return a document of its own size, and a `Scene` class in the dict is named by its key too |
 | A `vs.FontBuilder` in a dict | The font in each font format listed (`otf`, `ttf`, `woff`, `woff2`): `<name>-<key>.otf`; other formats write its cheatsheet as a page |
 | A `Scene` class (or a list) | GIF frames rendered in Python (no ffmpeg), animated SVG and PowerPoint with `step` and per-frame animations baked into SMIL, `mp4`/`webm`/`mov` through a video backend (the output option `encoder` picks one) |
 
@@ -116,7 +116,10 @@ app icons, colored from the theme's `primary` and `background`.
 ### Outputs per page
 
 An `[outputs.pages.<pattern>]` table gives the pages whose names match `<pattern>` (their keys in a dict
-entry, or their numbers from 1 in a list; `*` and `?` are wildcards) formats and options of their own:
+entry, or their numbers from 1 in a list; `*` and `?` are wildcards) formats and options of their own; a
+scene goes by its key in the dict, or by its class name. `formats` replaces `[outputs] formats` for those
+pages, each format table is laid over the one in `[outputs]` key by key, and every matching table applies,
+in the order of the file:
 
 ```toml
 [project]

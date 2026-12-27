@@ -308,8 +308,12 @@ def scene_views(config: ProjectConfig, items: Sequence[Item], theme: Theme | Non
     return views
 
 
-def _scene_items(items: Sequence[Item]) -> list[Item]:
-    return [item for item in items if isinstance(item, Scene) or isinstance(item, type) and issubclass(item, Scene)]
+def _scene_items(items: Sequence[Item]) -> list[Scene | type[Scene]]:
+    found: list[Scene | type[Scene]] = []
+    for item in items:
+        if isinstance(item, Scene) or isinstance(item, type) and issubclass(item, Scene):
+            found.append(item)
+    return found
 
 
 def write_outputs(config: ProjectConfig, items: Sequence[Item], theme: Theme | None,
@@ -364,17 +368,25 @@ def _write_format(config: ProjectConfig, items: Sequence[Item], format: str, fol
     if format in FONT_FORMATS:
         return written
     options = dict(config.options.get(format, {}))
-    scenes = _scenes(items, values)
+    every = _scene_items(items)
+    scenes = _scenes([item for item in every if _takes(config, _scene_name(item), format)], values)
     extension = _extension(format)
-    with expecting(options.pop(EXPECTED_LOSSES, ())):
-        if scenes and options.get("deck") and _multipage(format):
+    if scenes and options.get("deck") and _multipage(format):
+        with expecting(options.pop(EXPECTED_LOSSES, ())):
             written.append(_write_deck(scenes, folder / f"{config.name}{extension}", format, options))
-            return written
-        options = {key: value for key, value in options.items() if key != "deck"}
-        for scene in scenes:
-            stem = _scene_stem(config, scene, len(scenes), len(pages))
-            written.append(_write_scene(scene, folder / f"{stem}{extension}", format, options))
+        return written
+    for scene in scenes:
+        own = {key: value for key, value in config.page_outputs(scene.name)[1].get(format, {}).items() if key != "deck"}
+        stem = _scene_stem(config, scene, len(every), len(pages))
+        with expecting(own.pop(EXPECTED_LOSSES, ())):
+            written.append(_write_scene(scene, folder / f"{stem}{extension}", format, own))
     return written
+
+
+def _takes(config: ProjectConfig, name: str, format: str) -> bool:
+    """Whether the page or scene *name* is written in *format*, by its ``[outputs.pages]`` tables."""
+    formats = config.page_outputs(name)[0]
+    return formats is None or format in formats
 
 
 def _page_keys(items: Sequence[Item]) -> list[str]:

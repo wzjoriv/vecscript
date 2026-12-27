@@ -33,6 +33,7 @@ from ..._internal._constants import (
 )
 from ..._internal._numbers import format_number
 from ..._internal._page import split_length
+from ..._internal._sides import preset_side
 from ..theme.theme import motion_defaults
 from ._motion_transform import TransformPresets, _deferred, timing
 from .animation import AnimateTransform
@@ -249,6 +250,7 @@ class AccentPresets(TransformPresets):
         >>> [child.get("from") for child in card.children]
         ['0 10', 0]
         """
+        preset_side("drift_in", side, SIDES)
         motion = self._motion()
         motion.slide_in(side, duration, distance=distance, begin=begin, freeze=freeze, ease=ease)
         return motion.fade_in(duration, begin=begin, freeze=freeze, ease=ease)
@@ -281,6 +283,7 @@ class AccentPresets(TransformPresets):
         ['0 -10', 0]
         """
         motion = self._motion()
+        preset_side("drift_out", side, SIDES)
         motion.slide_out(side, duration, distance=distance, begin=begin, freeze=freeze, ease=ease)
         return motion.fade_out(duration, begin=begin, freeze=freeze, ease=ease)
 
@@ -313,7 +316,7 @@ class AccentPresets(TransformPresets):
         '50 0'
         """
         duration, ease = motion_defaults(self.element, duration, ease)
-        dx, dy = SIDES[side]
+        dx, dy = SIDES[preset_side("slide_out", side, SIDES)]
         far, late = split_length(distance, self.element)
         return self._transform("translate", "0 0", f"{dx * far:g} {dy * far:g}", duration, begin, repeat, freeze,
                                ease, {"to": [[(dx * far, dx * late), (dy * far, dy * late)]]})

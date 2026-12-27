@@ -26,7 +26,7 @@ from ._control import Control
 from ._draw import draw, morph
 from ._infer import accepts, controls_of, is_color
 from ._numbers import NumberInput, RangeSlider, Slider
-from ._theme_key import ThemeKey
+from ._theme_key import ThemeKey, theme_held
 
 if TYPE_CHECKING:
     from ...types import EaseLike, PathLike, Renderer, VideoBackendLike
@@ -119,7 +119,8 @@ class Sweep(Scene):
         self.ease = Ease(ease) if ease is not None else None
         self.fps, self.duration = fps or DEFAULT_FPS, duration  # type: ignore[misc]
         self._last: list[Any] | None = None
-        first = draw(function, self.values_at(0.0))
+        self._theme = theme_held(controls_of(function, infer=False))
+        first = self._draw(self.values_at(0.0))
         self._sized = first.root.get("viewBox") is not None
         if not self._sized:
             self._frame(first, self._bounds(first))
@@ -156,13 +157,17 @@ class Sweep(Scene):
         boxes = [first.content_bbox()]
         for index in range(1, BOUNDS_SAMPLES):
             seconds = self.duration * index / (BOUNDS_SAMPLES - 1)
-            boxes.append(draw(self.function, self.values_at(seconds)).content_bbox())
+            boxes.append(self._draw(self.values_at(seconds)).content_bbox())
         found = [box for box in boxes if not box.empty]
         if not found:
             return None
         left, top = min(box.x for box in found), min(box.y for box in found)
         right, bottom = max(box.x + box.width for box in found), max(box.y + box.height for box in found)
         return BBox(left, top, right - left, bottom - top)
+
+    def _draw(self, values: Mapping[str, Any]) -> Any:
+        with self._theme:
+            return draw(self.function, values)
 
     @staticmethod
     def _frame(document: Any, box: BBox | None) -> None:
@@ -192,7 +197,7 @@ class Sweep(Scene):
         if key == self._last:
             return
         self._last = key
-        drawn = draw(self.function, values).root
+        drawn = self._draw(values).root
         settle(drawn)
         morph(self.document.root, drawn, attributes=self._sized)
 

@@ -17,7 +17,7 @@ from ._constants import DEBOUNCE_SECONDS, HEADLESS_NOTE, RENDER_CACHE
 from ._control import Control
 from ._draw import arguments, draw
 from ._infer import controls_of
-from ._theme_key import ThemeKey
+from ._theme_key import ThemeKey, theme_held
 
 if TYPE_CHECKING:
     from ...types import PathLike
@@ -116,6 +116,7 @@ class Interactive:
         self._timer: threading.Timer | None = None
         self._lock = threading.Lock()
         self._cell = _cell()
+        self._theme = theme_held(self.controls)
         backend.panel(self.controls, dict(self._values), self._changed)
         self.redraw()
 
@@ -242,7 +243,8 @@ class Interactive:
             entry = self._cache.get(key) if self._caching else None
             if entry is None:
                 try:
-                    document = draw(self.function, arguments(self.controls, self._values))
+                    with self._theme:
+                        document = draw(self.function, arguments(self.controls, self._values))
                     entry = (document, document._repr_svg_())
                 except Exception:
                     self.error = traceback.format_exc()
