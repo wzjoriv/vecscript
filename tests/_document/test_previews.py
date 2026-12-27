@@ -262,8 +262,9 @@ def test_palette_mapping_access_still_works():
     assert "background" in palette._repr_svg_()
 
 
-def test_png_preview():
-    assert vs.Ease("ease-out")._repr_png_().startswith(b"\x89PNG")
+def test_value_previews_display_as_svg():
+    bundle = vs.Ease("ease-out")._repr_mimebundle_()
+    assert bundle["image/svg+xml"].startswith("<svg") and "image/png" not in bundle
 
 
 def test_font_registry_sheet_samples_each_registered_family():

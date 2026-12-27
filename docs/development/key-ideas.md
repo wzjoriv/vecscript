@@ -45,7 +45,8 @@ module setting, so concurrent code cannot change another's drawings. Theme files
 
 **Everything previews.** Every public object that can be shown has a picture (`_repr_svg_`,
 `_repr_png_`, or `__vecscript__` returning a drawing), so notebooks, `vs.show` and the docs display it
-without extra code.
+without extra code. A notebook display serializes the drawing once (`_repr_mimebundle_`: SVG plus its
+inline HTML copy) and adds a PNG only when GitHub's preview would lose part of the SVG.
 
 **Pay only for what you use.** `import vecscript` loads the core model; numpy, text shaping, animation,
 math, 3D, charts and the raster backend load on first use. Optional features live behind extras.

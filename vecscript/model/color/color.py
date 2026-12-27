@@ -299,9 +299,9 @@ class Color(ColorConstructors, ColorMath, ColorText, ColorBlending, ColorAdjustm
         """The swatch in a notebook; a color array shows as text (its ``repr``)."""
         return None if self._channels.ndim != 1 else super()._repr_svg_()
 
-    def _repr_png_(self) -> bytes | None:
-        """The swatch as PNG; None for a color array."""
-        return None if self._channels.ndim != 1 else super()._repr_png_()
+    def _repr_mimebundle_(self, include: Any = None, exclude: Any = None) -> dict[str, str]:
+        """The swatch in a notebook; nothing for a color array, which shows as text."""
+        return {} if self._channels.ndim != 1 else super()._repr_mimebundle_()
 
 
 def _restore(channels: np.ndarray, alpha: Any, space: ColorSpace, name: str | None, icc: str | None) -> Color:

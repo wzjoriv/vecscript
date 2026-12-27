@@ -58,7 +58,7 @@ class _Characters(RangeEffects):
         return characters_picture(self.text, [(self.start, self.stop)], repr(self))
 
     _repr_svg_ = Pictured._repr_svg_
-    _repr_png_ = Pictured._repr_png_
+    _repr_mimebundle_ = Pictured._repr_mimebundle_
 
     def __init__(self, text: Text, start: int, stop: int) -> None:
         object.__setattr__(self, "text", text)

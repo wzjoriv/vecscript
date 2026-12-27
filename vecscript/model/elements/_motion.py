@@ -112,7 +112,7 @@ class Motion(RevealPresets, ChangePresets, AccentPresets):
         return motion_picture([self.element], f"{self.element.tag}.animate")
 
     _repr_svg_ = Pictured._repr_svg_
-    _repr_png_ = Pictured._repr_png_
+    _repr_mimebundle_ = Pictured._repr_mimebundle_
 
     def on(self, event: EventLike, source: Element | None = None) -> Triggered:
         """The presets started by an event instead of the clock: ``el.animate.on("click").pulse()``.
