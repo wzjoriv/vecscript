@@ -60,11 +60,12 @@ string sets the time the status bar shows:
 
 ```python
 photo = vs.rect(0, 0, 300, 600, fill=vs.gradients.blend("#1e3a8a", "#38bdf8", angle=90))
-phones = [vs.mockups.Phone(photo.clone(), (300, 600), shape=shape, status="7:30")
-          for shape in ("island", "notch", "punch_hole")]
+row = vs.HStack(gap=40, align="end", color_scheme="dark")
+for shape in ("island", "notch", "punch_hole"):
+    row += vs.mockups.Phone(photo.clone(), (300, 600), shape=shape, status="7:30")
+row += vs.mockups.Phone(photo.clone(), shape="flip", fit="cover")
 doc = vs.Document()
-doc.add(vs.HStack(*phones, vs.mockups.Phone(photo.clone(), shape="flip", fit="cover"),
-                   gap=40, align="end", color_scheme="dark"))
+doc.add(row)
 doc.fit_to_content(padding=20)
 ```
 
@@ -79,9 +80,10 @@ the laptop's screen:
 ```python
 page = vs.VStack(vs.text("Dashboard", font_size=40, font_weight="bold"), width=1440, height=806, padding=60)
 site = vs.mockups.Browser(page, (1440, 806), address="https://example.org/dashboard")
+laptop = vs.mockups.Laptop(site, fit="fill", shadow=2)
 pad = vs.mockups.Tablet(vs.rect(0, 0, 820, 1180, fill="#e0f2fe"), shadow=1)
 doc = vs.Document()
-doc.add(vs.HStack(vs.mockups.Laptop(site, fit="fill", shadow=2), pad, gap=80, align="end"))
+doc.add(vs.HStack(laptop, pad, gap=80, align="end"))
 doc.fit_to_content(padding=40)
 ```
 
@@ -115,16 +117,24 @@ title centered, `"windows"` minimize, maximize and close glyphs at the right wit
 `"plain"` none. The buttons are generic mockup shapes.
 
 ```python
-def settings(theme: str) -> vs.VStack:
-    rows = [vs.HStack(vs.text(name, font_size=15), vs.Spacer(), vs.text(value, font_size=15).as_role("caption"),
-                       width=380) for name, value in (("Theme", theme), ("Font size", "14"), ("Autosave", "On"))]
-    return vs.VStack(*rows, padding=24, gap=14, width=428)
+def setting(name: str, value: str) -> vs.HStack:
+    value_text = vs.text(value, font_size=15).as_role("caption")
+    return vs.HStack(vs.text(name, font_size=15), vs.Spacer(), value_text, width=380)
 
+
+def settings(theme: str) -> vs.VStack:
+    rows = vs.VStack(padding=24, gap=14, width=428)
+    rows += setting("Theme", theme)
+    rows += setting("Font size", "14")
+    rows += setting("Autosave", "On")
+    return rows
+
+
+mac = vs.mockups.Window(settings("Light"), title="Settings", shadow="card")
+windows = vs.mockups.Window(settings("Dark"), title="Settings", chrome="windows", color_scheme="dark",
+                            shadow="card")
 doc = vs.Document()
-doc.add(vs.HStack(vs.mockups.Window(settings("Light"), title="Settings", shadow="card"),
-                   vs.mockups.Window(settings("Dark"), title="Settings", chrome="windows", color_scheme="dark",
-                                      shadow="card"),
-                   gap=40))
+doc.add(vs.HStack(mac, windows, gap=40))
 doc.fit_to_content(padding=30)
 ```
 
@@ -148,11 +158,11 @@ class Point:
 
     def moved(self, dx: float) -> "Point":
         return Point(self.x + dx, self.y)'''
+listing = vs.CodeBlock(source, line_numbers=True, highlight=[8, 9])
+session = vs.CodeBlock("$ pip install vecscript\nInstalled vecscript", language=None, prompt="$ ",
+                       color_scheme="dark")
 doc = vs.Document()
-doc.add(vs.VStack(vs.CodeBlock(source, line_numbers=True, highlight=[8, 9]),
-                   vs.CodeBlock("$ pip install vecscript\nInstalled vecscript", language=None, prompt="$ ",
-                                 color_scheme="dark"),
-                   gap=20, align="start"))
+doc.add(vs.VStack(listing, session, gap=20, align="start"))
 doc.fit_to_content(padding=20)
 ```
 
@@ -196,10 +206,10 @@ code = '''def fibonacci(n: int) -> list[int]:
     while len(numbers) < n:
         numbers.append(numbers[-1] + numbers[-2])
     return numbers[:n]'''
+files = ["src/", "  fibonacci.py", "tests/", "  test_fibonacci.py", "README.md"]
 doc = vs.Document()
-editor = doc.add(vs.mockups.Editor(code, tabs=["fibonacci.py", "README.md"],
-                                    files=["src/", "  fibonacci.py", "tests/", "  test_fibonacci.py", "README.md"],
-                                    activity=True, highlight=5, title="numbers", color_scheme="dark", shadow=2))
+editor = doc.add(vs.mockups.Editor(code, tabs=["fibonacci.py", "README.md"], files=files, activity=True,
+                                   highlight=5, title="numbers", color_scheme="dark", shadow=2))
 editor.highlight = [4, 5]
 doc.fit_to_content(padding=30)
 ```
@@ -217,10 +227,10 @@ commands, the prompt in the `code.prompt` role, and the rest is output; a block 
 
 ```python
 session = "$ python greet.py --name mockups\nHi mockups!\n$ ls\ngreet.py  notes.md\n$ "
+dark = vs.mockups.Terminal(session, title="shell")
+themed = vs.mockups.Terminal(session, title="shell", color_scheme="auto", chrome="plain", font_size=13)
 doc = vs.Document()
-doc.add(vs.HStack(vs.mockups.Terminal(session, title="shell"),
-                   vs.mockups.Terminal(session, title="shell", color_scheme="auto", chrome="plain", font_size=13),
-                   gap=30))
+doc.add(vs.HStack(dark, themed, gap=30))
 doc.fit_to_content(padding=30)
 ```
 
@@ -289,10 +299,10 @@ status text, and on the screen the content's roles take the dark side and unstyl
 
 ```python
 app = vs.VStack(vs.text("Inbox", font_size=28, font_weight="bold"),
-                 vs.text("3 new messages").as_role("caption"), width=360, height=760, padding=(72, 24), gap=6)
+                vs.text("3 new messages").as_role("caption"), width=360, height=760, padding=(72, 24), gap=6)
+night = {"background": "#0c111b", "foreground": "#f2f3f5", "surface": "#1b1d22", "primary": "#7dd3fc"}
 doc = vs.Document(420, 820)
-doc.theme = vs.themes.get("default").replace(dark={"palette": {"background": "#0c111b", "foreground": "#f2f3f5",
-                                                              "surface": "#1b1d22", "primary": "#7dd3fc"}})
+doc.theme = vs.themes.get("default").replace(dark={"palette": night})
 doc.color_scheme = "light"                     # the page stays light; the phone shows the dark side
 doc.add(vs.mockups.Phone(app, color_scheme="dark")).translate(16, 16)
 doc
@@ -315,7 +325,7 @@ bottom, left) and `decorate(box)` returns the named parts, drawn in order around
 save and reopen it ({doc}`components`):
 
 ```python
-@vs.component("studio.watch", category="mockups", tags=("device",))
+@vs.component("gadgets.watch", category="mockups", tags=("device",))
 class Watch(vs.mockups.Mockup):
     def __init__(self, content: vs.Element | None = None, size: tuple[float, float] = (180, 180), **kwargs):
         super().__init__(content, size, fit="cover", **kwargs)
@@ -330,7 +340,7 @@ class Watch(vs.mockups.Mockup):
 doc = vs.Document(240, 240)
 watch = doc.add(Watch(vs.rect(0, 0, 10, 10, fill="teal"), color_scheme="dark")).translate(30, 30)
 print(vs.mockups.list("device"), list(watch.parts))
-vs.registry.component.unregister("studio.watch")
+vs.registry.component.unregister("gadgets.watch")
 doc
 ```
 

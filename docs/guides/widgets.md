@@ -2,8 +2,8 @@
 
 A drawing function with parameters becomes adjustable: `vs.explore` puts sliders, buttons and color
 pickers beside the drawing, in a notebook or in a script's browser tab, `element.explore()` does the same
-for one element's attributes, `vecscript preview` shows the same controls as a form above a
-project's outputs, and `vs.sweep` steps the parameters over time into an animation. All three read one
+for one element's attributes, `vecscript preview` shows the same controls beside a project's
+drawing, and `vs.sweep` steps the parameters over time into an animation. All three read one
 declaration, because a control is plain data.
 
 ## Controls
@@ -23,11 +23,14 @@ import vecscript as vs
 )
 def badge(size=40, color="#0ea5e9", shape="box", outline=False):
     doc = vs.Document(100, 100)
-    stroke = {"stroke": "black", "stroke_width": 3} if outline else {}
     if shape == "box":
-        doc.rect(50 - size / 2, 50 - size / 2, size, size, fill=color, **stroke)
+        mark = doc.rect(0, 0, size, size, fill=color)
     else:
-        doc.circle(50, 50, size / 2, fill=color, **stroke)
+        mark = doc.circle(0, 0, size / 2, fill=color)
+    mark.place((50, 50), at="center")             # centered on the page
+    if outline:
+        mark.stroke = "black"
+        mark.stroke_width = 3
     return doc
 
 badge(size=60, shape="dot")
@@ -65,11 +68,14 @@ The function's keyword defaults are the starting values, so a control only says 
 import vecscript as vs
 
 @vs.controls(size=vs.widgets.Slider(10, 80), glow=vs.widgets.Toggle(label="outer glow"),
-                      ink=vs.widgets.ColorPicker())
+             ink=vs.widgets.ColorPicker())
 def ring(doc, size=40, glow=False, ink="#0ea5e9"):
     doc.circle(50, 50, size, fill=ink)       # ink arrives as a vs.Color
 
-print({name: c.initial for name, c in vs.explore(ring, backend=vs.widgets.Recorder()).controls.items()})
+
+view = vs.explore(ring, backend=vs.widgets.Recorder())
+for name, control in view.controls.items():
+    print(name, control.initial)            # each control starts at the function's default
 ```
 
 A control may still give `value=` (a parameter without a default needs one). If the parameter has a
@@ -211,9 +217,8 @@ the constructor call for the current state.
 
 ## Controls in the live preview
 
-A project's entry declares controls the same way. `vecscript preview` shows them as a form above the
-outputs; each change is posted to the local server, which rebuilds with the new values and swaps the
-outputs in place. `vecscript build` uses the starting values, and `project.build(values={...})` others.
+A project's entry declares controls the same way. `vecscript preview` shows them in a panel beside the
+drawing; each change is posted to the local server, which redraws the pages that use it in place. `vecscript build` uses the starting values, and `project.build(values={...})` others.
 
 ```python
 import vecscript as vs
@@ -228,7 +233,7 @@ build(page, hue=280, corners=24)                  # still a plain function, so i
 page
 ```
 
-The form is plain HTML inputs and the server only the standard library. Editing `main.py` keeps the
+The panel is plain HTML inputs and the server only the standard library. Editing `main.py` keeps the
 values that still fit the edited controls. See {doc}`projects`.
 
 ## Sweeps
@@ -251,7 +256,7 @@ vs.show(grow, half)
 ```
 
 `fps=` sets how many frames a second the function is called for (the scene's default without it) and
-`ease=` how the values move between the ends (`"linear"`, `"ease-in-out"`, an `vs.Ease`, ...).
+`ease=` how the values move between the ends (`"linear"`, `"ease-in-out"`, a `vs.Ease`, ...).
 
 Each frame redraws the function and carries the result over onto the scene's drawing: elements that
 keep their place keep their identity and only take new attributes, so the baked SVG interpolates them

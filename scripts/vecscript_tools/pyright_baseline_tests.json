@@ -29,7 +29,6 @@
   "reportOptionalMemberAccess": 5
  },
  "tests/_internal/_animation/test_events.py": {
-  "reportArgumentType": 7,
   "reportIndexIssue": 1,
   "reportOptionalMemberAccess": 4
  },
@@ -63,10 +62,6 @@
  "tests/docs/test_interactive_pictures.py": {
   "reportArgumentType": 1,
   "reportOptionalMemberAccess": 2
- },
- "tests/docs/test_tutorial_pages.py": {
-  "reportArgumentType": 1,
-  "reportOptionalMemberAccess": 3
  },
  "tests/formats/export/_geo/test_geo.py": {
   "reportOptionalMemberAccess": 4

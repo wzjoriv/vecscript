@@ -7,7 +7,7 @@ plays in a browser and the GIF plays anywhere.
 """
 
 # %%
-import animations  # noqa: F401  (registers the flip, scroll and twinkle presets)
+import animations  # noqa: F401  (registers the scroll, sprite_frame and twinkle presets)
 from components import layers, sprites, ui
 from components.pixels import snap
 

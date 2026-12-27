@@ -94,7 +94,10 @@ stage.snapshot(1.0)
 stage = vs.Document(160, 100)
 stage.rect(20, 20, 60, 30, fill="none", stroke="#ccc")           # the start, for comparison
 card = stage.rect(20, 20, 60, 30, fill="slateblue")
-card.animate.rotate(90).scale(1.5, begin=1).skew(x_degrees=20, begin=2).translate(40, 0, begin=3)
+card.animate.rotate(90)                         # 0 to 1 s
+card.animate.scale(1.5, begin=1)                # then 1 to 2 s
+card.animate.skew(x_degrees=20, begin=2)        # then 2 to 3 s
+card.animate.translate(40, 0, begin=3)          # then 3 to 4 s
 stage.snapshot(4.0)       # the end of the chain
 ```
 
@@ -106,8 +109,10 @@ A shape without a stroke is drawn with its fill color, every contour of a shape 
 stage = vs.Document(260, 100)
 title = stage.text("Hello", x=10, y=70, font_size=48, fill="tomato")
 title.animate.write(1.5)
-badge = stage.circle(210, 50, 30, fill="teal", stroke="navy", stroke_width=3)
-badge.animate.create(1).erase(1, begin=3)
+badge = stage.circle(0, 0, 30, fill="teal", stroke="navy", stroke_width=3)
+badge.right_of(title, gap=30)
+badge.animate.create(1)
+badge.animate.erase(1, begin=3)
 vs.show(stage.snapshot(0.6),    # half written; the badge's outline drawn, its fill fading in
          stage.snapshot(1.6))    # written; the badge complete
 ```
@@ -122,8 +127,10 @@ the middle, and `wipe_out(side)` runs the wipe backwards to hide the element:
 stage = vs.Document(220, 100)
 photo = stage.rect(10, 10, 90, 80, fill="steelblue")
 photo.animate.wipe_in("left", 1, soft=0.3)
-badge = stage.circle(160, 50, 40, fill="tomato")
-badge.animate.wipe_in("center", 1, soft=0.5).wipe_out("center", 1, soft=0.5, begin=2)
+badge = stage.circle(0, 0, 40, fill="tomato")
+badge.right_of(photo, gap=20)
+badge.animate.wipe_in("center", 1, soft=0.5)
+badge.animate.wipe_out("center", 1, soft=0.5, begin=2)
 stage.snapshot(0.5)       # both half revealed, through a feathered edge
 ```
 
@@ -146,8 +153,9 @@ and keeps styled ranges and range effects made before it:
 stage = vs.Document(260, 120)
 title = stage.text("Hello there", x=10, y=40, font_size=28)
 title.animate.stagger("fade_in", 0.08, by="letter", duration=0.4)
-line = stage.text("Typed in place", font_size=28).below(title, gap=20, align="left")
-line[9:14].fill = "tomato"
+line = stage.text("Typed in place", font_size=28)
+line.below(title, gap=20, align="left")
+line[9:14].fill = "tomato"                        # "place" in another color
 line.animate.typewriter(1.5)
 stage.snapshot(0.5)       # half the title in; the first words typed
 ```
@@ -241,8 +249,9 @@ between a group's children), or one you register; a second argument names anothe
 doc = vs.Document(width=200, height=60)
 key = doc.rect(10, 10, 40, 40, rx=6, fill="teal")
 key.animate.on("click").pulse(0.3, repeat=1)            # the key bounces when clicked
-lamp = doc.circle(150, 30, 12, fill="gold", opacity=0.3)
-lamp.animate.on("click", key).tween("opacity", 0.3, 1, duration=0.4)  # the lamp lights up when the key is clicked
+lamp = doc.circle(0, 0, 12, fill="gold", opacity=0.3)
+lamp.right_of(key, gap=90)
+lamp.animate.on("click", key).tween("opacity", 0.3, 1, duration=0.4)  # lights up when the key is clicked
 doc
 ```
 
@@ -257,17 +266,19 @@ card.animate.on("enter").pulse(0.3, repeat=1)           # bounces each time the 
 doc
 ```
 
-In SVG the hover is `begin="card.mouseover"` plus a second animation with `begin="card.mouseout"` that
+In SVG the hover is `begin="card.mouseenter"` plus a second animation with `begin="card.mouseleave"` that
 goes back to the start value; a `set`, a repeating animation or an additive one (`translate`) stops on
-mouseout instead, the additive one playing its keyframes back from the end.
+mouseleave instead, the additive one playing its keyframes back from the end. Enter and leave ignore the
+pointer moving between the element's children, so a hover on a group neither restarts nor plays back while
+the pointer stays over it; write `"mouseover"` and `"mouseout"` for the events that do.
 
-No script is involved: the file stays plain SVG 1.1 and plays in browsers and SVG viewers. PowerPoint
+No script is involved: the file stays plain SVG with SMIL and plays in browsers. PowerPoint
 plays click, press and release starts as triggers on the clicked shape (and reading the deck back gives
 click starts again); it has no hover or enter trigger. Still images, PDF, video and other formats without
 events show the resting state.
 
 Events live in `vs.registry.event`. Register one of your own with the SVG 1.1 event it starts on in SVG
-and HTML, and with `back_event=` the event that plays it back (`"hover"` has `back_event="mouseout"`). Formats map
+and HTML, and with `back_event=` the event that plays it back (`"hover"` has `back_event="mouseleave"`). Formats map
 the events they support, and one a format can't express (an event registered without `svg_event=`, a hover in
 PowerPoint) keeps the resting state and is listed in the export's loss warning:
 
@@ -300,9 +311,13 @@ slightly (each holds while the pointer stays and settles back when it leaves), `
 is over the trigger (`el.interact("button")` takes the name as data):
 
 ```python
-tip = doc.text("Saves the drawing", x=10, y=58, font_size=8)
-save = doc.rect(10, 10, 40, 30, rx=6, fill="teal").interact.elevate().interact.reveal(tip)
-doc
+panel = vs.Document(width=160, height=70)
+save = panel.rect(10, 10, 40, 30, rx=6, fill="teal")
+tip = panel.text("Saves the drawing", font_size=8)
+tip.below(save, gap=6, align="left")
+save.interact.elevate()
+save.interact.reveal(tip)           # the tip shows while the pointer is over the button
+panel
 ```
 
 Register your own with `@vs.registry.interaction`:
@@ -314,9 +329,11 @@ def nudge(element: vs.Element, *, distance: float = 4) -> None:
     element.animate.on("click").translate(0, -distance, duration=0.15)
 
 
-tile = doc.rect(80, 10, 40, 40, rx=6, fill="slateblue").interact.nudge(distance=6)
+tile = panel.rect(0, 0, 40, 30, rx=6, fill="slateblue")
+tile.right_of(save, gap=20)
+tile.interact.nudge(distance=6)
 vs.registry.interaction.unregister("nudge")
-doc
+panel
 ```
 
 `vs.interactions.list()` lists the interactions, and packages ship them through the `vecscript.interaction`
@@ -333,8 +350,10 @@ to the end of the last animation), and `rest=` the moment still pictures show:
 doc = vs.Document(width=230, height=90)
 ball = doc.circle(20, 30, 10, fill="tomato")
 ball.animate.tween("cx", 20, 210, duration=2, repeat="indefinite")
-track = doc.rect(0, 0, 200, 6, rx=3, fill="lightgray").below(ball, gap=24, align="left")
-knob = doc.circle(0, 0, 8, fill="teal").align(track.center_left)
+track = doc.rect(0, 0, 200, 6, rx=3, fill="lightgray")
+track.below(ball, gap=24, align="left")
+knob = doc.circle(0, 0, 8, fill="teal")
+knob.align(track.center_left)                  # its center on the track's left end
 knob.interact.scrub(track, steps=9)
 doc.save("player.html")  # drag the knob; arrow keys step and Space plays or pauses
 doc
@@ -378,13 +397,15 @@ vs.show(race.snapshot(0.25), race.snapshot(0.5), race.snapshot(1.0))
 Animations started by events play in `doc.snapshot` too once you say what the viewer did: `events=` lists
 `(where, event, seconds)`, where *where* is an element, its id or a page point. A point goes to the topmost
 element there that takes pointer events (as `pointer-events` and `visibility` allow) and moves the pointer,
-so the element it leaves gets `mouseout` and the new one `mouseover`; an element under the pointer shows its
-`interact.hover` style. Events bubble to ancestors, and a `"click"` also presses and releases:
+so the element it leaves gets `mouseout` and the new one `mouseover`, and each element the pointer leaves or
+enters gets `mouseleave` or `mouseenter` (moving between a group's children enters and leaves only the
+children); an element under the pointer shows its `interact.hover` style. Events bubble to ancestors, and a `"click"` also presses and releases:
 
 ```python
 doc = vs.Document(width=200, height=60)
 key = doc.rect(10, 10, 40, 40, rx=6, fill="teal", id="key")
-lamp = doc.circle(0, 0, 12, fill="gold", opacity=0.3).right_of(key, gap=90)
+lamp = doc.circle(0, 0, 12, fill="gold", opacity=0.3)
+lamp.right_of(key, gap=90)
 lamp.animate.on("click", key).tween("opacity", 0.3, 1, duration=0.4)
 lit = doc.snapshot(2.0, events=[(key.center, "click", 1.0)])   # clicked at 1 s: the lamp is on
 print(lit[1].get("opacity"))
@@ -416,16 +437,19 @@ def my_rise(motion: vs.types.Motion, *, height: float = 8, duration: float = 1, 
         ease: vs.types.EaseLike | None = None) -> vs.types.Motion:
     """Rise by *height* and come back down."""
     half = duration / 2
-    return motion.translate(0, -height, duration=half, begin=begin, ease=ease).translate(0, height, duration=half, begin=begin + half,
-                                                                            ease=ease)
+    motion.translate(0, -height, duration=half, begin=begin, ease=ease)          # up
+    motion.translate(0, height, duration=half, begin=begin + half, ease=ease)    # and back down
+    return motion
 
 
 stage = vs.Document(100, 100)
 dot = stage.circle(20, 40, 6, fill="teal")
 dot.animate.pipe(my_rise, height=12).fade_out(begin=1)   # typed: editors complete and check the options
 dot.animate.my_rise(begin=2)                              # by name, like the built-in presets
-row = stage.group()
-row += [vs.circle(20 + 20 * index, 80, 6, fill="tomato") for index in range(4)]
+row = stage.add(vs.HStack(gap=10))
+for _ in range(4):
+    row.add(vs.circle(0, 0, 6, fill="tomato"))
+row.below(dot, gap=28, align="left")
 row.animate.stagger("my_rise", step=0.2, height=6)
 print(vs.registry.animation.list()[-1])
 vs.registry.animation.unregister("my_rise")
@@ -481,10 +505,14 @@ started where the points have least distance to travel, so the in-between shapes
 ```python
 start = vs.Polygon.regular(50, 50, 40, 5, fill="gold")
 end = vs.circle(50, 50, 30, fill="teal")
-frames = [vs.ops.interpolate(start, end, i / 10) for i in range(11)]
-print(frames[5].tag, frames[5].get("fill"))
-row = vs.Document(600, 100)              # the morph in six steps
-row += vs.HStack(start, *frames[2:9:2], end, gap=20, padding=10, align="center")
+halfway = vs.ops.interpolate(start, end, 0.5)
+print(halfway.tag, halfway.get("fill"))
+
+strip = vs.HStack(gap=20, padding=10, align="center")   # the morph in six steps
+for step in range(6):
+    strip.add(vs.ops.interpolate(start, end, step / 5))
+row = vs.Document(600, 100)
+row.add(strip)
 row
 ```
 

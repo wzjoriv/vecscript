@@ -30,7 +30,7 @@ The options are:
 `rasterize` gives an array to compute with. For a file, `doc.export("png", scale=2)` returns PNG bytes and
 `doc.save("page.png")` writes one; JPEG, WebP, TIFF and the other raster formats take `dpi=`, `quality=`
 and their own options (see the [export guide](export.md#what-each-format-keeps)). For a picture to place
-in a drawing, `doc.to_image(scale=2)` returns an `vs.Image` element, and `vs.Image(array)` wraps any
+in a drawing, `doc.to_image(scale=2)` returns a `vs.Image` element, and `vs.Image(array)` wraps any
 array, so pixels you computed can be placed, saved or rendered again
 (see [Images](images.md)):
 

@@ -10,7 +10,8 @@ class Badge(vs.Group):
     def __init__(self, label, *, size=24, **kwargs):
         super().__init__(**kwargs)
         plate = self.add(vs.rect(0, 0, size, size, rx=4, fill="gold"))
-        self.add(vs.text(label)).center = plate.center
+        text = self.add(vs.text(label))
+        text.center = plate.center
 
 
 doc = vs.Document(100, 40)
@@ -122,8 +123,10 @@ def badge(text: str, color: str = "teal") -> vs.Group:
 
 
 doc = vs.Document(140, 30)
-doc.add(badge("New")).translate(5, 5)
-doc.add(badge("Sale", color="crimson")).place(75, 5, at="top_left")
+new = doc.add(badge("New"))
+new.translate(5, 5)
+sale = doc.add(badge("Sale", color="crimson"))
+sale.right_of(new, gap=10)
 doc.save("labels.svg")
 
 opened = vs.Document.open("labels.svg")   # each badge is badge("New") and badge("Sale", color=...) again
@@ -158,8 +161,10 @@ The same goes for vecscript's own classes: layouts (`VStack`, `HStack`, `Grid`, 
 edit:
 
 ```python
+star = vs.paths.Star(0, 0, 12, tips=5, fill="gold")
+caption = vs.TextBlock("Five tips")
 doc = vs.Document(120, 60)
-doc.add(vs.VStack(vs.paths.Star(0, 0, 12, tips=5, fill="gold"), vs.TextBlock("Five tips"), gap=4))
+doc.add(vs.VStack(star, caption, gap=4))
 doc.save("card.svg")
 
 card = vs.Document.open("card.svg")[0]
@@ -217,8 +222,9 @@ class Gauge(vs.Group):
     width: float = 80
 
     def draw(self):
-        return [vs.rect(0, 0, self.width, 8, rx=4, fill="#e2e8f0"),
-                vs.rect(0, 0, self.width * self.value / 100, 8, rx=4, fill="teal")]
+        track = vs.rect(0, 0, self.width, 8, rx=4, fill="#e2e8f0")
+        bar = vs.rect(0, 0, self.width * self.value / 100, 8, rx=4, fill="teal")
+        return [track, bar]
 
 
 gauge = Gauge(30)
@@ -268,7 +274,10 @@ class Deck(vs.Cascade):
         self.count = count
 
     def draw(self):
-        return [vs.rect(0, 0, 40, 56, rx=4, fill="white", stroke="#94a3b8") for _ in range(self.count)]
+        cards = []
+        for _ in range(self.count):
+            cards.append(vs.rect(0, 0, 40, 56, rx=4, fill="white", stroke="#94a3b8"))
+        return cards
 
 
 deck = Deck(4, offset=(6, 3), padding=4, fill="#f1f5f9")
@@ -303,8 +312,9 @@ class Meter(vs.Group):
     width: float = 80
 
     def draw(self):
-        return {"track": vs.rect(0, 0, self.width, 8, rx=4, fill="#e2e8f0"),
-                "bar": vs.rect(0, 0, self.width * self.value, 8, rx=4, fill="teal")}
+        track = vs.rect(0, 0, self.width, 8, rx=4, fill="#e2e8f0")
+        bar = vs.rect(0, 0, self.width * self.value, 8, rx=4, fill="teal")
+        return {"track": track, "bar": bar}     # the names become meter.parts.track and .bar
 
 
 meter = Meter(0.4)
@@ -312,7 +322,8 @@ meter.parts.bar.fill = "crimson"   # an edit to a part: kept
 meter.value = 0.8                  # redrawn, still crimson
 doc = vs.Document(100, 20)
 doc.add(meter)
-print(type(vs.Document.from_string(doc.to_string())[0]).__name__)  # value 0.8, crimson bar
+reopened = vs.Document.from_string(doc.to_string())[0]
+print(type(reopened).__name__, reopened.value)   # still a Meter, crimson bar included
 
 flat = meter.plain()               # plain elements: edit freely, it no longer redraws
 del flat[0]
@@ -339,16 +350,22 @@ class Load(vs.Group):
     width: float = 80
 
     def draw(self):
-        return {"track": vs.rect(0, 0, self.width, 8, rx=4, fill="#e2e8f0"),
-                "bar": vs.rect(0, 0, self.width * self.value, 8, rx=4, fill="teal"),
-                "label": vs.text(f"{self.value:.0%}", x=self.width + 4, y=8, font_size=8)}
+        track = vs.rect(0, 0, self.width, 8, rx=4, fill="#e2e8f0")
+        bar = vs.rect(0, 0, self.width * self.value, 8, rx=4, fill="teal")
+        label = vs.text(f"{self.value:.0%}", font_size=8)
+        label.left = track.right + 4
+        label.bottom = track.bottom
+        return {"track": track, "bar": bar, "label": label}
 
 
-doc = vs.Document(120, 20)
+doc = vs.Document(120, 40)
 load = doc.add(Load(0.2))
 load.parts.bar.fill = "crimson"                      # part edits stay through the animation
-load.animate.value(0.9, 1, ease="ease-out").value(0.5, 0.5, begin=1.5)
-print(doc.snapshot(1.0).root.find_all(vs.Rect)[1].width)  # the end of the first tween
+load.animate.value(0.9, 1, ease="ease-out")          # up to 90% in one second
+load.animate.value(0.5, 0.5, begin=1.5)              # then back to 50%
+one_second_in = doc.snapshot(1.0)
+bar = one_second_in.root.find_all(vs.Rect)[1]
+print(bar.width)                                     # the end of the first tween
 chart = vs.charts.Bar([3, 1, 2])
 chart.animate.data([1, 2, 3], 0.8)                   # the bars grow and shrink into place
 vs.show(doc, chart)
@@ -368,6 +385,7 @@ leaves. One component animates its parameters either on the clock or after one e
 
 ```python
 card = doc.add(Load(0.3))
+card.below(load, gap=8, align="left")
 card.animate.on("hover").value(1.0, 0.4)             # fills while the pointer is over it
 doc
 ```
@@ -385,7 +403,9 @@ class Fill(vs.video.Scene):
         self.meter.animate.value(1.0, 1)
 
 
-print(Fill().snapshot(0.5).root.find_all(vs.Rect)[1].width)    # drawn at value 0.5
+halfway = Fill().snapshot(0.5)
+print(halfway.root.find_all(vs.Rect)[1].width)       # the bar drawn at value 0.5
+halfway
 ```
 
 ## Native writers
@@ -407,7 +427,10 @@ preview for the sheet:
 ```python
 @vs.component("brand.pill", category="labels", preview={"text": "Draft"})
 def pill(text: str) -> vs.Group:
-    return vs.group(vs.rect(0, 0, 50, 16, rx=8, fill="#e2e8f0"), vs.text(text, x=25, y=12, text_anchor="middle"))
+    plate = vs.rect(0, 0, 50, 16, rx=8, fill="#e2e8f0")
+    label = vs.text(text)
+    label.center = plate.center
+    return vs.group(plate, label)
 
 
 print(vs.components.list("labels"))
@@ -495,5 +518,5 @@ its own data:
   numbers rounded to two decimals and ids ignored, leaving out its own style, class and transform. A
   changed fingerprint means another program edited the drawing.
 
-Documents without components are written exactly as before, without the namespace. A file saved in another
+A document without components carries no vecscript namespace. A file saved in another
 format version opens as plain SVG, with a `ComponentWarning` saying whether an older or newer vecscript wrote it.

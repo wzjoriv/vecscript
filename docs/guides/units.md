@@ -12,8 +12,8 @@ just works. Named page sizes (`size="a4"`) are in [Page sizes](export.md#page-si
 Plain numbers are user units (CSS pixels, 96 per inch) wherever an attribute takes one, and
 rotations read them as degrees. Lengths carry units and combine across them; the result keeps the
 length's unit. A plain number next to a length or angle has a default unit, user units and degrees
-unless you change it; see [Default units](#default-units). Units also size pages and set print resolution; see
-[Print and color](print-and-color.md).
+unless you change it; see [Default units](#default-units). Units also size pages and set print resolution;
+see [Print and color](print-and-color.md).
 
 ```python
 import vecscript as vs
@@ -140,7 +140,8 @@ page = vs.Document(100 * vs.mm, 50 * vs.mm)
 label = vs.rect(0, 0, 20, 10, fill="teal").translate(vs.mm(5), vs.mm(5))  # not on the page yet
 page.add(label)
 print(label.matrix)                                # five millimeters
-page.circle(0, 0, 3, fill="tomato").place(vs.cm(5), vs.mm(25)).animate.slide_in(distance=vs.mm(30))
+dot = page.circle(0, 0, 3, fill="tomato").place(vs.cm(5), vs.mm(25))     # the middle of the page
+dot.animate.slide_in(distance=vs.mm(30))
 page
 ```
 
@@ -185,10 +186,10 @@ it by a length gives a length again, and a length over a length is a plain numbe
 accepts the dimension it needs, so mistakes surface where the value is used:
 
 ```python
-area = vs.mm(30) * vs.mm(20)               # 600mm², dimension length²
-side = area / vs.mm(40)                     # 15mm, a Length again
-ratio = vs.inch(1) / vs.mm(25.4)           # 1.0
-spin = vs.deg(90) / vs.mm(10)              # length⁻¹·angle: turn per millimeter
+area = vs.mm(30) * vs.mm(20)               # an area: dimension length²
+side = area / vs.mm(40)                     # a Length again
+ratio = vs.inch(1) / vs.mm(25.4)           # a plain number
+spin = vs.deg(90) / vs.mm(10)              # turn per millimeter: length⁻¹·angle
 print(area, side, ratio, spin * vs.mm(5))
 box = vs.rect(0, 0, side, side, fill="seagreen")      # 15mm square
 try:
@@ -223,7 +224,8 @@ Angles have helpers for direction work. Positive angles turn from +x towards +y,
 
 ```python
 heading = vs.deg(350)
-print(heading.difference(10), heading.difference(10, direction="counterclockwise"))   # shortest arc, then forced
+print(heading.difference(10))                                  # the shortest arc
+print(heading.difference(10, direction="counterclockwise"))    # the way asked for
 print(heading.interpolate(10, 0.5).wrap(), vs.deg(-90).wrap())
 print(vs.deg(30).sin(), vs.deg(100).clamp(0, 90), vs.deg(100).clamp(350, 20, circular=True))
 print(vs.turn(0.25).arc_length(vs.mm(20)))

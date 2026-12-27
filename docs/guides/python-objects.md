@@ -25,7 +25,8 @@ import numpy as np
 import vecscript as vs
 
 pixels = np.zeros((20, 40, 4))
-pixels[..., 0] = pixels[..., 3] = 1               # a red strip
+pixels[..., 0] = 1                                # full red
+pixels[..., 3] = 1                                # fully opaque
 strip = vs.Document.from_object(pixels)
 print(strip.root.width, strip.root.height)
 strip
@@ -78,8 +79,8 @@ proportions on screen and centers it in the extent; `zorder=` stacks it among th
 import matplotlib.pyplot as plt
 
 badge = vs.Document(120, 60)
-badge.rect(0, 0, 120, 60, rx=10, fill="teal", opacity=0.8)
-badge.text("peak", x=60, y=38, font_size=24, fill="white", text_anchor="middle")
+plate = badge.rect(0, 0, 120, 60, rx=10, fill="teal", opacity=0.8)
+badge.text("peak", font_size=24, fill="white").align(plate)
 
 fig, ax = plt.subplots()
 ax.plot([0, 1, 2, 3, 4], [0, 3, 8, 3, 0])
@@ -102,11 +103,11 @@ picture of how they look (`fallback="drop"` keeps them as plain shapes, `dpi=` s
 resolution). Text is drawn above the shapes with matplotlib's fonts. Anything matplotlib cannot show is
 named in one `ExportLossWarning`.
 
-Add a converter of your own by decorating a `vs.formats.Converter` subclass with `@vs.registry.converter` (see
-[Formats, converters and renderers](extending/formats.md); `vs.converters.list()` lists them,
-`vs.registry.converter.unregister(name)` removes one, and packages ship them through the `vecscript.converter`
-entry-point group (see [Write an extension](extending/packages.md))); one that overrides `draws_on(target)` and `draw_on(document, target, **options)`
-adds a target to `doc.draw_on`. For an element, `vs.Document.from_object(element).to_object("pil")` makes a picture
+Add a converter of your own by decorating a `vs.formats.Converter` subclass with `@vs.registry.converter`
+([Formats, converters and renderers](extending/formats.md)). One that overrides `draws_on(target)` and
+`draw_on(document, target, **options)` adds a target to `doc.draw_on`. `vs.registry.converter.unregister(name)`
+removes one, and packages ship them through the `vecscript.converter` entry-point group
+([Write an extension](extending/packages.md)). For an element, `vs.Document.from_object(element).to_object("pil")` makes a picture
 of just that element.
 
 ## Your own classes

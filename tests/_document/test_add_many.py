@@ -75,3 +75,30 @@ def test_document_iadd_converts_each_item_of_a_list() -> None:
     assert [child.tag for child in doc] == ["circle", "rect"]
     with pytest.raises(TypeError, match="cannot draw float objects"):
         doc += 3.5  # type: ignore[operator]
+
+
+class _Sticker:
+    def __vecscript__(self) -> vs.Circle:
+        return vs.circle(0, 0, 3)
+
+
+def test_add_and_iadd_convert_objects_alike() -> None:
+    group = vs.group()
+    added = group.add(_Sticker())
+    assert added.tag == "circle" and added.parent is group
+    group += _Sticker()
+    group += [_Sticker(), vs.rect(0, 0, 1, 1)]
+    assert [child.tag for child in group] == ["circle", "circle", "circle", "rect"]
+
+
+def test_layout_iadd_converts_previews() -> None:
+    row = vs.HStack(gap=4)
+    row += vs.Ease("linear")
+    row += [vs.Ease("ease-in"), vs.circle(0, 0, 2)]
+    assert len(row.slots) == 3
+
+
+def test_iadd_still_refuses_what_nothing_draws() -> None:
+    group = vs.group()
+    with pytest.raises(TypeError, match="cannot draw object"):
+        group += object()

@@ -288,6 +288,8 @@ __all__ = [
     "MM_PER_INCH",
     "MOTION_3D",
     "MOTION_HELPERS",
+    "MOUSE_ENTER",
+    "MOUSE_LEAVE",
     "MOUSE_OUT",
     "MOUSE_OVER",
     "MOVED_ATTRIBUTES",
@@ -948,6 +950,8 @@ ACTIVATE: Final = "DOMActivate"
 """The event that follows a link."""
 MOUSE_OVER: Final = "mouseover"
 MOUSE_OUT: Final = "mouseout"
+MOUSE_ENTER: Final = "mouseenter"
+MOUSE_LEAVE: Final = "mouseleave"
 ANIMATED_DEFAULTS: Final = {
     "fill": "black", "stroke": "none", "color": "black", "opacity": "1", "fill-opacity": "1", "stroke-opacity": "1",
     "stroke-width": "1", "stop-color": "black", "stop-opacity": "1", "flood-color": "black", "flood-opacity": "1",
@@ -1059,7 +1063,7 @@ ANIMATION_TAGS: Final = frozenset({"animate", "animateColor", "animateMotion", "
 HOVER_SHEET_ID: Final = "vecscript-hover"
 """Id of the ``<style>`` holding the ``:hover`` rules while a document is written."""
 BUILTIN_EVENTS: Final = {
-    "click": "click", "hover": "mouseover", "enter": "mouseover", "leave": "mouseout", "press": "mousedown", "release": "mouseup",
+    "click": "click", "hover": "mouseenter", "enter": "mouseover", "leave": "mouseout", "press": "mousedown", "release": "mouseup",
     "focus": "focusin", "blur": "focusout", "double_click": "dblclick",
     **{name: name for name in ("mousedown", "mouseup", "mouseover", "mousemove", "mouseout", "focusin", "focusout",
                                "activate", "DOMActivate", "DOMFocusIn", "DOMFocusOut", "load", "SVGLoad", "dblclick",
@@ -1070,8 +1074,9 @@ BUILTIN_EVENTS: Final = {
 All are SVG 1.1 events except ``dblclick``, ``mouseenter`` and ``mouseleave``, DOM events that browsers start SMIL
 on too; ``mouseenter`` and ``mouseleave``, unlike ``mouseover`` and ``mouseout``, ignore the pointer moving between
 an element's children."""
-BUILTIN_EVENT_BACKS: Final = {"hover": "mouseout"}
-"""The built-in events that play back: each name and the SVG 1.1 event that reverses its animations."""
+BUILTIN_EVENT_BACKS: Final = {"hover": "mouseleave"}
+"""The built-in events that play back: each name and the event that reverses its animations. ``"hover"`` is the
+pointer entering and leaving the element, so moving between its children neither restarts nor plays it back."""
 KEY_TIME_DIGITS: Final = 10
 """Decimals of a key time written for a hold, whose first keyframes sit far below 1."""
 PLAY_BACK_HOLD: Final = 3600.0

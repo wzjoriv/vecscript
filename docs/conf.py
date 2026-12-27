@@ -7,6 +7,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "docs" / "_ext"))
+if str(ROOT / "scripts") not in sys.path:
+    sys.path.insert(0, str(ROOT / "scripts"))  # the shared devkit's Sphinx extensions
 
 import vecscript  # noqa: E402
 
@@ -31,7 +33,7 @@ extensions = [
     "sphinx_design",
     "snippet_images",
     "gallery_svgs",
-    "tutorial_pages",
+    "devkit.tutorial_pages",
     "registry_sources",
     "redirects",
 ]
@@ -60,6 +62,11 @@ intersphinx_mapping = (
 )
 
 myst_enable_extensions = ["colon_fence", "deflist"]
+
+# The course in tutorial/ as the site's Tutorial section (scripts/devkit/tutorial_pages.py).
+tutorial_scripts_first = False
+tutorial_keep_missing_links = True
+tutorial_skip = ["__pycache__", ".ipynb_checkpoints", "output", "outputs"]
 
 # Pages that were renamed, merged or split: the old address opens the page that holds the content now, keeping the
 # #anchor (docs/_ext/redirects.py). moved_anchors: pages that still exist but gave sections to other pages.

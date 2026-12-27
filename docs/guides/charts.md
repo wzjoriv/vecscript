@@ -39,8 +39,8 @@ category names:
 ```python
 import vecscript as vs
 
-langs = vs.charts.Bar({"Python": 51, "JavaScript": 62, "TypeScript": 38, "Rust": 13}, direction="horizontal",
-                       values=True, height=160)
+usage = {"Python": 51, "JavaScript": 62, "TypeScript": 38, "Rust": 13}
+langs = vs.charts.Bar(usage, direction="horizontal", values=True, height=160)
 langs
 ```
 
@@ -111,7 +111,8 @@ exactly at the domain:
 import vecscript as vs
 
 axis = vs.charts.Axis((0, 87), size=240, label="Count")
-print([label.text_content for label in axis.find_all("text")][:3])
+labels = axis.find_all("text")
+print([label.text_content for label in labels[:3]])
 log = vs.charts.Axis((1, 5000), scale="log", side="left", size=160)
 vs.show(axis, log)
 ```
@@ -136,8 +137,9 @@ plot = vs.charts.Plot(
     vs.charts.Line({"fit": 2 * x + 1}, x=x),
     x_label="Dose", y_label="Response",
 )
+key = plot.legend(direction="horizontal")
 doc = vs.Document(400, 270)
-doc.add(vs.VStack(plot, plot.legend(direction="horizontal"), gap=6)).translate(10, 10)
+doc.add(vs.VStack(plot, key, gap=6)).translate(10, 10)
 doc
 ```
 
@@ -211,10 +213,14 @@ import datetime as dt
 import numpy as np
 import vecscript as vs
 
-days = [dt.date(2026, 1, 5) + dt.timedelta(weeks=week) for week in range(20)]
-price = 20 + np.cumsum(np.random.default_rng(1).normal(0.3, 1, 20))
-plot = vs.charts.Plot(vs.charts.Line({"price": price}, x=days),
-                       vs.charts.Rule(x=dt.date(2026, 3, 2), label="launch"), y_label="USD")
+first = dt.date(2026, 1, 5)
+days = [first + dt.timedelta(weeks=week) for week in range(20)]
+changes = np.random.default_rng(1).normal(0.3, 1, 20)
+price = 20 + np.cumsum(changes)
+
+line = vs.charts.Line({"price": price}, x=days)
+launch = vs.charts.Rule(x=dt.date(2026, 3, 2), label="launch")
+plot = vs.charts.Plot(line, launch, y_label="USD")
 plot
 ```
 
@@ -232,11 +238,16 @@ import numpy as np
 import vecscript as vs
 
 rng = np.random.default_rng(3)
-panels = vs.charts.share(*(
-    vs.charts.Plot(vs.charts.Scatter(*rng.normal(center, spread, (2, 30))), vs.charts.Rule(y=5),
-                    width=180, height=150, x_label=name)
-    for name, center, spread in (("North", 5, 1), ("South", 8, 3), ("East", 3, 0.5))
-))
+regions = [("North", 5, 1), ("South", 8, 3), ("East", 3, 0.5)]   # name, center, spread
+
+plots = []
+for name, center, spread in regions:
+    x = rng.normal(center, spread, 30)
+    y = rng.normal(center, spread, 30)
+    dots = vs.charts.Scatter(x, y)
+    plots.append(vs.charts.Plot(dots, vs.charts.Rule(y=5), width=180, height=150, x_label=name))
+
+panels = vs.charts.share(*plots)           # the same value range on every panel
 doc = vs.Document(600, 180)
 doc.add(vs.Grid(*panels, columns=3, gap=10)).translate(10, 10)
 doc
@@ -250,10 +261,11 @@ chart's series names in the same colors, and `vs.charts.Title` a title with an o
 ```python
 import vecscript as vs
 
-line = vs.charts.Line({"web": [3, 5, 4, 7, 6, 8], "app": [2, 3, 5, 4, 6, 7]},
-                       labels=["Jan", "Feb", "Mar", "Apr", "May", "Jun"])
-board = vs.VStack(vs.charts.Title("Visits", subtitle="Web and app, 2026"),
-                   vs.HStack(line, line.legend(), gap=12, align="center"), gap=10)
+months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"]
+line = vs.charts.Line({"web": [3, 5, 4, 7, 6, 8], "app": [2, 3, 5, 4, 6, 7]}, labels=months)
+title = vs.charts.Title("Visits", subtitle="Web and app, 2026")
+chart_and_key = vs.HStack(line, line.legend(), gap=12, align="center")
+board = vs.VStack(title, chart_and_key, gap=10)
 doc = vs.Document(500, 300)
 doc.add(board).translate(16, 16)
 doc
@@ -281,9 +293,10 @@ heat = vs.colors.Colormap(["#3b4cc0", "#f6e27a", "#d9483b"], stops=[-10, 10, 30]
 rng = np.random.default_rng(3)
 x, y = rng.normal(size=(2, 400))
 scatter = vs.charts.Scatter(x, y, color=10 + 8 * x, colormap=heat)
-board = vs.VStack(vs.HStack(scatter, scatter.colorbar(direction="vertical", size=160, format="{:.0f}°"),
-                              gap=12, align="center"),
-                   vs.charts.ColorBar(heat, size=260, label="Temperature (°C)"), gap=16)
+side_bar = scatter.colorbar(direction="vertical", size=160, format="{:.0f}°")   # the scatter's own key
+long_bar = vs.charts.ColorBar(heat, size=260, label="Temperature (°C)")         # the colormap alone
+top_row = vs.HStack(scatter, side_bar, gap=12, align="center")
+board = vs.VStack(top_row, long_bar, gap=16)
 doc = vs.Document(480, 340)
 doc.add(board).translate(16, 16)
 doc
@@ -336,8 +349,9 @@ the accent color and grays the rest; `colors=` sets your own series colors inste
 ```python
 import vecscript as vs
 
+chart = vs.charts.Bar({"Q1": 12, "Q2": 18, "Q3": 9}, highlight="Q2", values=True)
 doc = vs.Document(380, 240, background=True)
-doc.add(vs.charts.Bar({"Q1": 12, "Q2": 18, "Q3": 9}, highlight="Q2", values=True)).translate(10, 10)
+doc.add(chart).translate(10, 10)
 doc.theme = vs.themes.get("default").dark      # the same chart, dark
 doc
 ```

@@ -17,7 +17,7 @@ vecscript build --format pdf   # one format only
 | `main.py` | The entry, `build(doc)`: arranges the pieces |
 | `data.py` | Reads `assets/data/values.csv` into rows |
 | `components/` | `title_block` and `bar_chart`; each returns the elements it made |
-| `animations/` | `rise`, the badge's animation (`@vs.registry.animation`) |
+| `animations/` | `my_rise`, the badge's animation (`@vs.registry.animation`) |
 | `theme.toml` | Palette, fonts (sizes in millimeters) and role styles |
 | `assets/` | `data/` (the CSV), `fonts/` (registered before every build), `images/` |
 | `output/` | Build results (not committed) |

@@ -8,7 +8,8 @@ import vecscript as vs
 
 doc = vs.Document(120, 80)
 box = doc.rect(10, 10, 100, 60, rx=8, fill="gold", stroke="black")
-doc.text("vecscript", font_size=16, text_anchor="middle").place(box.bbox.center)
+name = doc.text("vecscript", font_size=16)
+name.place(box.center)                        # centered on the box
 
 doc.save("figure.svg")
 doc.save("figure.png", scale=2)               # options of the format: twice the pixels
@@ -85,7 +86,8 @@ import warnings
 card = vs.Document(120, 60)
 tile = card.rect(10, 10, 50, 40, fill="teal")
 tile.interact.hover(fill="gold")
-card.link(vs.Text("Docs", font_size=14), href="https://example.com").right_of(tile, gap=10)
+link = card.link(vs.Text("Docs", font_size=14), href="https://example.com")
+link.right_of(tile, gap=10)
 with warnings.catch_warnings(record=True) as caught:
     warnings.simplefilter("always")
     card.save("card.png")
@@ -189,7 +191,8 @@ are pixels. `dpi=` on raster exports then gives the real size in pixels:
 poster = vs.Document(size="a4")                     # 210 x 297 mm; coordinates are millimeters
 poster.rect(10, 10, 190, 277, fill="none", stroke="black", stroke_width=0.5)
 band = poster.rect(20, 20, 170, 40, fill="steelblue")
-poster.text("Poster", font_size=20, text_anchor="middle", fill="white").place(band.bbox.center)
+heading = poster.text("Poster", font_size=20, fill="white")
+heading.place(band.center)
 poster.save("poster.png", dpi=150)                   # 1241 x 1755 pixels
 wide = vs.Document(size="a4-landscape")             # any name turns with -landscape or -portrait
 wide.rect(20, 20, 257, 40, fill="tomato")
@@ -232,7 +235,8 @@ bytes instead), and `Document.open_all` reads them all back as a list:
 ```python
 cover = vs.Document(160, 90)
 cover.rect(0, 0, 160, 90, fill="navy")
-cover.text("Results", font_size=20, text_anchor="middle", fill="white").align(cover)
+heading = cover.text("Results", font_size=20, fill="white")
+heading.align(cover)                                         # centered on the page
 body = vs.Document(120, 80)
 body.rect(10, 10, 100, 60, rx=8, fill="seagreen")
 vs.Document.save_all([cover, body], "report.pdf")            # two pages, each its own size
@@ -288,7 +292,7 @@ requirement:
 
 ```python
 data = doc.export("pdf")
-vs.formats.identify(data).name                       # 'pdf'; raises when nothing recognizes the data
+print(vs.formats.identify(data).name)                # raises when nothing recognizes the data
 again = vs.Document.from_string(data)                # no format needed for bytes or text
 chart = vs.Document.from_string("flowchart LR\n  A --> B")   # Mermaid, from its first keyword
 vs.show(again, chart)
@@ -305,7 +309,7 @@ vs.show(again, chart)
    a `UserWarning` naming both, since a renamed file is more likely than content that lies.
 
 `Document.from_string(data)` without a format detects the same way and reads unrecognized markup as SVG,
-so SVG parse errors stay as they were; other unrecognized text raises. `vs.formats.identify(data)` returns the
+so broken SVG raises SVG parse errors; other unrecognized text raises. `vs.formats.identify(data)` returns the
 format and raises when nothing recognizes the content; `vs.formats.detect(data)` returns `None` instead.
 
 Formats are asked by `priority`, highest first: binary signatures (100); markup and structured text
@@ -373,7 +377,7 @@ drawing: transforms, clipping, patterns and markers are worked into the shapes t
 filters cannot be. PowerPoint, Word, Excalidraw, draw.io and EPS draw an element with a filter or mask as a
 picture of how it looks, placed over the element's painted area (a drop shadow's picture is larger than
 its shape); everything else stays editable. `save(..., fallback="drop")` keeps those elements as shapes
-without the effect instead, exactly as before, and `dpi=` sets the pictures' resolution (192 by default).
+without the effect instead, and `dpi=` sets the pictures' resolution (192 by default).
 Text stays editable text, so a filter on text (a neon glow) is dropped.
 
 - **Excalidraw** embeds each picture as an image element with its file.
@@ -412,7 +416,8 @@ cut = doc.add(vs.Layer(label="Cut"))
 cut.rect(10, 10, 300, 200, fill="none", stroke="red")
 engrave = doc.add(vs.Layer(label="Engrave"))
 engrave.text("Hello", x=40, y=120, font_size=48)
-doc.add(vs.Layer(vs.Rect(0, 0, 755, 377, fill="none", stroke="#ccc"), label="Guides", visible=False))
+frame = vs.Rect(0, 0, 755, 377, fill="none", stroke="#ccc")
+doc.add(vs.Layer(frame, label="Guides", visible=False))        # hidden: never sent to the machine
 
 doc.save("panel.dxf")
 doc.save("panel.gcode", mode="laser", powers={"Engrave": 300, "Cut": 1000})
@@ -458,9 +463,11 @@ doc = vs.Document(100 * vs.mm, 60 * vs.mm)
 with doc.layer("Art"):
     badge = doc.circle(30, 30, 18, fill="white")
     face = doc.circle(30, 28, 11, fill="tomato", stroke="navy", stroke_width=0.8)
-    doc.text("Hi", font_size=4, font_weight="bold", fill="navy").below(face, gap=1)
+    greeting = doc.text("Hi", font_size=4, font_weight="bold", fill="navy")
+    greeting.below(face, gap=1)
 with doc.layer("Cut", operation="cut"):
-    doc.add(badge.copy().update(fill="none", stroke="magenta"))
+    outline = doc.add(badge.copy())                    # the cut line follows the badge's edge
+    outline.update(fill="none", stroke="magenta")
 
 doc.save("badge-print.svg", cutter="print-then-cut")   # art grouped with its cut line, for print then cut
 doc.save("badge-cut.svg", cutter="cut-only")            # the cut lines alone, for cutting vinyl or card
@@ -525,8 +532,9 @@ reader of the file may lack the fonts:
 
 ```python
 memo = vs.Document(160, 50)
-memo.rect(0, 0, 160, 50, fill="lavender")
-memo.text("Selectable text", x=80, y=30, font_size=16, text_anchor="middle", fill="indigo")
+paper = memo.rect(0, 0, 160, 50, fill="lavender")
+words = memo.text("Selectable text", font_size=16, fill="indigo")
+words.align(paper)
 memo.save("memo.pdf")                  # selectable text
 memo.save("memo.pdf", text=False)      # glyph outlines only
 memo.save("memo.tex")
@@ -588,10 +596,15 @@ import vecscript as vs
 
 def logo(theme: vs.Theme | str = "default", color_scheme: str | None = None) -> vs.Document:
     chosen = vs.Theme.of(theme)
-    palette = (chosen if color_scheme is None else chosen.side(color_scheme)).palette
+    if color_scheme is not None:
+        chosen = chosen.side(color_scheme)          # its light or dark side
+    palette = chosen.palette
     doc = vs.Document(root=vs.Svg(view_box=(-50, -50, 100, 100)))
     doc.rect(-50, -50, 100, 100, rx=22, fill=palette.primary)
-    doc.path(fill="none", stroke=palette.on_primary, stroke_width=12).move_to(-22, 18).line_to(0, -24).line_to(22, 18)
+    peak = doc.path(fill="none", stroke=palette.on_primary, stroke_width=12)
+    peak.move_to(-22, 18)
+    peak.line_to(0, -24)
+    peak.line_to(22, 18)
     return doc
 
 light = logo()

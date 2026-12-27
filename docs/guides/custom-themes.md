@@ -15,13 +15,23 @@ follow their sources:
 ```python
 import vecscript as vs
 
+def border_color(palette):
+    """The border color, worked out from the primary color."""
+    return palette.primary.mix(palette.background, 0.6)
+
+
+def badge_role(theme):
+    """A new role, colored from the theme's palette."""
+    return {"fill": theme.palette.accent, "stroke": theme.palette.primary}
+
+
 brand = vs.themes.get("default").replace(
     name="brand",
-    palette={"primary": "#7c3aed", "border": lambda p: p.primary.mix(p.background, 0.6)},
+    palette={"primary": "#7c3aed", "border": border_color},
     fonts={"family": "Georgia, serif", "sizes": {"title": 28}},
     roles={
-        "box": {"stroke-width": 2},                                  # merged into the existing box role
-        "badge": lambda t: {"fill": t.palette.accent, "stroke": t.palette.primary},  # a new role
+        "box": {"stroke-width": 2},     # merged into the existing box role
+        "badge": badge_role,
     },
 )
 print(brand.style("box"), brand.style("badge"))
@@ -65,7 +75,8 @@ print(plain.palette.border, plain.style("box"))
 doc = vs.Document(160, 60, theme=plain)
 doc.rect(0, 0, 160, 60).as_role("background")
 card = doc.rect(10, 10, 60, 40, rx=6).as_role("box")
-doc.text("Plain").as_role("title").right_of(card, gap=12)
+title = doc.text("Plain").as_role("title")
+title.right_of(card, gap=12)
 doc
 ```
 
@@ -101,14 +112,15 @@ tiger = cat.palette.tiger
 print(cat.palette["tiger.light"], tiger.shade, list(tiger))
 doc = vs.Document(160, 80, theme=cat)
 face = doc.circle(40, 40, 30).as_role("tiger")
-doc.circle(0, 0, 14, fill=tiger.light).right_of(face, gap=20)
+spot = doc.circle(0, 0, 14, fill=tiger.light)
+spot.right_of(face, gap=20)
 doc
 ```
 
 A group's own color is its `base`: `palette["tiger"]`, `{palette.tiger}` and the paint name `"tiger"` all give
 `tiger.base`. TOML cannot hold both `tiger = "#ff9a2e"` and a `[palette.tiger]` table, and this way a color can
 grow into a group without renaming anything that uses it. Keys and iteration give the full names
-(`"tiger.base"`); flat names such as `tiger_shade` keep working as before.
+(`"tiger.base"`); flat names such as `tiger_shade` work too.
 
 In Python a group is a nested mapping, the same as the dotted names: `palette={"tiger": {"base": "#ff9a2e",
 "shade": "#f07f1a"}}`. Variants merge groups key by key, so `replace(palette={"tiger": {"light": "#fff4e6"}})`
@@ -253,14 +265,15 @@ every size that follows it changes too:
 ```python
 import vecscript as vs
 
-roomy = vs.themes.get("default").replace(name="roomy", dimensions={"radius": 14, "padding": "1em",
-                                                                    "chart": {"bar": {"radius": 4}}})
+sizes = {"radius": 14, "padding": "1em", "chart": {"bar": {"radius": 4}}}
+roomy = vs.themes.get("default").replace(name="roomy", dimensions=sizes)
 print(roomy.dimension("code.radius"), roomy.dimensions["code.padding"])
 print(roomy.explain("dimensions.code.radius"))
 snippet = vs.Document(theme=roomy)
 rounder = snippet.add(vs.CodeBlock("print('rounder')"))
-with vs.themes.get("default"):
-    snippet.add(vs.CodeBlock("print('as before')")).below(rounder, gap=8, align="left")
+with vs.themes.get("default"):                  # built in the default theme instead
+    standard = snippet.add(vs.CodeBlock("print('the default')"))
+standard.below(rounder, gap=8, align="left")
 snippet
 ```
 
@@ -305,8 +318,9 @@ bold = vs.themes.get("default").replace(roles={
     "badge": {"fill": "{palette.accent}", "effect": {"name": "glow", "radius": 3, "color": "{palette.accent}"}},
 })
 doc = vs.Document(260, 110, theme=bold, background=True)
-doc.text("Results", x=20, y=44).as_role("title")      # still text: selectable, searchable
-doc.circle(200, 70, 16).as_role("badge")
+title = doc.text("Results", x=20, y=44).as_role("title")   # still text: selectable, searchable
+badge = doc.circle(0, 0, 16).as_role("badge")
+badge.right_of(title, gap=50)
 doc.theme = bold.replace(roles={"title": {"effect": "none"}})   # a variant without the shadow: it goes
 doc
 ```
@@ -352,9 +366,10 @@ wobbly = vs.themes.get("default").replace(roles={
     "line": {"path_effect": "roughen", "stroke-linecap": "round"},
 })
 doc = vs.Document(240, 100, theme=wobbly)
-doc.rect(16, 16, 90, 60).as_role("box")
-doc.rect(134, 16, 90, 60).as_role("box")
-doc.line(106, 46, 134, 46).as_role("line")
+first = doc.rect(16, 16, 90, 60).as_role("box")
+second = doc.rect(0, 0, 90, 60).as_role("box")
+second.right_of(first, gap=28)
+link = doc.line(first.center_right, second.center_left).as_role("line")
 doc
 ```
 
@@ -373,16 +388,26 @@ import vecscript as vs
 doc = vs.Document(420, 260, theme="sketch", background=True)
 for x in range(20, 420, 40):
     doc.line(x, 0, x, 260).as_role("grid")
-doc.text("Hand-drawn plan", x=24, y=40).as_role("title")
-doc.rect(24, 64, 150, 80).as_role("box")
-doc.text("Collect", x=60, y=110).as_role("text")
-doc.line(176, 104, 254, 104).as_role("line")
-doc.circle(300, 104, 44).as_role("shape")
-doc.text("Ship", x=284, y=110).as_role("label")
-doc.rect(24, 170, 90, 50).as_role("accent")
-doc.polygon([(150, 220), (190, 170), (230, 220)]).as_role("success")
-doc.circle(290, 196, 8).as_role("dot")
-doc.text("a quick caption", x=260, y=240).as_role("caption")
+title = doc.text("Hand-drawn plan", x=24, y=40).as_role("title")
+
+box = doc.rect(0, 0, 150, 80).as_role("box")
+box.below(title, gap=20, align="left")
+collect = doc.text("Collect").as_role("text")
+collect.center = box.center
+ship = doc.circle(0, 0, 44).as_role("shape")
+ship.right_of(box, gap=80)
+arrow = doc.line(box.center_right, ship.center_left).as_role("line")
+label = doc.text("Ship").as_role("label")
+label.center = ship.center
+
+square = doc.rect(0, 0, 90, 50).as_role("accent")
+square.below(box, gap=26, align="left")
+peak = doc.polygon([(0, 50), (40, 0), (80, 50)]).as_role("success")
+peak.right_of(square, gap=36, align="bottom")
+dot = doc.circle(0, 0, 8).as_role("dot")
+dot.right_of(peak, gap=50)
+caption = doc.text("a quick caption").as_role("caption")
+caption.below(dot, gap=10)
 doc
 ```
 
@@ -404,8 +429,9 @@ banner = vs.themes.get("default").dark.replace(roles={
     "panel": {"fill": {"pattern": "dots", "gap": 10}, "stroke": "{palette.border}"},
 })
 doc = vs.Document(260, 120, theme=banner, background=True)
-doc.rect(16, 16, 110, 88).as_role("banner")
-doc.rect(140, 16, 104, 88).as_role("panel")
+left = doc.rect(16, 16, 110, 88).as_role("banner")
+right = doc.rect(0, 0, 104, 88).as_role("panel")
+right.right_of(left, gap=14)
 doc
 ```
 
@@ -504,8 +530,8 @@ head = people.roles.man.head
 print(head.name, head.fill, head.stroke)
 doc = vs.Document(160, 80, theme=people)
 face = doc.circle(40, 40, 24).as_role(head)
-note = doc.add(vs.VStack(vs.text("Hi").as_role(people.roles.caption), padding=6,
-                          fill=people.roles.surface, stroke=people.roles.man))
+greeting = vs.text("Hi").as_role(people.roles.caption)
+note = doc.add(vs.VStack(greeting, padding=6, fill=people.roles.surface, stroke=people.roles.man))
 note.right_of(face, gap=12)
 doc
 ```
@@ -527,8 +553,9 @@ ui = vs.themes.get("default").replace(roles={
     },
 })
 doc = vs.Document(200, 70, theme=ui)
-doc.rect(20, 15, 160, 40).as_role("button")
-doc.text("Hover me", x=100, y=40, text_anchor="middle").as_role("label")
+button = doc.rect(20, 15, 160, 40).as_role("button")
+label = doc.text("Hover me").as_role("label")
+label.center = button.center
 doc
 ```
 
@@ -552,9 +579,12 @@ import vecscript as vs
 
 snappy = vs.themes.get("default").replace(motion={"duration": 0.4, "easing": "ease-out", "stagger": 0.1})
 doc = vs.Document(200, 60, theme=snappy)
-row = doc.group(*(vs.circle(30 + 35 * i, 30, 12).as_role("dot") for i in range(5)))
+row = doc.add(vs.HStack(gap=23, padding=18))
+for _ in range(5):
+    row.add(vs.circle(0, 0, 12).as_role("dot"))
 row.animate.stagger("fade_in")                 # 0.4 s each, 0.1 s apart, easing out
-print(snappy.motion["duration"], row[1].find_all(vs.Animate)[0].get("begin"))
+second = row[1].find_all(vs.Animate)[0]
+print(snappy.motion["duration"], second.get("begin"))
 doc
 ```
 
@@ -696,7 +726,8 @@ frame = poster.data.frame
 print(repr(frame.width), frame.height, poster.style("headline")["font-size"])
 doc = vs.Document(frame.width.to_user_units(), frame.height, theme=poster)
 doc.rect(0, 0, doc.width, doc.height).as_role("box")
-doc.text(frame.title, x=24, y=60).as_role("headline")
+headline = doc.text(frame.title).as_role("headline")
+headline.align(doc.view_box)                    # centered on the page
 doc
 ```
 
@@ -726,9 +757,18 @@ with the column of the expression, cycles, and the keys that use a broken key:
 ```python
 import vecscript as vs
 
+bad = '''
+name = "bad"
+
+[palette]
+primary = "#ff"
+accent = "=lighten({palette.primary}, 0.2)"
+
+[roles.box]
+fil = "red"
+'''
 with open("bad.toml", "w", encoding="utf-8") as file:
-    file.write('name = "bad"\n[palette]\nprimary = "#ff"\naccent = "=lighten({palette.primary}, 0.2)"\n'
-               '[roles.box]\nfil = "red"\n')
+    file.write(bad)
 for problem in vs.Theme.check("bad.toml"):
     print(problem)
 ```

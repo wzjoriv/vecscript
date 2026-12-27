@@ -81,9 +81,7 @@ side meets WCAG AA contrast (4.5:1) against both `background` and `surface`; tit
 side. Your own are in [Your own theme](custom-themes.md#your-own-theme).
 
 The built-in themes are TOML files in `vecscript/model/theme/builtin/`, in the same format as your own
-[theme files](custom-themes.md#theme-files): `default.toml` declares every key, and the others `extend` it. The names
-`light`, `dark`, `noir`, `alucard`, `one-light` and `one-dark` were themes of their own before the families;
-asking for one raises an error that says what it is now (`theme 'noir' is now theme='paper', color_scheme='dark'`).
+[theme files](custom-themes.md#theme-files): `default.toml` declares every key, and the others `extend` it.
 
 The Dracula family follows the Dracula palette (MIT licensed, draculatheme.com) and the One family Atom's One
 Dark and One Light themes (MIT licensed). Where an official comment gray is too faint for caption text, the
@@ -173,12 +171,18 @@ phone. Both are also keywords of every element (`vs.group(..., color_scheme="dar
 ```python
 import vecscript as vs
 
-doc = vs.Document(420, 140, background=True)
-day = doc.group(vs.rect(16, 16, 180, 108, rx=10).as_role("box"),
-                vs.text("Day", x=32, y=56).as_role("title"), vs.text("plain text", x=32, y=96))
-night = doc.group(vs.rect(224, 16, 180, 108, rx=10).as_role("box"),
-                  vs.text("Night", x=240, y=56).as_role("title"), vs.text("plain text", x=240, y=96),
-                  color_scheme="dark")
+
+
+def themed_card(name):
+    title = vs.text(name).as_role("title")
+    return vs.VStack(title, vs.text("plain text"), gap=24, padding=16, width=180, fill="box", corner_radius=10)
+
+
+doc = vs.Document(background=True)
+day = doc.add(themed_card("Day"))
+night = doc.add(themed_card("Night"))
+night.color_scheme = "dark"                    # this card and everything in it
+night.right_of(day, gap=28)
 print(night.color_scheme, doc.theme.side("dark").label)
 doc
 ```
@@ -351,12 +355,13 @@ ratio 1.25; `paper` and `print` use a gentler 1.2, `brutalist` a louder 1.333.
 ```python
 import vecscript as vs
 
-doc = vs.Document(360, 250, background=True)
-for level, y in zip(range(1, 7), (42, 80, 110, 136, 157, 175)):
-    doc.heading(f"Heading {level}", level=level, x=12, y=y)
-doc.body("Body text at the base size", x=12, y=200)
-doc.text("A quote, muted and italic", x=12, y=220).as_role("quote")
-doc.text("A footnote", x=12, y=238).as_role("footnote")
+doc = vs.Document(background=True)
+column = doc.add(vs.VStack(gap=6, padding=12))
+for level in range(1, 7):
+    column += vs.text(f"Heading {level}").as_role(f"heading.{level}")
+column += vs.text("Body text at the base size").as_role("body")
+column += vs.text("A quote, muted and italic").as_role("quote")
+column += vs.text("A footnote").as_role("footnote")
 doc
 ```
 
@@ -365,12 +370,12 @@ Change the scale and every heading follows; a role entry still wins for one leve
 ```python
 import vecscript as vs
 
-big = vs.themes.get("default").replace(fonts={"scale": {"base": 12, "ratio": 1.5}},
-                                     roles={"heading.1": {"fill": "{palette.primary}"}})
+scale = {"base": 12, "ratio": 1.5}
+big = vs.themes.get("default").replace(fonts={"scale": scale}, roles={"heading.1": {"fill": "{palette.primary}"}})
 doc = vs.Document(360, 140, theme=big)
-doc.heading("Bold claim", level=1, x=12, y=62)
-doc.heading("Supporting point", level=3, x=12, y=100)
-doc.body("Details in body text.", x=12, y=126)
+claim = doc.heading("Bold claim", level=1, x=12, y=62)
+point = doc.heading("Supporting point", level=3).below(claim, gap=10, align="left")
+doc.body("Details in body text.").below(point, gap=8, align="left")
 doc
 ```
 
@@ -394,7 +399,6 @@ roles, so an imported document restyles with `doc.theme = ...`.
 | Message | Fix |
 | --- | --- |
 | `UnknownNameError: unknown theme 'drakula'; did you mean 'dracula'?` | a name from `vs.themes.list()`, or register your theme ([Your own theme](custom-themes.md#your-own-theme)) |
-| `UnknownNameError: theme 'noir' is now theme='paper', color_scheme='dark'` | the old single-side names are sides of a family now; use what the message says |
 | `ValueError: color_scheme must be one of 'auto', 'light', 'dark', got 'night'; ...` | one of the three, or None |
 | `ThemeError: as_role('boxx'): theme 'default' has no role 'boxx'; did you mean 'box'?` | a [standard role](#standard-roles), or add the role to your theme |
 | `AttributeError: unknown palette role 'primaryy'; did you mean 'primary'?` | the palette roles are listed [above](#built-in-themes); your own colors and [groups](custom-themes.md#palette-groups) are in the theme's file |

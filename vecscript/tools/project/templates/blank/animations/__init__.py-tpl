@@ -1,5 +1,5 @@
 """This project's animation presets; importing the package registers them for ``element.animate.<name>()``."""
 
-from .rise import rise
+from .my_rise import my_rise
 
-__all__ = ["rise"]
+__all__ = ["my_rise"]

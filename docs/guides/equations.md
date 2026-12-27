@@ -7,9 +7,12 @@ To put a formula in a drawing, typeset it with `vs.math.latex` (also `vs.latex`)
 import vecscript as vs
 
 doc = vs.Document(320, 120)
-basel = doc.add(vs.math.latex(r"\sum_{n=1}^{\infty} \frac{1}{n^2} = \frac{\pi^2}{6}", display=True, font_size=20))
+sum_formula = r"\sum_{n=1}^{\infty} \frac{1}{n^2} = \frac{\pi^2}{6}"
+basel = doc.add(vs.math.latex(sum_formula, display=True, font_size=20))
 basel.align(doc, "top", offset=(0, 10))                            # centered near the top of the page
-roots = doc.add(vs.math.asciimath("x = (-b +- sqrt(b^2 - 4ac))/(2a)", font_size=16).update(fill="#1d4ed8"))
+
+roots = doc.add(vs.math.asciimath("x = (-b +- sqrt(b^2 - 4ac))/(2a)", font_size=16))
+roots.update(fill="#1d4ed8")
 roots.align(basel, "top", to="bottom", offset=(0, 14))             # under the first one
 doc.save("formulas.svg")
 doc
@@ -39,7 +42,7 @@ full-size fractions, as in a paragraph of its own. MathML and AsciiMath are type
 `font_size=` sets an equation at a text size, as on text: `vs.math.latex(..., font_size=20)` matches text of `font_size=20`
 (without it the size is 10). The start of its baseline is at `y = 0` of its own coordinates, its origin.
 An equation has the theme role `text`, so unstyled formulas take the theme's text color, on a dark theme
-too; color one with `fill=` on the equation, as `update(fill=...)` does above.
+too; color one with `fill=` on the equation, as `roots.update(fill=...)` does above.
 
 Like text, an equation has a baseline: `baseline_left`, `baseline_center`, `baseline_right` and the
 `"baseline"` pivot. To set a formula inside a line of text, put it right of the text on the same baseline:

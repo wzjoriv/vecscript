@@ -42,7 +42,7 @@ def test_built_in_events_and_their_svg_tokens():
     names = EVENTS.list()
     assert names[:8] == ["click", "hover", "enter", "leave", "press", "release", "focus", "blur"]
     assert {"mousemove", "activate", "DOMActivate", "load", "SVGLoad"} <= set(names)
-    assert EVENTS.get("hover") == Event("hover", "mouseover", "mouseout")
+    assert EVENTS.get("hover") == Event("hover", "mouseenter", "mouseleave")
     assert EVENTS.get("enter") == Event("enter", "mouseover")
     assert EVENTS.get("blur").svg_event == "focusout" and EVENTS.get("mousemove").svg_event == "mousemove"
     assert EVENTS.kind == "event" and EVENTS.group == "vecscript.event"
@@ -106,7 +106,7 @@ def test_replacing_a_built_in_changes_what_svg_writes():
         assert 'begin="key.mousemove+0.25s"' in str(doc)
     finally:
         EVENTS.unregister("hover")
-    assert EVENTS.get("hover").svg_event == "mouseover"
+    assert EVENTS.get("hover").svg_event == "mouseenter"
 
 
 def test_register_takes_an_event_under_another_name():
