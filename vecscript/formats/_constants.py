@@ -12,6 +12,9 @@ __all__ = [
     "BLOCK_COMMENT_RE",
     "BMP_HEADER_SIZES",
     "BMP_SNIFF_SIZE",
+    "BUILTIN_FORMATS",
+    "BUILTIN_PACKAGE",
+    "BUILTIN_READ_ONLY",
     "D2_LINE_RE",
     "D2_SNIFF_LINES",
     "DEFAULT_PAGE_OPTION",
@@ -72,6 +75,24 @@ __all__ = [
     "ZIP_MAGIC",
 ]
 
+BUILTIN_PACKAGE: Final = "vecscript.formats.export"
+BUILTIN_FORMATS: Final = {
+    "dot": "_diagram", "mermaid": "_diagram", "plantuml": "_diagram", "d2": "_diagram",
+    "drawio": "_drawio",
+    "geojson": "_geo", "wkt": "_geo",
+    "html": "_html",
+    "emf": "_metafile",
+    "pptx": "_office", "docx": "_office", "xlsx": "_office",
+    "dxf": "_plotter", "hpgl": "_plotter", "gcode": "_plotter", "fcm": "_plotter",
+    "tiff": "_raster", "png": "_raster", "jpeg": "_raster", "webp": "_raster", "bmp": "_raster", "gif": "_raster", "pnm": "_raster", "ico": "_raster", "icns": "_raster",
+    "excalidraw": "_scene",
+    "svg": "_svg", "sprite": "_svg", "svgz": "_svg",
+    "text": "_text", "markdown": "_text",
+    "pdf": "_vector", "tikz": "_vector", "eps": "_vector",
+    "video": "_video",
+}
+"""The module of :data:`BUILTIN_PACKAGE` that registers each built-in format, in registration order."""
+BUILTIN_READ_ONLY: Final = frozenset({"plantuml", "text", "markdown"})
 DEFAULT_PAGE_OPTION: Final = "page"
 WAYS: Final = ("write", "read")
 """The methods of a format whose options are checked."""

@@ -20,6 +20,9 @@ from .._internal._losses import reported, reporting
 from .._internal._registry import Registry, owner_of
 from ..errors import UnknownNameError
 from ._constants import (
+    BUILTIN_FORMATS,
+    BUILTIN_PACKAGE,
+    BUILTIN_READ_ONLY,
     DEFAULT_PAGE_OPTION,
     DEFAULT_PRIORITY,
     DOCUMENT_MODULE,
@@ -578,6 +581,16 @@ class FormatRegistry(Registry[Format]):
         """
         return [name for name in self.list() if self.get(name).writable]
 
+    def _writers_covering(self, names: Iterable[str]) -> list[str]:
+        """:meth:`writers`, without importing the built-in formats when they cover *names*: then only the built-in
+        writers."""
+        self._plugins()
+        if self._load_builtins is not None:
+            built_in = [name for name in BUILTIN_FORMATS if name not in BUILTIN_READ_ONLY]
+            if set(names) <= set(built_in):
+                return built_in
+        return self.writers()
+
     def readers(self) -> list[str]:
         """The names of the formats that read documents.
 
@@ -674,6 +687,8 @@ class FormatRegistry(Registry[Format]):
              plugins: bool = True) -> Format | None:
         """The format registered as *name*, or known by the MIME type *mime*; None when there is none.
 
+        A built-in name imports only the module that defines it; other lookups import every built-in format.
+
         Examples
         --------
         >>> import vecscript as vs
@@ -681,7 +696,13 @@ class FormatRegistry(Registry[Format]):
         ('pdf', None)
         """
         if mime is None:
-            return None if name is None else super().find(name, plugins=plugins)
+            if name is None:
+                return None
+            if self._load_builtins is not None and name in BUILTIN_FORMATS:
+                importlib.import_module(f"{BUILTIN_PACKAGE}.{BUILTIN_FORMATS[name]}")
+                if name in self.builtins:
+                    return self.builtins[name]
+            return super().find(name, plugins=plugins)
         wanted = _bare(mime)
         formats = [super(FormatRegistry, self).get(each) for each in self._names(plugins=plugins)]
         return (next((each for each in formats if each.mime == wanted), None)
@@ -845,6 +866,10 @@ def _load_builtins() -> None:
     from .export import load_formats
 
     load_formats()
+    order = {name: index for index, name in enumerate(BUILTIN_FORMATS)}
+    loaded = sorted(FORMATS.builtins.items(), key=lambda entry: order.get(entry[0], len(order)))
+    FORMATS.builtins.clear()
+    FORMATS.builtins.update(loaded)
 
 
 FORMATS: Final = FormatRegistry("format", _load_builtins)

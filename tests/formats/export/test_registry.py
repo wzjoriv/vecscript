@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import gzip
+import subprocess
+import sys
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -13,6 +16,39 @@ def drawing() -> vs.Document:
     doc.rect(0, 0, 40, 20, fill="red", id="bg")
     doc.link(href="https://example.org").add(vs.Circle(10, 10, 5, fill="blue"))
     return doc
+
+
+def _fresh(code: str) -> str:
+    return subprocess.run([sys.executable, "-c", code], cwd=Path(__file__).parents[3], capture_output=True, text=True,
+                          check=True).stdout
+
+
+class TestBuiltinTable:
+    def test_table_matches_what_the_modules_register(self) -> None:
+        _fresh("from vecscript.formats._constants import BUILTIN_FORMATS as table, BUILTIN_PACKAGE as package\n"
+               "from vecscript.formats._constants import BUILTIN_READ_ONLY as read_only\n"
+               "from vecscript.formats._format import FORMATS\n"
+               "from vecscript.formats.export import load_formats\n"
+               "FORMATS._builtins()\n"
+               "assert list(FORMATS.builtins) == list(table)\n"
+               "for name, found in FORMATS.builtins.items():\n"
+               "    assert type(found).__module__.startswith(f'{package}.{table[name]}'), name\n"
+               "    assert found.writable != (name in read_only), name\n")
+
+    def test_a_name_imports_only_its_module_and_keeps_the_order(self) -> None:
+        _fresh("import sys, vecscript as vs\n"
+               "from vecscript.formats._constants import BUILTIN_FORMATS\n"
+               "assert vs.formats.writer('svg').name == 'svg'\n"
+               "assert 'vecscript.formats.export._office' not in sys.modules\n"
+               "assert vs.formats.list()[:len(BUILTIN_FORMATS)] == list(BUILTIN_FORMATS)\n")
+
+    def test_checking_project_formats_imports_no_exporter(self, tmp_path: Path) -> None:
+        (tmp_path / "vecscript.toml").write_text('[outputs]\nformats = ["svg", "png", "gif"]\npng = {scale = 2}\n'
+                                                 '[outputs.pages."a*"]\nformats = ["pdf"]\n', encoding="utf-8")
+        _fresh("import sys\nfrom pathlib import Path\nfrom vecscript.tools.project._config import read_config\n"
+               f"read_config(Path({str(tmp_path)!r}))\n"
+               "from vecscript.formats._constants import BUILTIN_FORMATS, BUILTIN_PACKAGE\n"
+               "assert not {f'{BUILTIN_PACKAGE}.{module}' for module in BUILTIN_FORMATS.values()} & set(sys.modules)\n")
 
 
 class TestRegistry:

@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import os
 import warnings
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -16,7 +16,7 @@ from .._format import FORMATS, Format
 if TYPE_CHECKING:
     from ...document import Document
 
-__all__ = ["export", "load", "save"]
+__all__ = ["export", "load", "save", "writers_covering"]
 
 
 def export(document: Document | Sequence[Document], format: str, *, seconds: float | None = None,
@@ -65,6 +65,29 @@ def export(document: Document | Sequence[Document], format: str, *, seconds: flo
     """
     exporter = FORMATS.writer(format)
     return exporter.write(_frames(exporter, document, seconds), **{**exporter.options_for(format), **options})
+
+
+def writers_covering(names: Iterable[str]) -> list[str]:
+    """The writer names to check *names* against, without importing the built-in formats when those cover them.
+
+    Parameters
+    ----------
+    names : iterable of str
+        The format names to be checked.
+
+    Returns
+    -------
+    list of str
+        The built-in writers when every one of *names* is among them and no format has been registered yet,
+        else every writer.
+
+    Examples
+    --------
+    >>> from vecscript.formats.export._exchange import writers_covering
+    >>> "png" in writers_covering(["svg", "png"]), "text" in writers_covering(["text"])
+    (True, False)
+    """
+    return FORMATS._writers_covering(names)
 
 
 def _frames(exporter: Format, document: Document | Sequence[Document], seconds: float | None) -> Any:

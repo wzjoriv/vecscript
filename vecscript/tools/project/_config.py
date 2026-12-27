@@ -4,7 +4,7 @@ The project manifest: ``vecscript.toml``, or ``[tool.vecscript]`` in ``pyproject
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from fnmatch import fnmatchcase
 from pathlib import Path
@@ -13,7 +13,7 @@ from typing import Any
 from ..._internal._messages import suggest
 from ..._internal._toml import loads
 from ...errors import ProjectError
-from ...formats import writers as format_writers
+from ...formats.export._exchange import writers_covering
 from ...model.color import parse_color
 from ...model.units.lengths import Length
 from ...model.units.sizes import PageSize, resolve_size
@@ -264,6 +264,11 @@ def find_manifest(start: Path) -> tuple[Path, Mapping[str, Any]]:
                        "create a project with `vecscript new NAME`")
 
 
+def _known(names: Iterable[str], others: frozenset[str]) -> set[str]:
+    """The format names to check *names* against: *others* and the writers."""
+    return {*others, *writers_covering(set(names) - others)}
+
+
 def _unknown(source: Path, where: str, keys: Mapping[str, Any], allowed: frozenset[str]) -> None:
     for key in keys:
         if key not in allowed:
@@ -289,8 +294,8 @@ def check_size(source: Path, value: object) -> SizeSpec:
 
 def check_formats(where: str, formats: Sequence[object]) -> tuple[str, ...]:
     """*formats* in lower case; an unknown one raises :class:`ProjectError` naming *where*."""
-    known = {*format_writers(), *ANIMATED_FORMATS, *VIDEO_FORMATS, *PROJECT_FORMATS, *FONT_FORMATS}
     names = tuple(str(name).lower() for name in formats)
+    known = _known(names, ANIMATED_FORMATS | VIDEO_FORMATS | PROJECT_FORMATS | {*FONT_FORMATS})
     for name in names:
         if name not in known:
             hint = suggest(name, sorted(known), n=1) or f"; expected one of {', '.join(sorted(known))}"
@@ -375,12 +380,12 @@ def _page_tables(source: Path, table: object) -> tuple[PageOutputs, ...]:
     if not isinstance(table, Mapping):
         raise ProjectError(f"{source}: outputs.pages is a table of page name patterns, not {table!r}")
     rules = []
-    known = {*format_writers(), *ANIMATED_FORMATS, *VIDEO_FORMATS, *FONT_FORMATS}
     for pattern, value in table.items():
         where = f"outputs.pages.{pattern}."
         if not isinstance(value, Mapping):
             raise ProjectError(f"{source}: outputs.pages.{pattern} is a table of formats and exporter options, "
                                f"not {value!r}")
+        known = _known(value.keys() - PAGE_KEYS, ANIMATED_FORMATS | VIDEO_FORMATS | {*FONT_FORMATS})
         _unknown(source, where, value, PAGE_KEYS | known)
         formats = (check_formats(f"{source}: {where}formats", value["formats"]) if "formats" in value else None)
         options: dict[str, dict[str, Any]] = {}
@@ -403,8 +408,8 @@ def read_config(start: Path) -> ProjectConfig:
     project = data.get("project", {})
     outputs = data.get("outputs", {})
     _unknown(source, "project.", project, PROJECT_KEYS)
-    _unknown(source, "outputs.", outputs, OUTPUT_KEYS | {*format_writers(), *ANIMATED_FORMATS, *VIDEO_FORMATS,
-                                                     *PROJECT_FORMATS, *FONT_FORMATS})
+    _unknown(source, "outputs.", outputs, OUTPUT_KEYS | _known(
+        outputs.keys() - OUTPUT_KEYS, ANIMATED_FORMATS | VIDEO_FORMATS | PROJECT_FORMATS | {*FONT_FORMATS}))
     formats = check_formats(f"{source}: outputs.formats", outputs.get("formats", DEFAULT_FORMATS))
     options: dict[str, dict[str, Any]] = {}
     for key, value in outputs.items():
