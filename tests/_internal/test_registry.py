@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import sys
 import warnings
 from importlib import metadata
 
@@ -211,10 +212,13 @@ def test_a_property_looking_a_name_up_does_not_hide_the_error() -> None:
 def test_installed_entry_points_are_scanned_once(monkeypatch: pytest.MonkeyPatch) -> None:
     calls: list[object] = []
     points = metadata.EntryPoints(_points(("count", "builtins:len")))
+    installed: object = points
+    if sys.version_info < (3, 12):
+        installed = metadata.SelectableGroups.load(points)
 
-    def scan(**options: object) -> metadata.EntryPoints:
+    def scan(**options: object) -> object:
         calls.append(options)
-        return points
+        return installed
 
     monkeypatch.setattr(metadata, "entry_points", scan)
     _registry._scan.cache_clear()

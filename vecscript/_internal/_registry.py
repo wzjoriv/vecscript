@@ -519,7 +519,8 @@ def _scan() -> dict[str, tuple[Any, ...]]:
     if sys.version_info >= (3, 12):
         found: Iterable[EntryPoint] = entry_points()
     else:  # Python 3.10 and 3.11 return the points grouped by group name
-        found = [point for points in entry_points().values() for point in points]
+        grouped = entry_points()
+        found = [point for group in grouped.groups for point in grouped.select(group=group)]
     groups: dict[str, list[Any]] = {}
     for point in found:
         groups.setdefault(point.group, []).append(point)
