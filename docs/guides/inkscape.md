@@ -30,7 +30,7 @@ with open("drawing.svg", "w", encoding="utf-8") as handle:
 doc = vs.Document.open("drawing.svg")
 doc["Logo"].rotate(15)                 # found by its Inkscape label
 print(list(doc.layers), doc.guides[0])
-shapes = doc.layers["Shapes"]          # an vs.Layer: name, visible and locked
+shapes = doc.layers["Shapes"]          # a vs.Layer: name, visible and locked
 shapes.locked = True                   # sodipodi:insensitive, as Inkscape's lock
 doc.save("drawing.svg")                # still an Inkscape drawing
 doc
@@ -65,8 +65,8 @@ import vecscript as vs
 
 doc = vs.Document(200, 100)
 with doc.layer("Parts"):
-    doc.rect(60, 40, 80, 20, fill="#ccc")                # the arm before it turns, as a ghost
-    arm = doc.rect(60, 40, 80, 20, fill="tomato", anchor=(60, 50))     # pivot on the left edge
+    ghost = doc.rect(60, 40, 80, 20, fill="#ccc")        # the arm before it turns
+    arm = doc.rect(60, 40, 80, 20, fill="tomato", anchor=ghost.center_left)   # pivot on the left edge
 print('inkscape:transform-center-x="-40"' in doc.to_string())
 arm.rotate(30)                                          # turns around the same point
 doc
@@ -135,9 +135,16 @@ an adapter of their own.
 ```python
 from vecscript.tools import host
 
-doc = host.load(b'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="50"><rect id="box" width="40" height="20"/></svg>')
-host.run_code('doc["box"].rotate(10)\ndoc.circle(70, 25, 10, fill="gold")', doc, host.selected(doc, ["box"]))
-host.apply_theme(doc, "paper", role="accent", selection=host.selected(doc, ["box"]), color_scheme="dark")
+drawing = b'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="50"><rect id="box" width="40" height="20"/></svg>'
+doc = host.load(drawing)                        # what the app hands over
+selection = host.selected(doc, ["box"])         # the objects selected in the app
+
+code = """
+doc["box"].rotate(10)
+doc.circle(70, 25, 10, fill="gold")
+"""
+host.run_code(code, doc, selection)
+host.apply_theme(doc, "paper", role="accent", selection=selection, color_scheme="dark")
 host.save(doc, "from-host.png", options="dpi=192")
 doc
 ```
