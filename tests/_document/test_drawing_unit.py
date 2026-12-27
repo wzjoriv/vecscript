@@ -20,7 +20,7 @@ class TestDrawingUnit:
     def test_lengths_with_units_convert_to_the_drawing_unit(self) -> None:
         page = vs.Document(size="a4", unit="px")
         band = page.rect(0, 0, vs.mm(10), 5)
-        assert float(band.get("width")) == pytest.approx(vs.mm(10).to("px").value, abs=1e-3)
+        assert float(band.get("width", 0)) == pytest.approx(vs.mm(10).to("px").value, abs=1e-3)
 
     def test_without_a_unit_the_size_keeps_its_own(self) -> None:
         assert vs.Document(size="a4").view_box.width == 210

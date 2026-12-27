@@ -143,8 +143,12 @@ def _read(theme: Theme, key: str) -> Any:
 
 def _varied(theme: Theme, key: str, value: Any) -> Theme:
     section, _, rest = key.partition(".")
-    if section in ("palette", "dimensions", "motion"):
-        return theme.replace(**{section: {rest: value}})
+    if section == "palette":
+        return theme.replace(palette={rest: value})
+    if section == "dimensions":
+        return theme.replace(dimensions={rest: value})
+    if section == "motion":
+        return theme.replace(motion={rest: value})
     if section == "fonts":
         table, _, name = rest.partition(".")
         return theme.replace(fonts={table: {name: value}} if name else {table: value})

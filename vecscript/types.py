@@ -109,6 +109,7 @@ __all__ = [
     "BlendModeName",
     "Cap",
     "Child",
+    "ChildLike",
     "ClipboardPlatform",
     "Clock",
     "ColorLike",
@@ -455,6 +456,8 @@ NumbersLike: TypeAlias = "float | npt.ArrayLike"
 
 Child: TypeAlias = _Element | str
 """A child of an element: another element or a text node."""
+ChildLike: TypeAlias = "_Element | str | Document"
+"""What element constructors take as children: elements, text, and documents, drawn as nested pictures of their size."""
 Drawable: TypeAlias = _Transformable
 """An element that moves and places: ``matrix``, ``translate``/``rotate``/``scale``, ``place``, ``align`` and the
 named points. Every drawn element is one (shapes, text, groups, images); annotate per-frame animations with it:

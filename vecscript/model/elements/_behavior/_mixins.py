@@ -24,7 +24,7 @@ from ._transformable import Transformable
 
 if TYPE_CHECKING:
     from ....types import (
-        Child,
+        ChildLike,
         Display,
         FontFamilyLike,
         LengthLike,
@@ -87,7 +87,7 @@ class CoreAttributes(Element):
 
     def __init__(
         self,
-        *args: Child,
+        *args: ChildLike,
         xml_base: str | None = None,
         xml_lang: str | None = None,
         xml_space: XmlSpace | Literal["default", "preserve"] | None = None,
@@ -123,7 +123,7 @@ class ConditionalAttributes(Element):
 
     def __init__(
         self,
-        *args: Child,
+        *args: ChildLike,
         required_features: str | Sequence[str] | None = None,
         required_extensions: str | Sequence[str] | None = None,
         system_language: str | Sequence[str] | None = None,
@@ -170,7 +170,7 @@ class StyleAttributes(StyleMethods, Element):
 
     def __init__(
         self,
-        *args: Child,
+        *args: ChildLike,
         class_: str | Sequence[str] | None = None,
         style: StyleLike | None = None,
         theme: Theme | str | None = None,
@@ -250,7 +250,7 @@ class PresentationAttributes(PresentationMethods, StyleAttributes):
 
     def __init__(
         self,
-        *args: Child,
+        *args: ChildLike,
         fill: PaintLike = None,
         fill_opacity: Opacity | None = None,
         fill_rule: FillRule | None = None,
@@ -330,7 +330,7 @@ class XLinkAttributes(Element):
 
     def __init__(
         self,
-        *args: Child,
+        *args: ChildLike,
         href: str | Element | None = None,
         xlink_title: str | None = None,
         xlink_show: str | None = None,
@@ -403,7 +403,7 @@ class ExternalResourcesAttribute(Element):
     True
     """
 
-    def __init__(self, *args: Child, external_resources_required: bool | None = None, **kwargs: Any) -> None:
+    def __init__(self, *args: ChildLike, external_resources_required: bool | None = None, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         if external_resources_required is not None:
             self._assign(external_resources_required=external_resources_required)

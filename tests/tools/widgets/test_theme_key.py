@@ -12,6 +12,18 @@ def _hue(doc) -> None:
     doc.circle(10, 10, vs.Theme.current().data.brand.hue)
 
 
+def _radius(page: vs.Document) -> float | vs.Length:
+    circle = page.find("circle")
+    assert isinstance(circle, vs.Circle)
+    return circle.r
+
+
+def _fill(page: vs.Document) -> str:
+    rect = page.find("rect")
+    assert rect is not None
+    return str(rect.get("fill"))
+
+
 BRAND = vs.themes.get("default").replace(data={"brand": {"hue": 40}})
 
 
@@ -45,8 +57,8 @@ def test_keys_of_your_own_and_the_function_signature_stays_plain() -> None:
     with BRAND:
         view = vs.explore(page, backend=Recorder())
         assert view.values == {"hue": 40, "size": 3}
-        assert view.document.find("circle").r == 40
-        assert view.update(hue=200).document.find("circle").r == 200
+        assert _radius(view.document) == 40
+        assert _radius(view.update(hue=200).document) == 200
         assert view.code() == "<lambda>(size=3)  # theme: brand.hue=200.0"
 
 
@@ -87,8 +99,8 @@ def test_project_pages_read_and_vary_the_project_theme(tmp_path) -> None:
     (project.root / "theme.toml").write_text('extends = "default"\n[brand]\nhue = 40\n')
     project = vs.Project.load(project.root)
     page = controls(hue=ThemeKey("brand.hue", Slider(0, 360)))(_hue)
-    assert project.draw(page).find("circle").r == 40
-    assert project.draw(page, hue=99).find("circle").r == 99
+    assert _radius(project.draw(page)) == 40
+    assert _radius(project.draw(page, hue=99)) == 99
 
 
 def test_scene_classes_refuse_theme_keys() -> None:
@@ -120,7 +132,7 @@ def test_palette_computed_from_a_key_follows_the_control() -> None:
 
     with hued:
         view = vs.explore(page, backend=Recorder())
-        first = vs.Color(view.document.find("rect").get("fill")).hex
-        second = vs.Color(view.update(hue=220).document.find("rect").get("fill")).hex
+        first = vs.Color(_fill(view.document)).hex
+        second = vs.Color(_fill(view.update(hue=220).document)).hex
     assert first == hued.palette.primary.hex
     assert second == hued.replace(data={"brand": {"hue": 220}}).palette.primary.hex != first

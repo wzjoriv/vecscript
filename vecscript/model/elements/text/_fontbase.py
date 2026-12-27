@@ -13,7 +13,7 @@ from .._behavior import CoreAttributes, PresentationAttributes
 from ..core import Category, Container, ContentModel, Element
 
 if TYPE_CHECKING:
-    from ....types import Child
+    from ....types import ChildLike
     from ..shapes import Path
     from ._glyphs import Glyph
 
@@ -23,7 +23,7 @@ __all__ = ["FontGlyphs"]
 class _GlyphBase(PresentationAttributes, CoreAttributes, Container[Element], category=Category.FONT):
     def __init__(
         self,
-        *children: Child,
+        *children: ChildLike,
         d: PathData | Path | str | None = None,
         horiz_adv_x: float | None = None,
         vert_origin_x: float | None = None,

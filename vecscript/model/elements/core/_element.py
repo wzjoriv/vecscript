@@ -43,7 +43,7 @@ from ._tree import TreeEditing
 
 if TYPE_CHECKING:
     from ...._internal._typing import Self
-    from ....types import Child
+    from ....types import Child, ChildLike
     from .._accessors import Interactions
     from .._motion import Motion
     from ..structure import Use
@@ -168,7 +168,7 @@ class Element(Construction, AttributeAccess, TreeEditing, DrawingOrder, Queryabl
 
     def __init__(
         self,
-        *children: Child,
+        *children: ChildLike,
         id: str | None = None,
         attributes: Mapping[str, AttrValue] | None = None,
         **extra: AttrValue,

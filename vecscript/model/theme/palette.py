@@ -153,6 +153,8 @@ class Palette(Mapping[str, Color], Pictured):
             source = evaluate(source, lambda path: self._reference(name, path), f"palette.{name}")  # type: ignore[assignment]
             if isinstance(source, bool) or not isinstance(source, (str, Color)):
                 raise ThemeError(f"palette.{name}: expected a color, got {source!r}")
+        if callable(source):
+            raise ThemeError(f"palette.{name}: expected a color, got {source!r}")
         try:
             return as_color(source)
         except (TypeError, ValueError) as error:

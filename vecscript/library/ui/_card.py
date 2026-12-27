@@ -14,7 +14,7 @@ from ._constants import CARD, SIZES
 from ._style import ui_role
 
 if TYPE_CHECKING:
-    from ...types import Child, LayoutLength, PaddingLike, PaintLike
+    from ...types import ChildLike, LayoutLength, PaddingLike, PaintLike
 
 __all__ = ["Card"]
 
@@ -78,7 +78,7 @@ class Card(VStack):
         "title": ("title", None), "subtitle": ("subtitle", None), "gap": ("gap", CARD["gap"]),
         "padding": ("padding", CARD["padding"]), "fill": ("_box_fill", "card")}
 
-    def __init__(self, *children: str | Child, title: str | None = None, subtitle: str | None = None,
+    def __init__(self, *children: str | ChildLike, title: str | None = None, subtitle: str | None = None,
                  gap: LayoutLength = CARD["gap"], padding: PaddingLike = CARD["padding"], fill: PaintLike = "card",
                  **kwargs: Any) -> None:
         self._title, self._subtitle = title, subtitle
