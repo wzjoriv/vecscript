@@ -657,12 +657,14 @@ starts with “animations”.</p>
 </section>
 <section id="live-preview">
 <h2>Live preview<a class="headerlink" href="#live-preview" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">vecscript</span> <span class="pre">preview</span></code> serves <code class="docutils literal notranslate"><span class="pre">http://127.0.0.1:8000/</span></code> and opens it. The page shows the drawing with a tab
-per page or scene, and beside it the controls the page declares with <code class="docutils literal notranslate"><span class="pre">&#64;vs.widgets.controls</span></code> (see
-<a class="reference internal" href="widgets.html"><span class="doc">Widgets: controls on a drawing</span></a>). Moving a control redraws only the pages that use it, in memory; saving a file reloads
-the project’s code and redraws. A second after a save the outputs are written as <code class="docutils literal notranslate"><span class="pre">vecscript</span> <span class="pre">build</span></code> writes
-them, and the <strong>Export</strong> button writes them on demand with the current control values. Errors show their
-traceback under the last drawing that worked.</p>
+<p><code class="docutils literal notranslate"><span class="pre">vecscript</span> <span class="pre">preview</span></code> serves <code class="docutils literal notranslate"><span class="pre">http://127.0.0.1:8000/</span></code> and opens it. The page shows a document tab per
+page or scene (the arrow keys switch them), the drawing in the middle, and at the right an inspector
+with the controls the page declares with <code class="docutils literal notranslate"><span class="pre">&#64;vs.widgets.controls</span></code> (see <a class="reference internal" href="widgets.html"><span class="doc">Widgets: controls on a drawing</span></a>); the inspector
+folds away, and the status bar shows the connection, the render time, the drawing’s size and the zoom
+(fit or actual size). Light or dark follows the system. Moving a control redraws only the pages that
+use it, in memory; saving a file reloads the project’s code and redraws. A second after a save the
+outputs are written as <code class="docutils literal notranslate"><span class="pre">vecscript</span> <span class="pre">build</span></code> writes them. Errors show their traceback under the last
+drawing that worked.</p>
 <p>In a notebook, <code class="docutils literal notranslate"><span class="pre">project.preview()</span></code> shows every built output inline, <code class="docutils literal notranslate"><span class="pre">project.draw(build,</span> <span class="pre">theme=&quot;dark&quot;)</span></code>
 draws one page with control values and returns the document, and <code class="docutils literal notranslate"><span class="pre">project.explore(build)</span></code> puts the
 drawing beside a live panel of its controls. A notebook project needs the <code class="docutils literal notranslate"><span class="pre">notebook</span></code> extra
@@ -805,7 +807,7 @@ drawing beside a live panel of its controls. A notebook project needs the <code 
 <span class="n">open</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="w">                       </span><span class="c1"># open a browser on start</span>
 <span class="n">debounce_ms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">80</span><span class="w">                  </span><span class="c1"># pause after a control moves before drawing</span>
 <span class="n">build_on_save</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="w">              </span><span class="c1"># write the outputs after a save</span>
-<span class="n">formats_on_build</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"svg"</span><span class="p">]</span><span class="w">        </span><span class="c1"># what saves and Export write</span>
+<span class="n">formats_on_build</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"svg"</span><span class="p">]</span><span class="w">        </span><span class="c1"># what a save writes</span>
 </pre></div>
 </div>
 <p>An unknown key or a bad value stops the build with the file and the key in the message. A

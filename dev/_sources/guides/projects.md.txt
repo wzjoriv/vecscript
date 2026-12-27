@@ -156,12 +156,14 @@ starts with "animations".
 
 ## Live preview
 
-`vecscript preview` serves `http://127.0.0.1:8000/` and opens it. The page shows the drawing with a tab
-per page or scene, and beside it the controls the page declares with `@vs.widgets.controls` (see
-{doc}`widgets`). Moving a control redraws only the pages that use it, in memory; saving a file reloads
-the project's code and redraws. A second after a save the outputs are written as `vecscript build` writes
-them, and the **Export** button writes them on demand with the current control values. Errors show their
-traceback under the last drawing that worked.
+`vecscript preview` serves `http://127.0.0.1:8000/` and opens it. The page shows a document tab per
+page or scene (the arrow keys switch them), the drawing in the middle, and at the right an inspector
+with the controls the page declares with `@vs.widgets.controls` (see {doc}`widgets`); the inspector
+folds away, and the status bar shows the connection, the render time, the drawing's size and the zoom
+(fit or actual size). Light or dark follows the system. Moving a control redraws only the pages that
+use it, in memory; saving a file reloads the project's code and redraws. A second after a save the
+outputs are written as `vecscript build` writes them. Errors show their traceback under the last
+drawing that worked.
 
 In a notebook, `project.preview()` shows every built output inline, `project.draw(build, theme="dark")`
 draws one page with control values and returns the document, and `project.explore(build)` puts the
@@ -250,7 +252,7 @@ port = 8000
 open = true                       # open a browser on start
 debounce_ms = 80                  # pause after a control moves before drawing
 build_on_save = true              # write the outputs after a save
-formats_on_build = ["svg"]        # what saves and Export write
+formats_on_build = ["svg"]        # what a save writes
 ```
 
 An unknown key or a bad value stops the build with the file and the key in the message. A
