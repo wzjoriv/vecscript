@@ -10,6 +10,7 @@ from types import MappingProxyType
 from typing import Final
 
 __all__ = [
+    "MIRROR_AXES",
     "AXIS_SIDES",
     "CENTER_SPELLINGS",
     "SIDE_DIRECTIONS",
@@ -1280,3 +1281,6 @@ AXIS_SIDES: Final = (("left", "right"), ("top", "bottom"))
 
 SIDE_DIRECTIONS: Final = ("a horizontal side", "a vertical side")
 """How an error names the sides of each axis (x's left and right are horizontal sides)."""
+
+MIRROR_AXES: Final = ("x", "y")
+"""The words ``mirror()`` takes for its axis: ``x`` mirrors left-right, ``y`` top-bottom."""

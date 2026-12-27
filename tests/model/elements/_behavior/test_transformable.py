@@ -559,3 +559,33 @@ def test_fit_takes_a_document_page_and_a_view_box() -> None:
     assert viewport.bbox == vs.BBox(50.0, 25.0, 100.0, 50.0)
     with pytest.raises(TypeError, match="ViewBox, a document"):
         vs.rect(0, 0, 1, 1).fit("page")  # type: ignore[arg-type]
+
+
+class TestMirror:
+    def test_axis_words_mirror_a_copy_like_the_flips(self):
+        shape = vs.Rect(10, 10, 40, 20)
+        for axis, flip in (("x", "flip_x"), ("y", "flip_y")):
+            copy = shape.mirror(axis, about=(100, 0))
+            expected = getattr(shape.clone(), flip)(about=(100, 0))
+            assert copy is not shape and copy.bbox == expected.bbox
+        assert shape.matrix.is_identity
+
+    def test_a_line_mirrors_across_it(self):
+        shape = vs.Rect(10, 10, 40, 20)
+        assert shape.mirror(((0, 0), (1, 1))).bbox == vs.BBox(10, 10, 20, 40)
+        assert shape.mirror(((0, 50), (10, 50))).bbox == vs.BBox(10, 70, 40, 20)
+        assert shape.mirror((vs.Point(60, 0), vs.Point(60, 1))).bbox == vs.BBox(70, 10, 40, 20)
+
+    def test_mirroring_twice_returns_the_original_place(self):
+        shape = vs.Circle(30, 20, 5)
+        line = ((0, 3), (7, 11))
+        assert shape.mirror(line).mirror(line).bbox.center == pytest.approx(shape.bbox.center)
+
+    def test_bad_axes_raise(self):
+        shape = vs.Rect(1)
+        with pytest.raises(ValueError, match="mirror axis 'z'"):
+            shape.mirror("z")  # pyright: ignore[reportArgumentType]
+        with pytest.raises(ValueError, match="two different points"):
+            shape.mirror(((1, 1), (1, 1)))
+        with pytest.raises(TypeError, match="about= with 'x' or 'y'"):
+            shape.mirror(((0, 0), (1, 0)), about=(0, 0))
