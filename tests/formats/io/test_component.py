@@ -69,6 +69,19 @@ class Callback(vs.Group):
         self.add(vs.rect(0, 0, 1, 1))
 
 
+class Fragile(vs.Group):
+    """Builds once: rebuilding it from its arguments fails."""
+
+    built = 0
+
+    def __init__(self, label: str) -> None:
+        Fragile.built += 1
+        if Fragile.built > 1:
+            raise RuntimeError("built twice")
+        super().__init__()
+        self.add(vs.rect(0, 0, 10, 10))
+
+
 class Custom(vs.Group):
     """Saves through to_params/from_params instead of its constructor."""
 
@@ -186,6 +199,17 @@ class TestRoundTrip:
         assert [type(child) for child in doc[0].slots] == [vs.HStack, Badge]
         assert [type(child) for child in doc[0].slots[0].slots] == [vs.paths.Star, vs.TextBlock]
         assert doc.to_string() == text
+
+    def test_inner_object_that_cannot_rebuild_goes_plain_inside_its_layout(self) -> None:
+        Fragile.built = 0
+        outer = vs.VStack(Fragile("x"), Badge("y"), gap=4)
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            text = save(outer)
+        notes = [str(w.message) for w in caught if w.category is vs.errors.ComponentWarning]
+        assert [entry["component"] for entry in component_attributes(text)] == ["vstack",
+                                                                               f"{__name__}.Badge"]
+        assert len(notes) == 1 and "Fragile couldn't be rebuilt from its arguments (RuntimeError: built twice)" in notes[0]
 
     def test_layouts_that_size_their_children(self) -> None:
         cards = vs.Grid(*[vs.VStack(vs.TextBlock(f"card {index} text", width=60), vs.paths.Star(0, 0, 8), gap=2)
