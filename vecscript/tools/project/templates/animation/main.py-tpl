@@ -10,7 +10,7 @@ from scenes import Intro
 import vecscript as vs
 
 # %% [markdown]
-# The scene lives in `scenes/intro.py`: its dots rise one after another through this project's `rise`
+# The scene lives in `scenes/intro.py`: its dots rise one after another through this project's `my_rise`
 # preset, found by name in `stagger`, and its bar grows in `step`. `scenes` is the entry: add a class in
 # `scenes/` and list it here to render it too (each scene then writes its own files).
 

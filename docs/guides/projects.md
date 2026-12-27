@@ -263,10 +263,10 @@ importing vecscript never does.
 
 | Preset | Starts as | Outputs |
 |---|---|---|
-| `blank` ![](../_static/presets/blank.png) | an 800 x 600 canvas: a title component that returns its lines, and a star moved by the project's own `rise` animation | svg, png |
+| `blank` ![](../_static/presets/blank.png) | an 800 x 600 canvas: a title component that returns its lines, and a star moved by the project's own `my_rise` animation | svg, png |
 | `poster` ![](../_static/presets/poster.png) | an A4 page drawn in millimeters: a bar chart from `assets/data/values.csv` (read by `data.py`), its tallest bar in the accent color | pdf, svg, png |
 | `slides` ![](../_static/presets/slides.png) | a 16:9 deck of scenes in `scenes/` on a shared `Slide` base; points that fade in one by one become PowerPoint effects | pptx, pdf |
-| `animation` ![](../_static/presets/animation.png) | a `Scene` in `scenes/intro.py`: a fading title, staggered `rise` dots and a bar grown in `step` | gif, svg |
+| `animation` ![](../_static/presets/animation.png) | a `Scene` in `scenes/intro.py`: a fading title, staggered `my_rise` dots and a bar grown in `step` | gif, svg |
 | `social` ![](../_static/presets/social.png) | one card design drawn as a 1200 x 630 link preview and a 1080 x 1080 square post (a dict entry), its words in `assets/data/post.toml` | png, svg |
 | `logo` ![](../_static/presets/logo.png) | a `logo(doc)` mark on a 512 x 512 square and every file a site or app needs from it | svg, png at 16, 32, 180, 192 and 512, ico (favicon), icns, webmanifest |
 | `icons` ![](../_static/presets/icons.png) | four line icons on a 24 x 24 grid, one function each, every stroke styled by the theme's `icon` role | one svg per icon, sprite, 96 px png previews |

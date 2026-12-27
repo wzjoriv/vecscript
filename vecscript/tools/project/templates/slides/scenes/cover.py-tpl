@@ -1,6 +1,6 @@
 """The title slide."""
 
-from animations import rise
+from animations import my_rise
 from components import title_block
 
 import vecscript as vs
@@ -35,4 +35,4 @@ class Cover(Slide):
         light = vs.circle(0, 0, body.width * 0.03).as_role("accent")
         light.place(body.bottom_center - (0, body.height * 0.125))
         product = doc.group(body, sheen, ring, light)
-        product.animate.pipe(rise, height=16)
+        product.animate.pipe(my_rise, height=16)

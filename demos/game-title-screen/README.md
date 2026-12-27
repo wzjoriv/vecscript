@@ -24,7 +24,7 @@ What it shows:
   `place(..., at="center")`; the knight keeps to the menu's left with `left_of(window, keep=True)` and stands on the grass, and the
   version tag sits at the panel's bottom-left with `place(frame.bottom_left + (24, -18), at="bottom_left")`.
 - Project animation presets (`animations/`): `scroll` slides a tiled layer by whole periods so the loop has
-  no seam (the ground runs three times as fast as the pines), `flip` swaps sprite frames, and `twinkle`
+  no seam (the ground runs three times as fast as the pines), `sprite_frame` swaps sprite frames, and `twinkle`
   dims and brightens. Everything is SMIL: the SVG plays in a browser and the same document renders to a GIF.
 - The theme (`theme.toml`), whose roles color every layer and set the fonts of the title, tagline, menu and
   prompt.

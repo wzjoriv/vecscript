@@ -144,7 +144,7 @@ class ChangePresets:
         Parameters
         ----------
         preset : str
-            An animation preset by name: ``"fade_in"``, ``"rise"``, ``"appear"`` or one you registered.
+            An animation preset by name: ``"fade_in"``, ``"grow"``, ``"appear"`` or one you registered.
         step : float, optional
             Seconds between the starts of two parts. Defaults to None, the theme's motion ``stagger``
             (0.2 s unless set).

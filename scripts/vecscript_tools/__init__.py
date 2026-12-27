@@ -24,6 +24,7 @@ from pathlib import Path
 
 import typer
 
+from . import _checkout  # noqa: F401  (first: the imports below load this checkout's vecscript)
 from ._conformance import run_suite, write_report
 from ._demo_notebooks import app as demo_notebooks
 from ._demo_outputs import app as demo_outputs

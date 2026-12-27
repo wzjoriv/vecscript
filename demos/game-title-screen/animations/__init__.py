@@ -1,7 +1,7 @@
 """This project's animation presets; importing the package registers them for ``element.animate.<name>()``."""
 
-from .flip import flip
 from .scroll import scroll
+from .sprite_frame import sprite_frame
 from .twinkle import twinkle
 
-__all__ = ["flip", "scroll", "twinkle"]
+__all__ = ["scroll", "sprite_frame", "twinkle"]
