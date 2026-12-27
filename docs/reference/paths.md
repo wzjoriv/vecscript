@@ -13,9 +13,16 @@ operations like any other element.
 | `heart` | `heart(cx, cy, size)` | `Path` |
 | `cross` | `cross(cx, cy, size, *, thickness=None)` | `Polygon` |
 | `rounded_rect` | `rounded_rect(x, y, width, height, *, corner_radius=0)` | `Path` |
-| `callout` | `callout(x, y, width, height, *, tail, shape="speech", corner_radius=8)` | `Path` |
+| `cloud` | `cloud(cx, cy, size, *, bumps=...)` | `Path` |
+| `seal` | `seal(cx, cy, size, *, bumps=...)` | `Path` |
+| `callout` | `callout(x, y, width, height, *, tail, shape="speech", corner_radius=None)` | `Path` |
+| `ribbon` | `ribbon(x, y, width, height, *, notch=None)` | `Polygon` |
+| `page` | `page(x, y, width, height, *, wave=None)` | `Path` |
+| `cylinder` | `cylinder(x, y, width, height, *, cap=None)` | `Path` |
+| `decision` | `decision(x, y, width, height)` | `Polygon` |
+| `parallelogram` | `parallelogram(x, y, width, height, *, slant=None)` | `Polygon` |
 | `arrow` | `arrow(x1, y1, x2, y2, head=10)` | `Path` |
-| `grid` | `grid(x, y, width, height, *, rows, cols)` or `*, spacing` | `Path` |
+| `grid` | `grid(x, y, width, height, *, rows, columns)` or `*, spacing` | `Path` |
 | `spiral` | `spiral(cx, cy, *, turns, start_radius, end_radius)` | `Path` |
 | `wave` | `wave(x, y, width, *, amplitude, wavelength, kind="sine")` | `Path` |
 
@@ -51,7 +58,8 @@ doc
 ```
 
 Presets carry a [theme role](../guides/themes.md), so they follow the document theme: registered shapes
-are `shape` (filled with the palette's primary color), `callout` is `box`, `arrow` is `arrow.line`, `grid`
+are `shape` (filled with the palette's primary color), `callout`, `ribbon`, `page`, `cylinder`, `decision` and
+`parallelogram` are `box`, `arrow` is `arrow.line`, `grid`
 is `grid`, `spiral` and `wave` are `line`; `outline`, `dashed_line` and `dot`
 are `outline`, `line` and `dot`. Presentation keywords you pass go into the inline
 `style`, so they win over the role. `grid`, `spiral` and `wave` return open paths with `fill="none"`.
