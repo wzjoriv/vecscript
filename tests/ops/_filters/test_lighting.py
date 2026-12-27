@@ -44,3 +44,15 @@ def test_specular_rim_facing_away_from_a_distant_light_stays_dark() -> None:
                   '<circle cx="30" cy="30" r="15" fill="red" filter="url(#f)"/>')
     lit, away = pixels[30, 13:19, 0].min(), pixels[30, 41:48, 0].max()
     assert lit < 0.5 and away > 0.95
+
+
+@pytest.mark.parametrize("light", ['<fePointLight x="-40" y="30" z="10"/>',
+                                   '<feSpotLight x="-40" y="30" z="10" pointsAtX="30" pointsAtY="30" '
+                                   'specularExponent="1.5" limitingConeAngle="60"/>'])
+@pytest.mark.parametrize("exponent", ["1", "2", "20.5"])
+def test_specular_rim_facing_away_from_a_point_or_spot_light_stays_dark(light: str, exponent: str) -> None:
+    pixels = draw(f'<filter id="f"><feGaussianBlur stdDeviation="3"/><feSpecularLighting surfaceScale="30" '
+                  f'specularExponent="{exponent}" lighting-color="lime">{light}</feSpecularLighting></filter>'
+                  '<circle cx="30" cy="30" r="15" fill="red" filter="url(#f)"/>')
+    lit, away = pixels[30, 18:23, 0].min(), pixels[30, 40:50, 0].min()
+    assert lit < 0.5 and away > 0.95
