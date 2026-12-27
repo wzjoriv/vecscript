@@ -29,7 +29,6 @@
   "reportOptionalMemberAccess": 5
  },
  "tests/_internal/_animation/test_events.py": {
-  "reportArgumentType": 7,
   "reportIndexIssue": 1,
   "reportOptionalMemberAccess": 4
  },
