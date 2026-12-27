@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Iterator
 from contextlib import AbstractContextManager
-from types import TracebackType
+from types import GeneratorType, TracebackType
 from typing import TYPE_CHECKING, Generic, TypeVar, overload
 
 from ...._internal._tree import attach_cursor, cursor_of, element_list
@@ -46,10 +46,10 @@ class Container(Element, Generic[ChildT]):
         """
         if isinstance(children, (Element, str)):
             self.add_all(element_list(children))  # type: ignore[arg-type]
-            return self
-        from ...._document.ingest import to_elements
-
-        self.add_all(to_elements(children))
+        elif isinstance(children, (list, tuple, GeneratorType)):
+            self.add(*children)
+        else:
+            self.add(children)
         return self
 
     def __iter__(self) -> Iterator[ChildT]:
