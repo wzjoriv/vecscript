@@ -2,7 +2,7 @@
   <g>
     <svg x="0" y="0" width="160" height="90" viewBox="0 0 160 90" version="1.1">
       <rect x="0" y="0" width="160" height="90" fill="navy"/>
-      <text fill="white" font-size="20" text-anchor="middle" transform="translate(79.541 52.1484)">Results</text>
+      <text fill="white" font-size="20" transform="translate(46.1963 52.1484)">Results</text>
     </svg>
     <svg x="176" y="0" width="120" height="80" viewBox="0 0 120 80" version="1.1">
       <rect x="10" y="10" width="100" height="60" rx="8" fill="seagreen"/>

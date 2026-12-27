@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:vecscript="https://wzjoriv.github.io/vecscript/ns/2" width="120" height="20" viewBox="0 0 120 20" version="1.1" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">
+  <style id="s80c5b2_vecscript-theme" type="text/css" vecscript:sheet-theme="default">.s80c5b2_role-lettering { fill:#1f2933 }</style>
+  <g>
+    <rect x="0" y="0" width="80" height="8" rx="4" fill="#e2e8f0"/>
+    <rect x="0" y="0" width="40" height="8" rx="4" fill="teal"/>
+    <text font-size="8" transform="translate(83.6797 7.9219)" class="s80c5b2_role-lettering" fill="#1f2933">50%</text>
+  </g>
+</svg>

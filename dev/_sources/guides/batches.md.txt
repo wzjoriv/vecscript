@@ -11,9 +11,10 @@ import vecscript as vs
 
 rng = np.random.default_rng(0)
 x, y = rng.normal(200, 60, (2, 2_000))
+distance = np.hypot(x - 200, y - 200)              # how far each point is from the middle
+colors = vs.batch.colormap("viridis", distance)    # one color per point
 doc = vs.Document(400, 400)
-dots = doc.add(vs.batch.points(x, y, 2, fill=vs.batch.colormap("viridis", np.hypot(x - 200, y - 200)),
-                                opacity=0.6))
+dots = doc.add(vs.batch.points(x, y, 2, fill=colors, opacity=0.6))
 print(len(dots), dots.compact)
 doc
 ```
@@ -53,8 +54,10 @@ import numpy as np
 import vecscript as vs
 
 heights = np.array([12, 30, 22, 41, 18])
-bars = vs.batch.rects(np.arange(5) * 14, 50 - heights, 10, heights, rx=2,
-                       fill="steelblue", stroke_width=[0, 0, 2, 0, 0], stroke="black")
+lefts = np.arange(5) * 14                           # 0, 14, 28, ...
+tops = 50 - heights                                 # the bars stand on y = 50
+bars = vs.batch.rects(lefts, tops, 10, heights, rx=2, fill="steelblue",
+                       stroke="black", stroke_width=[0, 0, 2, 0, 0])   # only the third is outlined
 print(bars.item_markup()[2])
 bars
 ```
@@ -79,8 +82,8 @@ import numpy as np
 import vecscript as vs
 
 temperature = np.linspace(-5, 35, 9)
-swatches = vs.batch.rects(np.arange(9) * 12, 0, 10, 10,
-                           fill=vs.batch.colormap("inferno", temperature, vmin=-10, vmax=40))
+colors = vs.batch.colormap("inferno", temperature, vmin=-10, vmax=40)
+swatches = vs.batch.rects(np.arange(9) * 12, 0, 10, 10, fill=colors)
 print(swatches.column("fill")[:3].tolist())
 swatches
 ```
@@ -98,10 +101,15 @@ import numpy as np
 import vecscript as vs
 
 n = 500
-angle = np.linspace(0, 12 * np.pi, n)
-field = vs.batch.instances(vs.polygon([(-3, -1.5), (3, 0), (-3, 1.5)]), 200 + angle * 4 * np.cos(angle), 200 + angle * 4 * np.sin(angle),
-                            angle=np.degrees(angle) + 90, fill=vs.batch.colormap("plasma", angle))
-field.scale(np.linspace(0.5, 2, n)).translate(0, -10)
+angle = np.linspace(0, 12 * np.pi, n)              # six turns of a spiral
+radius = angle * 4
+x = 200 + radius * np.cos(angle)
+y = 200 + radius * np.sin(angle)
+arrow = [(-3, -1.5), (3, 0), (-3, 1.5)]            # a small triangle pointing right
+field = vs.batch.instances(vs.polygon(arrow), x, y, angle=np.degrees(angle) + 90,
+                            fill=vs.batch.colormap("plasma", angle))
+field.scale(np.linspace(0.5, 2, n))                # each arrow its own size, growing outwards
+field.translate(0, -10)
 field.set(opacity=np.linspace(1, 0.3, n))
 print(field.bbox)
 field
@@ -129,8 +137,11 @@ import numpy as np
 import vecscript as vs
 
 rng = np.random.default_rng(1)
-bubbles = vs.batch.circles(rng.uniform(20, 180, 40), rng.uniform(20, 80, 40), rng.uniform(4, 18, 40),
-                            fill=vs.batch.colormap("viridis", np.arange(40)), stroke="white")
+cx = rng.uniform(20, 180, 40)
+cy = rng.uniform(20, 80, 40)
+r = rng.uniform(4, 18, 40)
+colors = vs.batch.colormap("viridis", np.arange(40))
+bubbles = vs.batch.circles(cx, cy, r, fill=colors, stroke="white")
 bubbles.item_z = -bubbles.column("r")          # bigger is deeper
 bubbles.sort(key="z_index")
 print(bubbles.compact, bubbles.item_type.__name__, bubbles.item_attributes)
@@ -177,8 +188,12 @@ import vecscript as vs
 
 doc = vs.Document(200, 40)
 wave = doc.add(vs.batch.circles(np.arange(10) * 20 + 10, 20, 6, fill="navy"))
-wave.animate.fade_in(0.5, stagger=0.1).translate(0, -10, duration=0.5, begin=np.linspace(1, 2, 10))
-print([item.get("opacity") for item in doc.snapshot(0.3).root[0]][:4])
+wave.animate.fade_in(0.5, stagger=0.1)                      # each dot 0.1 s after the last
+starts = np.linspace(1, 2, 10)                              # one start time per dot
+wave.animate.translate(0, -10, duration=0.5, begin=starts)
+early = doc.snapshot(0.3)
+first_dots = early.find_all(vs.Circle)[:4]
+print([dot.get("opacity") for dot in first_dots])
 doc.snapshot(1.5)         # the dots part-way through their staggered hops
 ```
 

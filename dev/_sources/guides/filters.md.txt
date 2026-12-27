@@ -11,7 +11,8 @@ import vecscript as vs
 
 doc = vs.Document(220, 80)
 card = doc.rect(15, 15, 80, 50, rx=8, fill="white", filter=vs.filters.drop_shadow(2, 3))
-badge = doc.circle(0, 0, 22, fill="gold").right_of(card, gap=30)
+badge = doc.circle(0, 0, 22, fill="gold")
+badge.right_of(card, gap=30)
 badge.filter = vs.filters.glow(4, color="orange")      # or set it afterwards
 doc
 ```
@@ -66,12 +67,19 @@ values: `grayscale`, `sepia` and `invert` a fraction where 1 is the full effect,
 is a visible amount instead (`saturate(2)`, `brightness(1.5)`, `hue_rotate(90)`, ...).
 
 ```python
-looks = {"none": None, "sepia()": vs.filters.sepia(), "hue_rotate('0.25turn')": vs.filters.hue_rotate("0.25turn"),
-         "vintage()": vs.filters.vintage()}
-tiles = [vs.rect(0, 0, 60, 40, fill=vs.gradients.sunset(), filter=look) for look in looks.values()]
+looks = {
+    "none": None,
+    "sepia()": vs.filters.sepia(),
+    "hue_rotate('0.25turn')": vs.filters.hue_rotate("0.25turn"),
+    "vintage()": vs.filters.vintage(),
+}
+row = vs.HStack(gap=16, padding=8, align="start")
+for name, look in looks.items():                 # a tile with each filter, its name under it
+    tile = vs.rect(0, 0, 60, 40, fill=vs.gradients.sunset(), filter=look)
+    caption = vs.text(name, font_size=10)
+    row.add(vs.VStack(tile, caption, gap=6, align="center"))
 photo = vs.Document()
-photo += vs.Grid(*tiles, *(vs.text(name, font_size=10) for name in looks), columns=4, gap=(16, 6), padding=8,
-                  justify="center")
+photo.add(row)
 photo
 ```
 
@@ -165,7 +173,9 @@ to the right goes under the crisp element with `ghost + element` and over it wit
 
 ```python
 element = vs.Filter()                       # an empty filter stands for the element itself
-ghost = vs.Filter(vs.elements.FeGaussianBlur(3), vs.elements.FeOffset(14, 0), x="-20%", y="-20%", width="200%", height="140%")
+blur = vs.elements.FeGaussianBlur(3)
+moved = vs.elements.FeOffset(14, 0)
+ghost = vs.Filter(blur, moved, x="-20%", y="-20%", width="200%", height="140%")   # a region wide enough
 layered = vs.Document(240, 60)
 layered.rect(0, 0, 240, 60, fill="#1e293b")
 layered.circle(30, 30, 16, fill="gold", filter=ghost + element)
@@ -254,7 +264,8 @@ def haze(amount: float = 2) -> vs.Filter:
 
 scene = vs.Document(120, 60)
 scene.circle(40, 30, 20, fill="#0ea5e9", filter=vs.filters.haze(1))
-scene.circle(90, 30, 20, fill="#0ea5e9").effect.haze(3)
+hazy = scene.circle(90, 30, 20, fill="#0ea5e9")
+hazy.effect.haze(3)                                    # the same filter, as an effect
 print("haze" in vs.filters.list())
 vs.registry.filter.unregister("haze")
 scene

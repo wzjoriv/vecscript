@@ -54,6 +54,27 @@ with micropip). Extras marked **Not in Pyodide** need something the browser cann
   :::
   ::::
 
+- **cli**: arrow-key prompts in `vecscript new` (preset, script or notebook, theme, page size) through [questionary](https://questionary.readthedocs.io/). Without it, `vecscript new` asks with a numbered menu.
+  **Not in Pyodide**: no terminal.
+
+  ::::{tab-set}
+  :sync-group: installer
+  :::{tab-item} pip
+  :sync: pip
+
+  ```console
+  $ pip install "vecscript[cli]"
+  ```
+  :::
+  :::{tab-item} uv
+  :sync: uv
+
+  ```console
+  $ uv add "vecscript[cli]"
+  ```
+  :::
+  ::::
+
 - **clipboard**: `vs.clipboard` on macOS, through pyobjc's Cocoa bindings ({doc}`../guides/clipboard`). Windows needs nothing extra, and Linux uses the `wl-clipboard` or `xclip` program; on those systems the extra installs nothing.
   In Pyodide the page's clipboard needs nothing extra: copy from a click or key press, and paste with
   `await vs.clipboard.paste_async()`, which the browser may ask the user to allow.
@@ -72,27 +93,6 @@ with micropip). Extras marked **Not in Pyodide** need something the browser cann
 
   ```console
   $ uv add "vecscript[clipboard]"
-  ```
-  :::
-  ::::
-
-- **cli**: arrow-key prompts in `vecscript new` (preset, script or notebook, theme, page size) through [questionary](https://questionary.readthedocs.io/). Without it, `vecscript new` asks with a numbered menu.
-  **Not in Pyodide**: no terminal.
-
-  ::::{tab-set}
-  :sync-group: installer
-  :::{tab-item} pip
-  :sync: pip
-
-  ```console
-  $ pip install "vecscript[cli]"
-  ```
-  :::
-  :::{tab-item} uv
-  :sync: uv
-
-  ```console
-  $ uv add "vecscript[cli]"
   ```
   :::
   ::::
@@ -185,7 +185,7 @@ with micropip). Extras marked **Not in Pyodide** need something the browser cann
   :::
   ::::
 
-- **math**: `vs.latex` without a TeX install, through ziamath.
+- **math**: `vs.latex` without a TeX install, through ziamath ({doc}`../guides/equations`).
 
   ::::{tab-set}
   :sync-group: installer
@@ -226,7 +226,7 @@ with micropip). Extras marked **Not in Pyodide** need something the browser cann
   :::
   ::::
 
-- **office**: PowerPoint, Word and Excel files, read and write, through python-pptx, python-docx and openpyxl, with editable equations through latex2mathml ({doc}`../guides/diagrams`).
+- **office**: PowerPoint, Word and Excel files, read and write, through python-pptx, python-docx and openpyxl, with editable equations through latex2mathml ({doc}`../guides/office`).
 
   ::::{tab-set}
   :sync-group: installer

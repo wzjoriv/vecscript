@@ -37,9 +37,13 @@ Geometry attributes (`cx`, `x`, `d`, ...) stay as written; placement goes throug
 ## Combine and measure
 
 ```python
-ring = vs.circle(0, 0, 40) - vs.circle(0, 0, 25)    # boolean difference, a <path>
+outer = vs.circle(0, 0, 40)
+inner = vs.circle(0, 0, 25)
+ring = outer - inner                  # boolean difference, a <path>
 print(ring.length, ring.contains(30, 0))
-doc += ring.place(100, 60).update(fill="tomato", opacity=0.7)
+ring.update(fill="tomato", opacity=0.7)
+ring.place(sky.center)                # its center on the background's center
+doc.add(ring)
 doc
 ```
 

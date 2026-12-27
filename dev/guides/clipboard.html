@@ -502,8 +502,10 @@ application copied.</p>
 
 <span class="n">doc</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">Document</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="mi">120</span><span class="p">)</span>
 <span class="n">box</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">rect</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="n">rx</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="s2">"tomato"</span><span class="p">)</span>
-<span class="n">doc</span><span class="o">.</span><span class="n">circle</span><span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="s2">"teal"</span><span class="p">)</span><span class="o">.</span><span class="n">right_of</span><span class="p">(</span><span class="n">box</span><span class="p">,</span> <span class="n">gap</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
-<span class="n">doc</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="s2">"Hello"</span><span class="p">)</span><span class="o">.</span><span class="n">below</span><span class="p">(</span><span class="n">box</span><span class="p">,</span> <span class="n">gap</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<span class="n">dot</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">circle</span><span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="s2">"teal"</span><span class="p">)</span>
+<span class="n">dot</span><span class="o">.</span><span class="n">right_of</span><span class="p">(</span><span class="n">box</span><span class="p">,</span> <span class="n">gap</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+<span class="n">greeting</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="s2">"Hello"</span><span class="p">)</span>
+<span class="n">greeting</span><span class="o">.</span><span class="n">below</span><span class="p">(</span><span class="n">box</span><span class="p">,</span> <span class="n">gap</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="n">vs</span><span class="o">.</span><span class="n">clipboard</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">doc</span><span class="p">))</span>   <span class="c1"># the formats written, richest first</span>
 <span class="n">doc</span>
@@ -622,20 +624,19 @@ on (SVG for a drawing).</p>
 and nothing read until you ask. Formats vecscript does not know are there too, under the system’s name.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">vs</span><span class="o">.</span><span class="n">clipboard</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">doc</span><span class="p">)</span>      <span class="c1"># or copy something in another application</span>
 <span class="n">clip</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">clipboard</span><span class="o">.</span><span class="n">paste</span><span class="p">()</span>
-<span class="n">clip</span>                         <span class="c1"># in a notebook: the format table beside a thumbnail</span>
-<span class="n">clip</span><span class="o">.</span><span class="n">formats</span>                 <span class="c1"># [ClipItem(mime='image/svg+xml', name='image/svg+xml', size=694), ...]</span>
-<span class="s2">"image/png"</span> <span class="ow">in</span> <span class="n">clip</span>          <span class="c1"># True</span>
-<span class="n">clip</span><span class="p">[</span><span class="s2">"image/png"</span><span class="p">]</span>            <span class="c1"># the raw PNG bytes (read once, then reused)</span>
-<span class="n">clip</span><span class="o">.</span><span class="n">as_dict</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">clip</span><span class="o">.</span><span class="n">as_dict</span><span class="p">())</span>                <span class="c1"># each format on offer, with its size in bytes</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"image/png"</span> <span class="ow">in</span> <span class="n">clip</span><span class="p">)</span>
+<span class="n">png</span> <span class="o">=</span> <span class="n">clip</span><span class="p">[</span><span class="s2">"image/png"</span><span class="p">]</span>              <span class="c1"># the raw PNG bytes (read once, then reused)</span>
+<span class="n">clip</span>                                 <span class="c1"># in a notebook: the format table beside a thumbnail</span>
 </pre></div>
 </div>
-<div class="snippet-output highlight-none notranslate"><div class="highlight"><pre><span></span>{'application/x-office-drawing': 4447,
- 'image/png': 2326,
- 'image/svg+xml': 535,
- 'text/html': 3177,
- 'text/plain': 535}
+<div class="snippet-output highlight-none notranslate"><div class="highlight"><pre><span></span>{'image/svg+xml': 535, 'application/x-office-drawing': 4447, 'image/png': 2326, 'text/html': 3177, 'text/plain': 535}
+True
 </pre></div>
 </div>
+<figure class="snippet-result align-default">
+<img alt="What the code above draws" src="../_images/guides-clipboard-3-0.svg" />
+</figure>
 <p><code class="docutils literal notranslate"><span class="pre">clip.to(T)</span></code> converts the richest format that can become <code class="docutils literal notranslate"><span class="pre">T</span></code>, so a drawing copied from Inkscape,
 Excalidraw, draw.io or PowerPoint comes back as a document and a screenshot as an image:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">drawing</span> <span class="o">=</span> <span class="n">clip</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">vs</span><span class="o">.</span><span class="n">Document</span><span class="p">)</span>                         <span class="c1"># SVG, then PDF, PNG, ..., then text it recognizes</span>

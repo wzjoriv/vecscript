@@ -20,16 +20,16 @@ $ uv add vecscript
 
 `uv add` adds vecscript to a uv project; outside a project, use `uv pip install vecscript`.
 
-The package installs as `vecscript` and imports as `vecscript`:
+Import it as `vs`:
 
 ```python
 import vecscript as vs
 ```
 
-vecscript needs Python 3.10 or newer; everything else it needs installs with it. (The core
-dependencies are skia-python for drawing and text (everywhere but the browser, see [Pyodide](#pyodide-in-the-browser)), numpy, uharfbuzz for text shaping, tomlkit, click and
-python-lcms2 for color profiles.)
-Nothing else is needed at runtime.
+vecscript needs Python 3.10 or newer; everything else it needs installs with it. The core
+dependencies are skia-python for drawing and text (everywhere but the browser, see
+[Pyodide](#pyodide-in-the-browser)), numpy, uharfbuzz for text shaping, tomlkit, click and
+python-lcms2 for color profiles.
 
 Optional extras add libraries for one area each (`pip install "vecscript[office]"`); {doc}`extras` has
 the install commands and what works in the browser:
@@ -70,9 +70,9 @@ $ uv add "vecscript[full]"
 :::
 ::::
 
-Optional external programs, found on `PATH` or through `VECSCRIPT_<NAME>` (for example
-`VECSCRIPT_FFMPEG=/opt/ffmpeg/bin/ffmpeg`). Inkscape is also found in its standard install folder
-(Program Files, `/Applications`, flatpak or snap) and Graphviz in Program Files when they are not on `PATH`:
+Some features use an external program. vecscript finds each on `PATH` or through a `VECSCRIPT_<NAME>`
+variable (for example `VECSCRIPT_FFMPEG=/opt/ffmpeg/bin/ffmpeg`); Inkscape is also found in its standard
+install folder (Program Files, `/Applications`, flatpak or snap) and Graphviz in Program Files:
 
 - **ffmpeg** for {doc}`video export <../guides/scenes-and-video>`. Without it (or the `av` package, below),
   `to_video()` and saving as MP4, WebM or MOV raise `FFmpegNotFoundError` before doing any work; GIF, APNG

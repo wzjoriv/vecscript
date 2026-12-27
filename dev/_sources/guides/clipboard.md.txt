@@ -9,8 +9,10 @@ import vecscript as vs
 
 doc = vs.Document(200, 120)
 box = doc.rect(10, 10, 80, 50, rx=6, fill="tomato")
-doc.circle(30, fill="teal").right_of(box, gap=30)
-doc.text("Hello").below(box, gap=20)
+dot = doc.circle(30, fill="teal")
+dot.right_of(box, gap=30)
+greeting = doc.text("Hello")
+greeting.below(box, gap=20)
 
 print(vs.clipboard.copy(doc))   # the formats written, richest first
 doc
@@ -74,11 +76,10 @@ and nothing read until you ask. Formats vecscript does not know are there too, u
 ```python
 vs.clipboard.copy(doc)      # or copy something in another application
 clip = vs.clipboard.paste()
-clip                         # in a notebook: the format table beside a thumbnail
-clip.formats                 # [ClipItem(mime='image/svg+xml', name='image/svg+xml', size=694), ...]
-"image/png" in clip          # True
-clip["image/png"]            # the raw PNG bytes (read once, then reused)
-clip.as_dict()
+print(clip.as_dict())                # each format on offer, with its size in bytes
+print("image/png" in clip)
+png = clip["image/png"]              # the raw PNG bytes (read once, then reused)
+clip                                 # in a notebook: the format table beside a thumbnail
 ```
 
 `clip.to(T)` converts the richest format that can become `T`, so a drawing copied from Inkscape,
