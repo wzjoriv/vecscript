@@ -501,7 +501,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">ClassVar</span><span class="p">,</span> <span class="n">SupportsIndex</span><span class="p">,</span> <span class="n">TypeVar</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"FROZEN_RULES"</span><span class="p">,</span> <span class="s2">"LAYOUT_PASS"</span><span class="p">,</span> <span class="s2">"Attributes"</span><span class="p">,</span> <span class="s2">"Children"</span><span class="p">,</span> <span class="s2">"ConvertedAttributes"</span><span class="p">,</span> <span class="s2">"arranged"</span><span class="p">,</span> <span class="s2">"attributes_stamp"</span><span class="p">,</span> <span class="s2">"bump"</span><span class="p">,</span>
-           <span class="s2">"frozen_rules"</span><span class="p">,</span> <span class="s2">"generation"</span><span class="p">,</span> <span class="s2">"id_epoch"</span><span class="p">,</span> <span class="s2">"moved"</span><span class="p">,</span> <span class="s2">"set_generation"</span><span class="p">,</span> <span class="s2">"shape_generation"</span><span class="p">,</span> <span class="s2">"tracked_attributes"</span><span class="p">,</span>
+           <span class="s2">"frozen_rules"</span><span class="p">,</span> <span class="s2">"generation"</span><span class="p">,</span> <span class="s2">"id_epoch"</span><span class="p">,</span> <span class="s2">"moved"</span><span class="p">,</span> <span class="s2">"reshaped"</span><span class="p">,</span> <span class="s2">"set_generation"</span><span class="p">,</span> <span class="s2">"shape_generation"</span><span class="p">,</span> <span class="s2">"tracked_attributes"</span><span class="p">,</span>
            <span class="s2">"tracked_children"</span><span class="p">]</span>
 
 <span class="n">T</span> <span class="o">=</span> <span class="n">TypeVar</span><span class="p">(</span><span class="s2">"T"</span><span class="p">)</span>
@@ -618,6 +618,28 @@
         <span class="nb">dict</span><span class="o">.</span><span class="fm">__delitem__</span><span class="p">(</span><span class="n">attributes</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="nb">dict</span><span class="o">.</span><span class="fm">__setitem__</span><span class="p">(</span><span class="n">attributes</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
+    <span class="n">_CURRENT</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">attributes</span><span class="p">,</span> <span class="n">Attributes</span><span class="p">):</span>
+        <span class="n">attributes</span><span class="o">.</span><span class="n">stamp</span> <span class="o">=</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">reshaped</span><span class="p">(</span><span class="n">attributes</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Write the geometry attribute *key* of a shape that no other element measures through: the generation moves,</span>
+<span class="sd">    the shape generation stays.</span>
+
+<span class="sd">    The shape's own kept boxes and computed styles are the caller's to drop (see</span>
+<span class="sd">    :func:`~vecscript._internal._boxes.reshape`).</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; from vecscript._internal._generation import Attributes, generation, reshaped, shape_generation</span>
+<span class="sd">    &gt;&gt;&gt; attributes = Attributes(width=1)</span>
+<span class="sd">    &gt;&gt;&gt; before, shapes = generation(), shape_generation()</span>
+<span class="sd">    &gt;&gt;&gt; reshaped(attributes, "width", 5)</span>
+<span class="sd">    &gt;&gt;&gt; generation() is before, shape_generation() is shapes, attributes["width"]</span>
+<span class="sd">    (False, True, 5)</span>
+<span class="sd">    """</span>
+    <span class="nb">dict</span><span class="o">.</span><span class="fm">__setitem__</span><span class="p">(</span><span class="n">attributes</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
     <span class="n">_CURRENT</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">attributes</span><span class="p">,</span> <span class="n">Attributes</span><span class="p">):</span>
         <span class="n">attributes</span><span class="o">.</span><span class="n">stamp</span> <span class="o">=</span> <span class="kc">None</span>
