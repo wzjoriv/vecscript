@@ -528,7 +528,7 @@
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">...._internal._typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Self</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">....types</span><span class="w"> </span><span class="kn">import</span> <span class="n">Child</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">....types</span><span class="w"> </span><span class="kn">import</span> <span class="n">Child</span><span class="p">,</span> <span class="n">ChildLike</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">.._accessors</span><span class="w"> </span><span class="kn">import</span> <span class="n">Interactions</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">.._motion</span><span class="w"> </span><span class="kn">import</span> <span class="n">Motion</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">..structure</span><span class="w"> </span><span class="kn">import</span> <span class="n">Use</span>
@@ -655,7 +655,7 @@
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
-        <span class="o">*</span><span class="n">children</span><span class="p">:</span> <span class="n">Child</span><span class="p">,</span>
+        <span class="o">*</span><span class="n">children</span><span class="p">:</span> <span class="n">ChildLike</span><span class="p">,</span>
         <span class="nb">id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">attributes</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">AttrValue</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="o">**</span><span class="n">extra</span><span class="p">:</span> <span class="n">AttrValue</span><span class="p">,</span>

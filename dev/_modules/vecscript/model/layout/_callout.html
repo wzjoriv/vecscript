@@ -511,7 +511,7 @@
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">...library.paths</span><span class="w"> </span><span class="kn">import</span> <span class="n">Outline</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">...types</span><span class="w"> </span><span class="kn">import</span> <span class="n">Child</span><span class="p">,</span> <span class="n">LayoutLength</span><span class="p">,</span> <span class="n">PaddingLike</span><span class="p">,</span> <span class="n">PaintLike</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">...types</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChildLike</span><span class="p">,</span> <span class="n">LayoutLength</span><span class="p">,</span> <span class="n">PaddingLike</span><span class="p">,</span> <span class="n">PaintLike</span>
 
 <span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Callout"</span><span class="p">]</span>
 
@@ -598,7 +598,7 @@
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
-        <span class="o">*</span><span class="n">children</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Child</span><span class="p">,</span>
+        <span class="o">*</span><span class="n">children</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">ChildLike</span><span class="p">,</span>
         <span class="n">shape</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Outline</span> <span class="o">=</span> <span class="n">CALLOUT_SHAPE</span><span class="p">,</span>
         <span class="n">tail</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">LayoutLength</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">tail_offset</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">LayoutLength</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>

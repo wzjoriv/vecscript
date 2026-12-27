@@ -165,7 +165,7 @@ tag
 | Numbers | `12`, `0.5`, `.5`, optionally with a unit (`2px`, `1mm`, `0.5em`, see [lengths](#lengths-with-units)); no exponents |
 | Text | `'oklch'` or `"oklch"`, without escapes |
 | Conditions | `true`, `false` |
-| References | `{palette.primary}`, `{fonts.family}`, `{fonts.sizes.title}`, `{fonts.weights.bold}` |
+| References | `{palette.primary}`, `{fonts.family}`, `{fonts.sizes.title}`, `{fonts.weights.bold}`, keys of your own such as `{brand.hue}` |
 | Arithmetic | `+`, `-`, `*`, `/` and unary `-` on numbers, with parentheses |
 | Comparisons | `<`, `<=`, `>`, `>=` on numbers; `==`, `!=` on values of one kind; not chained |
 | Logic | `and`, `or`, `not` on conditions |
@@ -197,6 +197,19 @@ tag
 
 A palette entry must come out as a color; a role value as a color, number or text (a condition alone is
 an error: choose with `if`). Saving a theme writes expressions back as given, `=` included.
+
+Palette entries may use keys of your own too, so one number can drive a whole palette:
+
+```python
+import vecscript as vs
+
+hued = vs.themes.get("default").replace(
+    data={"brand": {"hue": 300}},
+    palette={"primary": "=oklch(0.55, 0.14, {brand.hue})", "accent": "=hue_rotate({palette.primary}, 40)"},
+)
+print(hued.palette.primary.hex, hued.replace(data={"brand": {"hue": 150}}).palette.primary.hex)
+hued.palette
+```
 
 ```toml
 [palette]

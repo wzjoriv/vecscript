@@ -594,6 +594,7 @@
     <span class="s2">"BlendModeName"</span><span class="p">,</span>
     <span class="s2">"Cap"</span><span class="p">,</span>
     <span class="s2">"Child"</span><span class="p">,</span>
+    <span class="s2">"ChildLike"</span><span class="p">,</span>
     <span class="s2">"ClipboardPlatform"</span><span class="p">,</span>
     <span class="s2">"Clock"</span><span class="p">,</span>
     <span class="s2">"ColorLike"</span><span class="p">,</span>
@@ -946,6 +947,8 @@
 
 <span class="n">Child</span><span class="p">:</span> <span class="n">TypeAlias</span> <span class="o">=</span> <span class="n">_Element</span> <span class="o">|</span> <span class="nb">str</span>
 <span class="sd">"""A child of an element: another element or a text node."""</span>
+<span class="n">ChildLike</span><span class="p">:</span> <span class="n">TypeAlias</span> <span class="o">=</span> <span class="s2">"_Element | str | Document"</span>
+<span class="sd">"""What element constructors take as children: elements, text, and documents, drawn as nested pictures of their size."""</span>
 <span class="n">Drawable</span><span class="p">:</span> <span class="n">TypeAlias</span> <span class="o">=</span> <span class="n">_Transformable</span>
 <span class="sd">"""An element that moves and places: ``matrix``, ``translate``/``rotate``/``scale``, ``place``, ``align`` and the</span>
 <span class="sd">named points. Every drawn element is one (shapes, text, groups, images); annotate per-frame animations with it:</span>

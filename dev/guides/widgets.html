@@ -694,6 +694,66 @@ option, with a <code class="docutils literal notranslate"><span class="pre">Valu
 </table>
 </div>
 </section>
+<section id="theme-keys">
+<h3>Theme keys<a class="headerlink" href="#theme-keys" title="Link to this heading">¶</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">vs.widgets.ThemeKey(key,</span> <span class="pre">control)</span></code> edits one key of the <a class="reference internal" href="themes.html"><span class="std std-doc">theme</span></a> instead of a parameter. While the
+function draws, the theme in effect is the current one with that key set to the control’s value, so every
+element styled by the theme follows. The function takes no parameter for it: the name in <code class="docutils literal notranslate"><span class="pre">&#64;vs.controls</span></code>
+only names the field. The control starts at the key’s value in the theme, so the value is written once, in
+the theme. Keys are dotted, as <code class="docutils literal notranslate"><span class="pre">theme.keys()</span></code> lists them: <code class="docutils literal notranslate"><span class="pre">palette.primary</span></code>, <code class="docutils literal notranslate"><span class="pre">roles.box.fill</span></code>,
+<code class="docutils literal notranslate"><span class="pre">dimensions.radius</span></code>, <code class="docutils literal notranslate"><span class="pre">fonts.sizes.text</span></code>, or a key of your own such as <code class="docutils literal notranslate"><span class="pre">brand.hue</span></code>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">vecscript</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">vs</span>
+
+<span class="nd">@vs</span><span class="o">.</span><span class="n">controls</span><span class="p">(</span><span class="n">primary</span><span class="o">=</span><span class="n">vs</span><span class="o">.</span><span class="n">widgets</span><span class="o">.</span><span class="n">ThemeKey</span><span class="p">(</span><span class="s2">"palette.primary"</span><span class="p">,</span> <span class="n">vs</span><span class="o">.</span><span class="n">widgets</span><span class="o">.</span><span class="n">ColorPicker</span><span class="p">()),</span>
+             <span class="n">card</span><span class="o">=</span><span class="n">vs</span><span class="o">.</span><span class="n">widgets</span><span class="o">.</span><span class="n">ThemeKey</span><span class="p">(</span><span class="s2">"roles.box.fill"</span><span class="p">,</span> <span class="n">vs</span><span class="o">.</span><span class="n">widgets</span><span class="o">.</span><span class="n">ColorPicker</span><span class="p">(</span><span class="n">label</span><span class="o">=</span><span class="s2">"card fill"</span><span class="p">)))</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">status</span><span class="p">(</span><span class="n">doc</span><span class="p">):</span>
+    <span class="n">title</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="s2">"Status"</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span><span class="o">.</span><span class="n">as_role</span><span class="p">(</span><span class="s2">"title"</span><span class="p">)</span>
+    <span class="n">box</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">rect</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="mi">120</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">40</span><span class="p">)</span><span class="o">.</span><span class="n">as_role</span><span class="p">(</span><span class="s2">"box"</span><span class="p">)</span>
+    <span class="n">box</span><span class="o">.</span><span class="n">below</span><span class="p">(</span><span class="n">title</span><span class="p">,</span> <span class="n">gap</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+
+
+<span class="n">view</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">explore</span><span class="p">(</span><span class="n">status</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="n">vs</span><span class="o">.</span><span class="n">widgets</span><span class="o">.</span><span class="n">Recorder</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">view</span><span class="o">.</span><span class="n">values</span><span class="p">)</span>                     <span class="c1"># both start at the theme's values</span>
+<span class="n">view</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">primary</span><span class="o">=</span><span class="s2">"#be123c"</span><span class="p">,</span> <span class="n">card</span><span class="o">=</span><span class="s2">"#fde68a"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">view</span><span class="o">.</span><span class="n">code</span><span class="p">())</span>                     <span class="c1"># the theme keys follow the call as a comment</span>
+<span class="n">view</span><span class="o">.</span><span class="n">document</span>
+</pre></div>
+</div>
+<div class="snippet-output highlight-none notranslate"><div class="highlight"><pre><span></span>{'primary': '#0f766e', 'card': '#f4f6f8'}
+status()  # theme: palette.primary='#be123c', roles.box.fill='#fde68a'
+</pre></div>
+</div>
+<figure class="snippet-result align-default">
+<a class="reference internal image-reference" href="../_images/guides-widgets-3-0.svg"><img alt="What the code above draws" src="../_images/guides-widgets-3-0.svg" style="width: 160px;" />
+</a>
+</figure>
+<p>Palette entries computed from a key of your own follow it, so one slider recolors the whole theme:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">vecscript</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">vs</span>
+
+<span class="n">brand</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">themes</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"default"</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span>
+    <span class="n">data</span><span class="o">=</span><span class="p">{</span><span class="s2">"brand"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"hue"</span><span class="p">:</span> <span class="mi">200</span><span class="p">}},</span> <span class="n">palette</span><span class="o">=</span><span class="p">{</span><span class="s2">"primary"</span><span class="p">:</span> <span class="s2">"=oklch(0.55, 0.14, </span><span class="si">{brand.hue}</span><span class="s2">)"</span><span class="p">})</span>
+
+<span class="nd">@vs</span><span class="o">.</span><span class="n">controls</span><span class="p">(</span><span class="n">hue</span><span class="o">=</span><span class="n">vs</span><span class="o">.</span><span class="n">widgets</span><span class="o">.</span><span class="n">ThemeKey</span><span class="p">(</span><span class="s2">"brand.hue"</span><span class="p">,</span> <span class="n">vs</span><span class="o">.</span><span class="n">widgets</span><span class="o">.</span><span class="n">Slider</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">360</span><span class="p">)))</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">banner</span><span class="p">(</span><span class="n">doc</span><span class="p">):</span>
+    <span class="n">title</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="s2">"Launch"</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span><span class="o">.</span><span class="n">as_role</span><span class="p">(</span><span class="s2">"title"</span><span class="p">)</span>        <span class="c1"># titles use palette.primary</span>
+    <span class="n">doc</span><span class="o">.</span><span class="n">rect</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="mi">120</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="n">vs</span><span class="o">.</span><span class="n">Theme</span><span class="o">.</span><span class="n">current</span><span class="p">()</span><span class="o">.</span><span class="n">palette</span><span class="o">.</span><span class="n">primary</span><span class="p">)</span><span class="o">.</span><span class="n">below</span><span class="p">(</span><span class="n">title</span><span class="p">,</span> <span class="n">gap</span><span class="o">=</span><span class="mi">6</span><span class="p">)</span>
+
+
+<span class="k">with</span> <span class="n">brand</span><span class="p">:</span>
+    <span class="n">view</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">explore</span><span class="p">(</span><span class="n">banner</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="n">vs</span><span class="o">.</span><span class="n">widgets</span><span class="o">.</span><span class="n">Recorder</span><span class="p">())</span>
+    <span class="n">view</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">hue</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+<span class="n">view</span><span class="o">.</span><span class="n">document</span>
+</pre></div>
+</div>
+<figure class="snippet-result align-default">
+<a class="reference internal image-reference" href="../_images/guides-widgets-4-0.svg"><img alt="What the code above draws" src="../_images/guides-widgets-4-0.svg" style="width: 160px;" />
+</a>
+</figure>
+<p>A function that reads a key of its own gets it from <code class="docutils literal notranslate"><span class="pre">vs.Theme.current()</span></code>, for example
+<code class="docutils literal notranslate"><span class="pre">vs.Theme.current().data.brand.hue</span></code>. Built pages, docs and other static output draw at the starting value;
+in <code class="docutils literal notranslate"><span class="pre">vecscript</span> <span class="pre">preview</span></code> the starting value comes from the project’s theme. A function that sets <code class="docutils literal notranslate"><span class="pre">doc.theme</span></code>
+itself replaces the varied theme.</p>
+</section>
 </section>
 <section id="exploring-a-function">
 <h2>Exploring a function<a class="headerlink" href="#exploring-a-function" title="Link to this heading">¶</a></h2>
@@ -736,7 +796,7 @@ badge(size=70.0, color='#f43f5e', shape='box', outline=False)
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/guides-widgets-3-0.svg"><img alt="What the code above draws" src="../_images/guides-widgets-3-0.svg" style="width: 160px;" />
+<a class="reference internal image-reference" href="../_images/guides-widgets-5-0.svg"><img alt="What the code above draws" src="../_images/guides-widgets-5-0.svg" style="width: 160px;" />
 </a>
 </figure>
 <p>Where there is neither a notebook nor a display (a server, a container, or the build of this page),
@@ -786,7 +846,7 @@ Rect(fill='#008080', opacity=0.9, x=20, y=20, width=160, height=80, rx=8)
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/guides-widgets-5-0.svg" />
+<img alt="What the code above draws" src="../_images/guides-widgets-7-0.svg" />
 </figure>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
@@ -834,7 +894,7 @@ drawing; each change is posted to the local server, which redraws the pages that
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/guides-widgets-6-0.svg" />
+<img alt="What the code above draws" src="../_images/guides-widgets-8-0.svg" />
 </figure>
 <p>The panel is plain HTML inputs and the server only the standard library. Editing <code class="docutils literal notranslate"><span class="pre">main.py</span></code> keeps the
 values that still fit the edited controls. See <a class="reference internal" href="projects.html"><span class="doc">Projects: a folder per design</span></a>.</p>
@@ -860,7 +920,7 @@ and a control runs through its range or options; anything else is passed unchang
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/guides-widgets-7-0.svg" />
+<img alt="What the code above draws" src="../_images/guides-widgets-9-0.svg" />
 </figure>
 <p><code class="docutils literal notranslate"><span class="pre">fps=</span></code> sets how many frames a second the function is called for (the scene’s default without it) and
 <code class="docutils literal notranslate"><span class="pre">ease=</span></code> how the values move between the ends (<code class="docutils literal notranslate"><span class="pre">&quot;linear&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;ease-in-out&quot;</span></code>, a <code class="docutils literal notranslate"><span class="pre">vs.Ease</span></code>, …).</p>
@@ -932,6 +992,7 @@ and names the output <code class="docutils literal notranslate"><span class="pre
 <li><a class="reference internal" href="#">Widgets: controls on a drawing</a><ul>
 <li><a class="reference internal" href="#controls">Controls</a><ul>
 <li><a class="reference internal" href="#defaults-live-in-the-function">Defaults live in the function</a></li>
+<li><a class="reference internal" href="#theme-keys">Theme keys</a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#exploring-a-function">Exploring a function</a></li>
