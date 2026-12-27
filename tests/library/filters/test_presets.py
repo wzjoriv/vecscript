@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Literal
+
 import numpy as np
 import pytest
 
@@ -409,7 +411,7 @@ def test_an_unknown_filter_name_suggests_the_preset() -> None:
 
 
 @pytest.mark.parametrize("space,green", [("sRGB", 0.443), ("linearRGB", 0.698)])
-def test_hue_rotate_applies_the_svg_matrix_in_the_filters_space(space: str, green: float) -> None:
+def test_hue_rotate_applies_the_svg_matrix_in_the_filters_space(space: Literal["sRGB", "linearRGB"], green: float) -> None:
     doc = vs.Document(width=20, height=20)
     turn = vs.Filter(vs.elements.FeColorMatrix.hue_rotate(120), color_interpolation_filters=space)
     doc.add(vs.rect(0, 0, 20, 20, fill="red", filter=turn))

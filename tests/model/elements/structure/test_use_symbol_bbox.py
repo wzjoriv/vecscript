@@ -6,27 +6,31 @@ import numpy as np
 import pytest
 
 import vecscript as vs
+from vecscript.types import Overflow
 
 
 def painted(doc: vs.Document) -> tuple[float, float, float, float]:
     rows, columns = np.nonzero(np.asarray(doc.rasterize())[..., 3] > 0.5)
-    return columns.min(), rows.min(), columns.max() + 1 - columns.min(), rows.max() + 1 - rows.min()
+    left, top = float(columns.min()), float(rows.min())
+    return left, top, float(columns.max()) + 1 - left, float(rows.max()) + 1 - top
 
 
-def placed(symbol: vs.Symbol, **size: float) -> tuple[vs.Document, vs.Use]:
+def placed(symbol: vs.Symbol, x: float = 0, y: float = 0, width: float | None = None,
+           height: float | None = None) -> tuple[vs.Document, vs.Use]:
     doc = vs.Document(width=96, height=96)
     doc.add(symbol)
-    return doc, doc.add(vs.Use(symbol, **size))
+    return doc, doc.add(vs.Use(symbol, x=x, y=y, width=width, height=height))
 
 
-@pytest.mark.parametrize("size", [{"x": 10, "y": 20, "width": 48, "height": 48}, {}])
-def test_bbox_is_the_drawing_fitted_from_the_view_box(size: dict[str, float]) -> None:
-    doc, use = placed(vs.Symbol(vs.rect(6, 6, 6, 12), view_box=(0, 0, 24, 24)), **size)
+@pytest.mark.parametrize("x,y,width,height", [(10, 20, 48, 48), (0, 0, None, None)])
+def test_bbox_is_the_drawing_fitted_from_the_view_box(x: float, y: float, width: float | None,
+                                                       height: float | None) -> None:
+    doc, use = placed(vs.Symbol(vs.rect(6, 6, 6, 12), view_box=(0, 0, 24, 24)), x, y, width, height)
     np.testing.assert_allclose(tuple(use.bbox), painted(doc))
 
 
 @pytest.mark.parametrize("overflow,width", [(None, 4.0), ("visible", 20.0)])
-def test_bbox_is_cut_to_the_viewport_unless_it_overflows(overflow: str | None, width: float) -> None:
+def test_bbox_is_cut_to_the_viewport_unless_it_overflows(overflow: Overflow | None, width: float) -> None:
     symbol = vs.Symbol(vs.rect(20, 0, 20, 10), view_box=(0, 0, 24, 24), overflow=overflow)
     assert placed(symbol, width=24, height=24)[1].bbox.width == width
 
