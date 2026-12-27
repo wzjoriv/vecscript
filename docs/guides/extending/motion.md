@@ -3,91 +3,19 @@
 What moves, what starts it, and how values blend between keyframes. {doc}`../animation` and
 {doc}`../scenes-and-video` cover using them.
 
-## Animations
+## Animations and events
 
-`vs.registry.animation` holds two kinds of animation, both reached as `el.animate.<name>()` and sharing
-one set of names, one `list()` and one unknown-name error.
+Animations and events are taught beside the built-in ones:
 
-A **keyframe animation** takes the element's `vs.types.Motion` and returns it. It writes SMIL, so it plays in
-any browser:
+- Keyframe animations (`@vs.registry.animation`, reached as `el.animate.<name>()`):
+  [Presets of your own](../animation.md#presets-of-your-own).
+- Per-frame animations (`@vs.registry.animation(per_frame=True)`, Python a scene runs every frame):
+  [Per-frame animations](../scenes-and-video.md#per-frame-animations).
+- Events (`vs.registry.event("longpress", svg_event="mousedown")`):
+  [Started by a click or hover](../animation.md#started-by-a-click-or-hover).
 
-```python
-import vecscript as vs
-
-
-@vs.registry.animation
-def my_rise(motion: vs.types.Motion, *, height: float = 8, duration: float = 1) -> vs.types.Motion:
-    return motion.translate(0, -height, duration=duration / 2).translate(0, height, duration=duration / 2, begin=duration / 2)
-
-
-dot = vs.circle(10, 10, 4)
-dot.animate.my_rise(height=2).fade_out(begin=1)
-dot
-```
-
-A **per-frame animation** (`per_frame=True`) is Python that a scene runs before every frame, with the
-element and the time in seconds. Start from `element.home`, the element as it was when attached, so each
-frame is computed afresh. Saving the scene as SVG or PowerPoint bakes it into keyframes; see
-[Scenes and video](../scenes-and-video.md#per-frame-animations):
-
-```python
-@vs.registry.animation(per_frame=True)
-def drift(element: vs.types.Drawable, seconds: float, *, speed: float = 20) -> None:
-    element.matrix = element.home.matrix
-    element.translate(speed * seconds, 0)
-
-
-class Drifting(vs.video.Scene):
-    width, height, duration = 100, 40, 2.0
-
-    def build(self, doc):
-        doc.circle(10, 20, 6).animate.drift(speed=30)
-
-
-print(Drifting().bake().snapshot(1.0).root.find_all(vs.Circle)[0].bbox.x)   # moved 30 to the right
-print({"my_rise", "drift", "fade_in", "wiggle"} <= set(vs.registry.animation.list()))
-vs.registry.animation.unregister("my_rise")
-vs.registry.animation.unregister("drift")
-```
-
-Name the second parameter `progress` and the scene passes a number from 0 to 1 instead of seconds, so the
-animation works for any length. It is 0 before the call's `begin=` (seconds, default 0) and 1 from
-`begin + duration` on; `duration=` defaults to the scene's, and `ease=` shapes the curve (the keywords
-are added to the animation's own options). `snapshot(progress=0.5)` shows the middle of the scene:
-
-```python
-@vs.registry.animation(per_frame=True)
-def lengthen(element: vs.types.Drawable, progress: float, *, extra: float = 40) -> None:
-    element.width = element.home.width + extra * progress
-
-
-class Growing(vs.video.Scene):
-    width, height, duration = 100, 20, 4.0
-
-    def build(self, doc):
-        doc.rect(0, 5, 10, 10).animate.lengthen(begin=1, duration=2, ease="ease-in-out")
-
-
-print(Growing().snapshot(progress=0.5).root.find_all(vs.Rect)[0].width)   # 2 s in: halfway
-vs.registry.animation.unregister("lengthen")
-```
-
-The decorator marks the function with `drift.per_frame = True`; a package that ships a per-frame
-animation through the `vecscript.animation` entry-point group sets that attribute itself.
-
-## Events
-
-Custom events register by name with the SVG 1.1 event they start on; see
-[Animation](../animation.md#started-by-a-click-or-hover).
-
-```python
-vs.registry.event("longpress", svg_event="mousedown")
-doc = vs.Document(60, 60)
-doc.circle(30, 30, 20)
-doc[0].animate.on("longpress").fade_out()
-vs.registry.event.unregister("longpress")
-doc
-```
+A package that ships a per-frame animation through the `vecscript.animation` entry-point group marks the
+function with `per_frame = True` itself, which is what the decorator does.
 
 ## Interpolators
 
@@ -97,6 +25,9 @@ numbers, points, colors, matrices and path data; register one for a value type o
 built-in ones:
 
 ```python
+import vecscript as vs
+
+
 class Temperature:
     def __init__(self, celsius: float) -> None:
         self.celsius = celsius
@@ -118,10 +49,12 @@ def stepped_opacity(a: float, b: float, t: float) -> float:
     return round(a + (b - a) * t, 1)
 
 
-faint, solid = vs.circle(10, 10, 5, opacity=0.1), vs.circle(10, 10, 5, opacity=0.9)
-print(vs.ops.interpolate(faint, solid, 0.33).get("opacity"))   # blended with stepped_opacity
+faint = vs.circle(10, 10, 5, opacity=0.1)
+solid = vs.circle(10, 10, 5, opacity=0.9)
+between = vs.ops.interpolate(faint, solid, 0.33)
+print(between.get("opacity"))   # blended with stepped_opacity
 vs.registry.interpolator.unregister("temperature")
 vs.registry.interpolator.unregister("stepped_opacity")
-vs.show(faint, solid)
+vs.show(faint, between, solid)
 ```
 
