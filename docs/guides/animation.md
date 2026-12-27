@@ -257,17 +257,19 @@ card.animate.on("enter").pulse(0.3, repeat=1)           # bounces each time the 
 doc
 ```
 
-In SVG the hover is `begin="card.mouseover"` plus a second animation with `begin="card.mouseout"` that
+In SVG the hover is `begin="card.mouseenter"` plus a second animation with `begin="card.mouseleave"` that
 goes back to the start value; a `set`, a repeating animation or an additive one (`translate`) stops on
-mouseout instead, the additive one playing its keyframes back from the end.
+mouseleave instead, the additive one playing its keyframes back from the end. Enter and leave ignore the
+pointer moving between the element's children, so a hover on a group neither restarts nor plays back while
+the pointer stays over it; write `"mouseover"` and `"mouseout"` for the events that do.
 
-No script is involved: the file stays plain SVG 1.1 and plays in browsers and SVG viewers. PowerPoint
+No script is involved: the file stays plain SVG with SMIL and plays in browsers. PowerPoint
 plays click, press and release starts as triggers on the clicked shape (and reading the deck back gives
 click starts again); it has no hover or enter trigger. Still images, PDF, video and other formats without
 events show the resting state.
 
 Events live in `vs.registry.event`. Register one of your own with the SVG 1.1 event it starts on in SVG
-and HTML, and with `back_event=` the event that plays it back (`"hover"` has `back_event="mouseout"`). Formats map
+and HTML, and with `back_event=` the event that plays it back (`"hover"` has `back_event="mouseleave"`). Formats map
 the events they support, and one a format can't express (an event registered without `svg_event=`, a hover in
 PowerPoint) keeps the resting state and is listed in the export's loss warning:
 
@@ -378,8 +380,9 @@ vs.show(race.snapshot(0.25), race.snapshot(0.5), race.snapshot(1.0))
 Animations started by events play in `doc.snapshot` too once you say what the viewer did: `events=` lists
 `(where, event, seconds)`, where *where* is an element, its id or a page point. A point goes to the topmost
 element there that takes pointer events (as `pointer-events` and `visibility` allow) and moves the pointer,
-so the element it leaves gets `mouseout` and the new one `mouseover`; an element under the pointer shows its
-`interact.hover` style. Events bubble to ancestors, and a `"click"` also presses and releases:
+so the element it leaves gets `mouseout` and the new one `mouseover`, and each element the pointer leaves or
+enters gets `mouseleave` or `mouseenter` (moving between a group's children enters and leaves only the
+children); an element under the pointer shows its `interact.hover` style. Events bubble to ancestors, and a `"click"` also presses and releases:
 
 ```python
 doc = vs.Document(width=200, height=60)

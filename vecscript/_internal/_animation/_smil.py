@@ -9,7 +9,7 @@ from collections.abc import Iterable
 from typing import TYPE_CHECKING, Any
 
 from ..._internal._constants import NUMBER_RE
-from .._constants import ANIMATED_DEFAULTS, EPSILON, HOVER_STYLE, MOUSE_OUT, MOUSE_OVER, PLAY_HOOK
+from .._constants import ANIMATED_DEFAULTS, EPSILON, HOVER_STYLE, MOUSE_ENTER, MOUSE_LEAVE, MOUSE_OUT, MOUSE_OVER, PLAY_HOOK
 from .._numbers import clamp01
 from ._easing import spline_progress
 from ._pointer import hit
@@ -276,23 +276,41 @@ def _fired(events: Iterable[tuple[EventPlace, EventLike, float]], original: Elem
         else:
             x, y = where
             path = hit(root, float(x), float(y))
-            if token == MOUSE_OUT:
+            if token in (MOUSE_OUT, MOUSE_LEAVE):
                 if pointer and pointer[0] is not path[0]:
                     found.append(Fired(pointer, MOUSE_OUT, float(moment)))
                 found.append(Fired(path, MOUSE_OUT, float(moment)))
+                found.extend(_crossings(pointer or path, (), float(moment)))
                 pointer = ()
                 continue
             if path[0] is not (pointer[0] if pointer else None):
-                # The pointer moved onto another element: the old one sees it leave, the new one enter.
                 if pointer:
                     found.append(Fired(pointer, MOUSE_OUT, float(moment)))
                 found.append(Fired(path, MOUSE_OVER, float(moment)))
+                found.extend(_crossings(pointer, path, float(moment)))
                 pointer = path
-            if token in (MOUSE_OVER, MOUSE_OUT):
+            if token in (MOUSE_OVER, MOUSE_OUT, MOUSE_ENTER):
                 continue
+        if path is not None and token in (MOUSE_OVER, MOUSE_ENTER):
+            found.extend((Fired(path, MOUSE_OVER, float(moment)), Fired(path, MOUSE_ENTER, float(moment))))
+            continue
+        elif path is not None and token in (MOUSE_OUT, MOUSE_LEAVE):
+            found.extend((Fired(path, MOUSE_OUT, float(moment)), Fired(path[:1], MOUSE_LEAVE, float(moment))))
+            continue
         if token:
             found.append(Fired(path, token, float(moment)))
     return expand(found)
+
+
+def _crossings(before: tuple[Element, ...], after: tuple[Element, ...], moment: float) -> list[Fired]:
+    """The ``mouseleave`` and ``mouseenter`` events of the pointer moving from the chain *before* to *after*.
+
+    Each element the pointer leaves or enters hears its own event, which does not bubble, so moving between
+    the children of a group neither leaves nor enters the group.
+    """
+    kept = {id(node) for node in before} & {id(node) for node in after}
+    return ([Fired((node,), MOUSE_LEAVE, moment) for node in before if id(node) not in kept]
+            + [Fired((node,), MOUSE_ENTER, moment) for node in after if id(node) not in kept])
 
 
 def _hover(root: Element, events: list[Fired], time: float) -> None:

@@ -108,7 +108,7 @@ def test_hover_starts_and_plays_back(meter_class: type[vs.Group]) -> None:
     meter = doc.add(meter_class(0.2))
     meter.animate.on("hover").value(0.9, 0.5)
     begins = re.findall(r'begin="([^"]+)"', doc.to_string())
-    assert begins == [f"{meter.id}.mouseover", f"{meter.id}.mouseout"]
+    assert begins == [f"{meter.id}.mouseenter", f"{meter.id}.mouseleave"]
     assert _bar_width(doc, 1) == pytest.approx(16)
 
 
@@ -259,14 +259,14 @@ def test_event_tween_frames_each_end_at_the_next_frame(load_class: type[vs.Group
     assert _shown_labels(doc, 2, click) == ["100%"]
 
 
-def test_hover_tween_frames_play_back_on_mouseout(load_class: type[vs.Group]) -> None:
+def test_hover_tween_frames_play_back_on_mouseleave(load_class: type[vs.Group]) -> None:
     doc = vs.Document(120, 20)
     card = doc.add(load_class(0.3))
     card.animate.on("hover").value(1.0, 0.4)
     for _, sets in _written_labels(doc)[1:-1]:
         forward, back = sets
-        assert forward[1].endswith(f";{card.id}.mouseout")
-        assert back[0].startswith(f"{card.id}.mouseout") and back[1].endswith(f";{card.id}.mouseover")
+        assert forward[1].endswith(f";{card.id}.mouseleave")
+        assert back[0].startswith(f"{card.id}.mouseleave") and back[1].endswith(f";{card.id}.mouseenter")
     hover = [(card.id, "mouseover", 1.0), (card.id, "mouseout", 2.0)]
     assert _shown_labels(doc, 1.2, hover) == ["65%"]
     assert _shown_labels(doc, 1.9, hover) == ["100%"]

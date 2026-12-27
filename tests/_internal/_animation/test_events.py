@@ -158,3 +158,27 @@ def test_a_begin_that_loops_on_its_own_end_repeats():
         'begin="blink.end" dur="0.5s"/></rect></svg>')
     assert [doc.snapshot(t)[0].get("fill") for t in (0.5, 1.5, 2.5, 3.5, 100.5)] == ["blue", "red", "blue", "red", "blue"]
     assert [doc.snapshot(t)[1].get("fill") for t in (3.2, 3.7, 99.2)] == ["green", "red", "green"]
+
+
+def test_moving_between_a_groups_children_does_not_restart_its_hover() -> None:
+    doc = vs.Document(100, 20)
+    group = doc.group(id="card")
+    group.rect(0, 0, 50, 20, fill="red")
+    group.rect(50, 0, 50, 20, fill="red")
+    group.animate.on("hover").tween("opacity", 1, 0, duration=2)
+    events = [((10, 10), "mouseover", 1), ((60, 10), "mouseover", 1.5)]
+    assert float(doc.snapshot(2, events=events)["card"].get("opacity")) == pytest.approx(0.5)
+    left = [*events, ((200, 200), "mouseout", 2.5)]
+    assert float(doc.snapshot(2.5, events=left)["card"].get("opacity")) == pytest.approx(0.25)
+    assert float(doc.snapshot(6, events=left)["card"].get("opacity")) == pytest.approx(1)
+
+
+def test_explicit_mouseout_still_hears_the_pointer_moving_between_children() -> None:
+    doc = vs.Document(100, 20)
+    group = doc.group(id="card")
+    group.rect(0, 0, 50, 20)
+    group.rect(50, 0, 50, 20)
+    group.animate.on("mouseout").fade_out(1)
+    assert 'begin="card.mouseout"' in doc.to_string()
+    events = [((10, 10), "mouseover", 1), ((60, 10), "mouseover", 1.5)]
+    assert float(doc.snapshot(2, events=events)["card"].get("opacity")) == pytest.approx(0.5)

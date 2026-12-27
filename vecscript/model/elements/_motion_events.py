@@ -39,7 +39,7 @@ class EventStart:
     offset : float, optional
         Seconds after the event. Defaults to 0.
     back : bool, optional
-        Start on the event that plays the animation back (``mouseout`` for ``"hover"``) instead. Defaults
+        Start on the event that plays the animation back (``mouseleave`` for ``"hover"``) instead. Defaults
         to False.
 
     Examples
@@ -48,9 +48,9 @@ class EventStart:
     >>> str(vs.types.EventStart(vs.rect(0, 0, 1, 1, id="key"), "click", 0.25))
     'key.click+0.25s'
     >>> str(vs.types.EventStart(vs.rect(0, 0, 1, 1, id="key"), "hover"))
-    'key.mouseover'
+    'key.mouseenter'
     >>> str(vs.types.EventStart(vs.rect(0, 0, 1, 1, id="key"), "hover", back=True))
-    'key.mouseout'
+    'key.mouseleave'
     """
 
     source: Element
@@ -79,7 +79,7 @@ class EventStart:
         return found.back_event if self.back else found.svg_event
 
     def svg_value(self, precision: int = DEFAULT_PRECISION) -> str:
-        """The ``begin`` text, such as ``key.click`` or ``key.mouseover+1s``; ``indefinite`` (resting state) when
+        """The ``begin`` text, such as ``key.click`` or ``key.mouseenter+1s``; ``indefinite`` (resting state) when
         SVG can't express the event."""
         token = self.svg_event
         if token is None:
@@ -125,7 +125,7 @@ class Triggered:
     'key.click'
     >>> _ = key.animate.on("hover").tween("opacity", 1, 0.5, duration=0.2)
     >>> [str(node.get("begin")) for node in key.children[-2:]]
-    ['key.mouseover', 'key.mouseout']
+    ['key.mouseenter', 'key.mouseleave']
     """
 
     __slots__ = ("back", "event", "motion", "source")
@@ -219,7 +219,7 @@ def play_back(animation: Element, begin: EventStart, span: float | None = None) 
     >>> _ = dot.animate.on("hover").fade_out(0.4)
     >>> back = dot.children[-1]
     >>> str(back.get("begin")), back.get("to"), back.get("from")
-    ('dot.mouseout', 1.0, None)
+    ('dot.mouseleave', 1.0, None)
     """
     parent = animation.parent
     keyframes = _keyframes(animation)
@@ -265,7 +265,7 @@ def play_back(animation: Element, begin: EventStart, span: float | None = None) 
 
 @dataclass(frozen=True)
 class _EventTimes:
-    """Several SMIL ``begin`` or ``end`` values, the first to happen counting: ``key.mouseover+1s;key.mouseout``.
+    """Several SMIL ``begin`` or ``end`` values, the first to happen counting: ``key.mouseenter+1s;key.mouseleave``.
 
     Parameters
     ----------
@@ -277,7 +277,7 @@ class _EventTimes:
     >>> import vecscript as vs
     >>> key = vs.rect(0, 0, 1, 1, id="key")
     >>> str(_EventTimes((EventStart(key, "hover", 1.0), EventStart(key, "hover", back=True))))
-    'key.mouseover+1s;key.mouseout'
+    'key.mouseenter+1s;key.mouseleave'
     """
 
     times: tuple[Any, ...]

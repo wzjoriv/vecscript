@@ -27,7 +27,7 @@ class Event:
     --------
     >>> import vecscript as vs
     >>> vs.registry.event.get("hover")
-    Event(name='hover', svg_event='mouseover', back_event='mouseout')
+    Event(name='hover', svg_event='mouseenter', back_event='mouseleave')
     >>> vs.registry.event.get("enter")
     Event(name='enter', svg_event='mouseover', back_event=None)
     """

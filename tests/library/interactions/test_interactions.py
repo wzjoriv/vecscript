@@ -27,7 +27,7 @@ def test_user_interactions_register_and_chain():
     try:
         doc = vs.Document(width=40, height=40)
         dot = doc.circle(20, 20, 10).interact.wobble(angle=8).interact.highlight()
-        assert dot.tag == "circle" and f"{dot.id}.mouseover" in doc.to_string()
+        assert dot.tag == "circle" and f"{dot.id}.mouseenter" in doc.to_string()
     finally:
         vs.registry.interaction.unregister("wobble")
 
@@ -108,7 +108,7 @@ def test_every_interaction_is_typed_and_reacts_to_the_pointer(name):
     card = doc.rect(10, 10, 40, 30, id="card", fill="teal")
     assert getattr(card.interact, name)(**_options(name, doc)) is card
     text = doc.to_string()
-    assert ("#card:hover" in text or 'begin="card.mouseover"' in text or 'begin="card.mousedown"' in text
+    assert ("#card:hover" in text or 'begin="card.mouseenter"' in text or 'begin="card.mousedown"' in text
             or 'begin="card_stop0.click' in text)
 
 

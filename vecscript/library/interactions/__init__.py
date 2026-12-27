@@ -263,7 +263,7 @@ def reveal(element: Element, target: Element, *, duration: float = _REVEAL_SECON
     >>> tip = doc.text("Saves the file", x=10, y=55, font_size=10)
     >>> _ = doc.rect(10, 10, 40, 20, id="save").interact.reveal(tip)
     >>> tip.get("opacity"), tip.get("pointer-events"), str(tip.children[-2].get("begin"))
-    (0, 'none', 'save.mouseover')
+    (0, 'none', 'save.mouseenter')
     """
     resting = target.get("opacity")
     shown = 1.0 if resting is None else _unit_fraction(resting) or 1.0
@@ -300,7 +300,7 @@ def lift(element: Element, *, height: float = _LIFT_HEIGHT, level: float = _LIFT
     >>> doc = vs.Document(width=80, height=50)
     >>> card = doc.rect(10, 10, 60, 30, rx=6, id="card", fill="white").interact.lift()
     >>> str(card.children[0].get("begin")), str(card.children[1].get("begin"))
-    ('card.mouseover', 'card.mouseout')
+    ('card.mouseenter', 'card.mouseleave')
     """
     _add_hover_style(element, filter=_FILTERS.get("elevation")(level))
     element.animate.on("hover").translate(0, -height, duration=duration, ease="ease-out")
@@ -324,7 +324,7 @@ def zoom(element: Element, *, factor: float = _ZOOM_FACTOR, duration: float = _H
     >>> import vecscript as vs
     >>> doc = vs.Document(width=80, height=80)
     >>> tile = doc.rect(20, 20, 40, 40, id="tile").interact.zoom(factor=1.2)
-    >>> [node.get("type") for node in tile.children if "mouseover" in str(node.get("begin"))]
+    >>> [node.get("type") for node in tile.children if "mouseenter" in str(node.get("begin"))]
     ['translate', 'scale', 'translate']
     """
     element.animate.on("hover").scale(factor, duration=duration, ease="ease-out")
