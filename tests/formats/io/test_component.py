@@ -18,6 +18,7 @@ import pytest
 
 import vecscript as vs
 from vecscript._internal import _component as registry
+from vecscript._internal import _registry
 from vecscript._internal._component import COMPONENTS
 from vecscript._internal._constants import COMPONENT_NS
 from vecscript.formats.io import _component
@@ -345,7 +346,7 @@ class TestRegistration:
 
         point = metadata.EntryPoint("acme.Plugged", "acme:Plugged", "vecscript.component")
         monkeypatch.setattr(metadata.EntryPoint, "load", lambda self: load())
-        monkeypatch.setattr(metadata, "entry_points", lambda group=None: [point] if group == "vecscript.component" else [])
+        monkeypatch.setattr(_registry, "plugin_points", lambda group=None: [point] if group == "vecscript.component" else [])
         monkeypatch.setattr(COMPONENTS, "_plugins_loaded", False)
         try:
             doc, notes = reopen(text)

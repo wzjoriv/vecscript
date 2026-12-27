@@ -6,6 +6,7 @@ from importlib import metadata
 import pytest
 
 import vecscript as vs
+from vecscript._internal import _registry
 from vecscript._internal._presets import KINDS
 from vecscript._internal._registry import Registry
 from vecscript.formats._format import FORMATS
@@ -79,7 +80,7 @@ class TestRegistry:
     def test_entry_points(self, monkeypatch: pytest.MonkeyPatch) -> None:
         widgets: Registry[object] = Registry("widget")
         points = _points(("count", "builtins:len"), ("broken", "no_such_module:thing"))
-        monkeypatch.setattr(metadata, "entry_points", lambda group: points if group == widgets.group else [])
+        monkeypatch.setattr(_registry, "plugin_points", lambda group: points if group == widgets.group else [])
         assert widgets.group == "vecscript.widget"
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
@@ -90,7 +91,7 @@ class TestRegistry:
     def test_builtin_lookups_skip_entry_points(self, monkeypatch: pytest.MonkeyPatch) -> None:
         widgets: Registry[object] = Registry("widget")
         widgets._add_builtin("knob", print)
-        monkeypatch.setattr(metadata, "entry_points", pytest.fail)
+        monkeypatch.setattr(_registry, "plugin_points", pytest.fail)
         assert widgets.get("knob") is print
 
     def test_every_registry_has_the_same_methods(self) -> None:
@@ -205,3 +206,22 @@ def test_a_property_looking_a_name_up_does_not_hide_the_error() -> None:
 
     with pytest.raises(vs.errors.UnknownNameError):
         getattr(Holder(), "shape", None)
+
+
+def test_installed_entry_points_are_scanned_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[object] = []
+    points = metadata.EntryPoints(_points(("count", "builtins:len")))
+
+    def scan(**options: object) -> metadata.EntryPoints:
+        calls.append(options)
+        return points
+
+    monkeypatch.setattr(metadata, "entry_points", scan)
+    _registry._scan.cache_clear()
+    try:
+        assert [point.name for point in _registry.plugin_points("vecscript.widget")] == ["count"]
+        assert _registry.plugin_points("vecscript.other") == []
+        assert Registry("widget").get("count") is len
+        assert calls == [{}]
+    finally:
+        _registry._scan.cache_clear()

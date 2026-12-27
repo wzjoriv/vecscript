@@ -18,7 +18,7 @@ from ._generation import bump
 from ._pictured import Pictured
 from ._typing import P
 
-__all__ = ["Catalog", "Registry", "chainable", "owner_of"]
+__all__ = ["Catalog", "Registry", "chainable", "owner_of", "plugin_points"]
 
 T = TypeVar("T")
 S = TypeVar("S")
@@ -62,6 +62,11 @@ def importing_library(item: object) -> bool:
         return False
     spec = getattr(sys.modules.get(module), "__spec__", None)
     return bool(getattr(spec, "_initializing", False))
+
+
+def plugin_points(group: str) -> list[Any]:
+    """The installed entry points of *group*, from one scan of every package shared by all registries."""
+    return list(_scan().get(group, ()))
 
 
 class Registry(Generic[T], Pictured):
@@ -346,9 +351,7 @@ class Registry(Generic[T], Pictured):
         if self._plugins_loaded:
             return False
         self._plugins_loaded = True
-        from importlib.metadata import entry_points
-
-        for point in entry_points(group=self.group):
+        for point in plugin_points(self.group):
             before = len(self.user)
             try:
                 loaded = point.load()
@@ -506,6 +509,17 @@ class Catalog(Generic[T], Pictured):
 
     def __repr__(self) -> str:
         return f"<{self._registry.kind} catalog: {', '.join(self.list())}>"
+
+
+@functools.cache
+def _scan() -> dict[str, tuple[Any, ...]]:
+    """Every installed entry point grouped by group; read once per process."""
+    from importlib.metadata import entry_points
+
+    groups: dict[str, list[Any]] = {}
+    for point in entry_points():
+        groups.setdefault(point.group, []).append(point)
+    return {group: tuple(points) for group, points in groups.items()}
 
 
 def chainable(method: Callable[Concatenate[S, P], object]) -> Callable[Concatenate[S, P], S]:
