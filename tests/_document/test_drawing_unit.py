@@ -55,3 +55,14 @@ class TestDrawingUnit:
     def test_a_unit_takes_no_root(self) -> None:
         with pytest.raises(TypeError, match="root="):
             vs.Document(unit="px", root=vs.Svg())
+
+
+class TestSizeNamesIgnoreCase:
+    @pytest.mark.parametrize("name", ["A4", "Letter", "A4-Landscape", "SLIDE-16:9"])
+    def test_any_case_reads_as_the_name(self, name: str) -> None:
+        assert vs.Document(name).size == vs.Document(size=name.lower()).size
+        assert vs.sizes.get(name) == vs.sizes.get(name.lower())
+
+    def test_the_error_lists_the_names_as_registered(self) -> None:
+        with pytest.raises(vs.errors.UnknownNameError, match="unknown size 'a44'; did you mean 'a4'"):
+            vs.Document("A44")
