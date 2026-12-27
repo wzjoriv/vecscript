@@ -9,7 +9,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from typing import TYPE_CHECKING, Any
 
-from ..._internal._boxes import measured_box
+from ..._internal._boxes import measured_box, reshape
 from ..._internal._constants import DEFAULT_FONT_SIZE
 from ..._internal._typography._fonts import font_size, font_weight, resolve_font
 from ..._internal._visual import filter_box, painted_box
@@ -101,7 +101,7 @@ def _text_box(text: Element) -> BBox | None:
     from ..._internal._typography._variations import run_axes
     from ..theme.plain import text_family
 
-    boxes = text.glyph_boxes()  # type: ignore[attr-defined]
+    boxes = text._placed_glyphs()  # type: ignore[attr-defined]
     if not boxes:
         return None
     metrics: dict[int, tuple[float, float]] = {}
@@ -310,5 +310,5 @@ def resize(child: Element, box: BBox, width: float | None, height: float | None)
         value = target * own / measured if measured > TOLERANCE else target
         assigned.setdefault(key, (child.attributes.get(key), value))
         assigned[key] = (assigned[key][0], value)
-        child.attributes[key] = value
+        reshape(child, key, value)
     object.__setattr__(child, ASSIGNED, assigned)

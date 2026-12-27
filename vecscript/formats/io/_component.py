@@ -623,6 +623,78 @@ class _Saved:
         self.cls, self.data, self.params, self.verified = cls, data, params, verified
 
 
+class _Pending:
+    """A component waiting for its rebuild check: the element, how it was written, and its check's cache key."""
+
+    __slots__ = ("element", "key", "written")
+
+    def __init__(self, element: Element, written: ET.Element, key: tuple[Any, ...]) -> None:
+        self.element, self.written, self.key = element, written, key
+
+
+class _Checker:
+    """The rebuild checks of one save, run outermost first.
+
+    A check that fails with an error goes back to checking from the inside out, the components inside it
+    first, so one that cannot rebuild itself is saved plain and the one around it rebuilds with it as it is.
+    """
+
+    def __init__(self, saved: dict[int, _Saved], pending: dict[int, _Pending], notes: set[str],
+                 opening: Theme | None, reopened: Callable[[Element], Element], precision: int, marker: Any) -> None:
+        self.saved, self.pending, self.notes, self.opening = saved, pending, notes, opening
+        self.reopened, self.precision, self.marker = reopened, precision, marker
+
+    def settle(self, found: list[Element], index: int) -> None:
+        """Check ``found[index]``, and when rebuilding it fails, the components inside it first, then it again."""
+        element = found[index]
+        error = self._check(element)
+        if error is None:
+            return
+        stop = index + 1
+        while stop < len(found) and any(parent is element for parent in _parents(found[stop])):
+            stop += 1
+        for inner in reversed(found[index + 1:stop]):
+            if id(inner) in self.pending:
+                inner_error = self._check(inner)
+                if inner_error is not None:
+                    self._drop(inner, inner_error)
+        error = self._check(element)
+        if error is not None:
+            self._drop(element, error)
+
+    def _check(self, element: Element) -> Exception | None:
+        """Rebuild *element* and record whether it draws the same; the error when rebuilding it fails."""
+        from ...model.theme.theme import scope_theme, scoped_side
+
+        task = self.pending[id(element)]
+        entry = self.saved[id(element)]
+        cached = element.__dict__.get(COMPONENT_SAVED)
+        if cached is not None and cached[0] == task.key:
+            entry.verified = cached[1]
+            del self.pending[id(element)]
+            return None
+        scope = scope_theme(element)
+        opening = self.opening
+        assert opening is not None, "a pending component sets the opening theme"
+        target = scoped_side(element, opening if scope is None else _opening_scope(scope))
+        try:
+            with target:
+                entry.verified = _rebuilds(entry.cls, element, entry.params, self.reopened, task.written,
+                                           self.precision)
+        except Exception as error:  # noqa: BLE001 - a class that cannot rebuild itself is saved plain
+            return error
+        finally:
+            set_generation(self.marker)  # the rebuilt copies are thrown away; the tree itself did not change
+        element.__dict__[COMPONENT_SAVED] = (task.key, entry.verified)
+        del self.pending[id(element)]
+        return None
+
+    def _drop(self, element: Element, error: Exception) -> None:
+        self.notes.add(_unbuilt_note(self.saved[id(element)].cls, error))
+        del self.saved[id(element)]
+        del self.pending[id(element)]
+
+
 def _encoded(element: Element, cls: Maker, notes: set[str]) -> str | None:
     """The parameters of *element* as JSON text, or None (with a note when the user can act on it)."""
     try:
@@ -658,15 +730,18 @@ def save_data(found: list[Element], precision: int) -> dict[int, list[tuple[str,
     Each object is rebuilt from its parameters the way opening the file will rebuild it (components
     inside it from their own parameters) and kept only when it draws the same. A class whose own attributes
     reopen it (``_opens_from_attributes``, Inkscape's stars and arcs) needs none. One that differs only
-    because a layout component around it sizes it is kept when that layout checks out with it.
+    because a layout component around it sizes it is kept when that layout checks out with it. The outermost
+    components are checked first: one that draws the same keeps every component inside it, which then needs
+    no check of its own, since rebuilding it rebuilt them too.
     """
-    from ...model.theme.theme import document_theme, scope_theme, scoped_side
+    from ...model.theme.theme import document_theme
 
     notes: set[str] = set()
     component_ids = {id(node) for node in found}
     saved: dict[int, _Saved] = {}
+    pending: dict[int, _Pending] = {}
     marker = generation()
-    opening: list[Theme] = []
+    opening: Theme | None = None
 
     def reopened(node: Element) -> Element:
         entry = saved.get(id(node))
@@ -684,37 +759,35 @@ def save_data(found: list[Element], precision: int) -> dict[int, list[tuple[str,
         if text is None:
             continue
         params = json.loads(text)
-        if not opening:
-            opening.append(_opening_theme(document_theme(element.root)))
-        scope = scope_theme(element)
-        target = scoped_side(element, opening[0] if scope is None else _opening_scope(scope))
+        if opening is None:
+            opening = _opening_theme(document_theme(element.root))
         try:
             written = _written(element, precision)
             original = canonical(written)
-            key = (cls, text, original, precision)
-            cached = element.__dict__.get(COMPONENT_SAVED)
-            if cached is not None and cached[0] == key:
-                verified = cached[1]
-            else:
-                with target:
-                    verified = _rebuilds(cls, element, params, reopened, written, precision)
-                element.__dict__[COMPONENT_SAVED] = (key, verified)
         except Exception as error:  # noqa: BLE001 - a class that cannot rebuild itself is saved plain
-            notes.add(f"{_label(cls)} couldn't be rebuilt from its arguments ({type(error).__name__}: {error}); "
-                      "it was saved as plain SVG.")
+            notes.add(_unbuilt_note(cls, error))
             continue
         finally:
-            set_generation(marker)  # the rebuilt copies are thrown away; the tree itself did not change
-        if not verified and not any(id(parent) in component_ids for parent in _parents(element)):
-            if edited(element):
-                notes.add(_edited_note(_label(cls), core_class(type(element)).__name__))
-            continue
+            set_generation(marker)
         names = COMPONENTS.lineage(cls)
         data: list[tuple[str, str]] = [("component", names[0])]
         if len(names) > 1:
             data.append(("bases", " ".join(names[1:])))
         data += [("params", text), ("hash", fingerprint(original))]
-        saved[id(element)] = _Saved(cls, data, params, verified)
+        saved[id(element)] = _Saved(cls, data, params, False)
+        pending[id(element)] = _Pending(element, written, (cls, text, original, precision))
+    checker = _Checker(saved, pending, notes, opening, reopened, precision, marker)
+    for index, element in enumerate(found):
+        if id(element) in pending and not any(id(parent) in saved and saved[id(parent)].verified
+                                              for parent in _parents(element)):
+            checker.settle(found, index)
+    for element in found:
+        entry = saved.get(id(element))
+        if entry is not None and not entry.verified and not any(id(parent) in component_ids
+                                                                for parent in _parents(element)):
+            if edited(element):
+                notes.add(_edited_note(_label(entry.cls), core_class(type(element)).__name__))
+            del saved[id(element)]
     warn_notes(notes)
     by_id = {id(node): node for node in found}
     kept: dict[int, list[tuple[str, str]]] = {}
@@ -723,6 +796,11 @@ def save_data(found: list[Element], precision: int) -> dict[int, list[tuple[str,
                                  if id(parent) in saved):
             kept[key] = entry.data
     return kept
+
+
+def _unbuilt_note(cls: Maker, error: Exception) -> str:
+    return (f"{_label(cls)} couldn't be rebuilt from its arguments ({type(error).__name__}: {error}); "
+            "it was saved as plain SVG.")
 
 
 def _opening_theme(theme: Theme | None) -> Theme:

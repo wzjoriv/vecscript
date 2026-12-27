@@ -7,6 +7,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any, TypeGuard
 
+from ..._internal._boxes import reshape
 from ..._internal._constants import ANIMATION_TAGS, ELEVATION_ROLES, ROLE_CLASS_PREFIX
 from ..._internal._theme_frames import BOX_THEME, THEMED
 from ..elements import Path, Rect
@@ -470,7 +471,7 @@ def _look(shape: Element) -> dict[str, Any]:
 
 def _set_d(path: Element, d: str) -> None:
     if path.attributes.get("d") != d:
-        path.attributes["d"] = d
+        reshape(path, "d", d)
 
 
 def single_length(value: Any) -> Any:
@@ -498,7 +499,7 @@ def _named_stroke(name: str, theme: Theme) -> Any:
     """The palette color *name*, else the stroke of the role *name*, in *theme*; None when it is neither."""
     if name in theme.palette:
         return theme.palette[name]
-    return theme._style_texts().get(name, {}).get("stroke")
+    return theme._style_text(name).get("stroke")
 
 
 def style_border(path: Path, options: dict[str, Any], theme: Theme) -> None:

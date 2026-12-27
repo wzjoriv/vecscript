@@ -9,7 +9,7 @@ import operator
 from collections.abc import Callable, Iterator, Sequence
 from typing import TYPE_CHECKING, Any, SupportsIndex, cast, overload
 
-from ...._internal._boxes import measured_box
+from ...._internal._boxes import cached_shape_box, measured_box, shape_bounded
 from ...._internal._constants import COLOR_GLYPH_PROVIDER, ISOLATION_HIDE
 from ...._internal._typography._settled import settled_value
 from ...attributes.names import PRESENTATION_ATTRIBUTES
@@ -120,12 +120,18 @@ class TextAccess(_Host):
         """
         return settled_value(self, "bbox", self._glyph_bbox)
 
+    def _placed_glyphs(self) -> list[GlyphBox]:
+        """:meth:`glyph_boxes`, laid out once while nothing they rest on changes; for reading only."""
+        if shape_bounded(self):  # type: ignore[arg-type]
+            return cached_shape_box(self, "glyphs", self.glyph_boxes)  # type: ignore[arg-type]
+        return self.glyph_boxes()
+
     def _glyph_bbox(self) -> BBox | None:
         from ...pathdata.data import BBox
 
         left = top = float("inf")
         right = bottom = float("-inf")
-        for box in self.glyph_boxes():
+        for box in self._placed_glyphs():
             found = box.placed_bbox()
             if found is not None:
                 left, top = min(left, found.x), min(top, found.y)
