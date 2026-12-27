@@ -69,6 +69,6 @@ def knight(banner: str = "#c0392b") -> vs.Group:
     hero = vs.Group(sprite(BODY, palette, cell=CELL))
     for index, rows in enumerate(FRAMES):
         frame = vs.Group(sprite(rows, palette, cell=CELL))
-        frame.animate.flip(frame=index, frames=len(FRAMES), duration=FLUTTER * len(FRAMES))
+        frame.animate.sprite_frame(frame=index, frames=len(FRAMES), duration=FLUTTER * len(FRAMES))
         hero += frame
     return hero

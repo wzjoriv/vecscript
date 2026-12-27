@@ -17,7 +17,7 @@ vecscript build --format mp4   # a video, when ffmpeg is installed
 | `main.py` | The entry: `scenes`, the scenes the build renders |
 | `scenes/intro.py` | `Intro`: `build` draws once, `step(seconds)` changes it every frame |
 | `components/` | `title_block`, which returns the block and its lines |
-| `animations/` | `rise`, a SMIL preset of this project (`@vs.registry.animation`) |
+| `animations/` | `my_rise`, a SMIL preset of this project (`@vs.registry.animation`) |
 | `theme.toml` | Palette, fonts and role styles |
 | `assets/` | `fonts/` (registered before every build), `images/`, `data/` |
 | `output/` | Build results (not committed) |

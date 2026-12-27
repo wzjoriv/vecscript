@@ -1,10 +1,10 @@
-"""``flip``: show and hide in turn, for the frames of a pixel sprite."""
+"""``sprite_frame``: show and hide in turn, for the frames of a pixel sprite."""
 
 import vecscript as vs
 
 
 @vs.registry.animation
-def flip(motion: vs.types.Motion, *, frame: int = 0, frames: int = 2, duration: float = 1.0) -> vs.types.Motion:
+def sprite_frame(motion: vs.types.Motion, *, frame: int = 0, frames: int = 2, duration: float = 1.0) -> vs.types.Motion:
     """Show only during slot *frame* of *frames*, the cycle of all frames lasting *duration* seconds."""
     values = ";".join("1" if slot == frame else "0" for slot in range(frames))
     motion.element.add(vs.Animate(attribute_name="opacity", values=values, dur=duration, calc_mode="discrete",

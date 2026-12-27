@@ -1,6 +1,6 @@
 """`Intro`: a title, rising dots and a progress bar."""
 
-from animations import rise  # noqa: F401  (registers element.animate.rise, used by name below)
+from animations import my_rise  # noqa: F401  (registers element.animate.my_rise, used by name below)
 from components import title_block
 
 import vecscript as vs
@@ -23,7 +23,7 @@ class Intro(vs.video.Scene):
         heading.group.animate.fade_in(0.8)
         dots = doc.add(vs.HStack(*(vs.paths.dot(0, 0, 16).as_role("accent") for _ in range(DOTS)), gap=28))
         dots.below(heading.group, gap=MARGIN, align="left")
-        dots.animate.stagger("rise", step=0.15, height=40, duration=1.2)
+        dots.animate.stagger("my_rise", step=0.15, height=40, duration=1.2)
         self.track = doc.rect(0, 0, page.width - 2 * MARGIN, 12, rx=6).as_role("surface")
         self.track.below(dots, gap=MARGIN, align="left")
         self.bar = doc.rect(*self.track.top_left, 0, 12, rx=6).as_role("shape")   # kept, so step can grow it
