@@ -40,7 +40,7 @@ fb.save("MyHand.otf")
 fb.cheatsheet()                                       # every glyph on a sheet, to check the drawing
 ```
 
-The coordinate convention follows vecscript, not the font file:
+Glyphs are drawn in vecscript's coordinates, not the font file's:
 
 - Drawings keep y pointing down. The drawing's `y=0` is the baseline, so letters sit at negative y and
   descenders reach positive y. `baseline=` moves it, for a drawing made elsewhere.
@@ -85,8 +85,10 @@ To reach the font by name everywhere, register the file (or its bytes) as a font
 ship it through the `vecscript.font` entry-point group (see [Typography](text.md#registering-fonts-by-name)):
 
 ```python
-[family] = vs.registry.font(fb.to_bytes(".ttf"), name="My Hand", replace=True)
-vs.text("lo", x=0, y=70, font_family=family, font_size=64).to_path()
+families = vs.registry.font(fb.to_bytes(".ttf"), name="My Hand", replace=True)
+family = families[0]                       # the families the file holds: here just one
+word = vs.text("lo", x=0, y=70, font_family=family, font_size=64)
+word                                       # drawn with the new font
 ```
 
 ## Formats
@@ -144,7 +146,8 @@ every color-font renderer reads; linear and radial gradients need version 1.
 badge = vs.FontBuilder(family="Badges")
 sun = vs.RadialGradient(vs.Stop(0, "#fde68a"), vs.Stop(1, "#f97316"))
 disc = vs.circle(0, 0, 10, fill=sun)
-badge.icon("sun", vs.group(disc, vs.circle(0, 0, 4, fill="#fff7ed")))
+middle = vs.circle(0, 0, 4, fill="#fff7ed")
+badge.icon("sun", vs.group(disc, middle))
 badge.glyph("A", vs.text("A", font_size=900, fill="navy"), color=True)   # one color, kept on purpose
 badges = badge.typeface()
 layers = vs.fonts.emoji(badge.icons["sun"], size=96, font=badges)       # the layers back as shapes
