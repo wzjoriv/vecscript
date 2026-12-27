@@ -18,14 +18,16 @@ from pathlib import Path
 import vecscript as vs
 
 y, x = np.mgrid[0:1:90j, 0:1:160j]                  # a 160 x 90 stand-in for a photo
-Path("photo.jpg").write_bytes(vs.Image(np.dstack([0.2 + 0.6 * x, 0.4 + 0.4 * y, 0.9 - 0.5 * x])).encode("jpeg"))
+pixels = np.dstack([0.2 + 0.6 * x, 0.4 + 0.4 * y, 0.9 - 0.5 * x])
+Path("photo.jpg").write_bytes(vs.Image(pixels).encode("jpeg"))
 
 photo = vs.Image.open("photo.jpg", width=120)      # height 67.5, from the picture's shape
 fitted = vs.Image.open("photo.jpg", width=80, height=80, preserve_aspect_ratio="xMidYMid meet")    # all of it
 cropped = vs.Image.open("photo.jpg", width=80, height=80, preserve_aspect_ratio="xMidYMid slice")  # fills, cropped
 print(photo.height, photo.shape, photo.channels)    # rows and columns of pixels, channels
+letterbox = vs.Overlay(vs.rect(0, 0, 80, 80, fill="#e2e8f0"), fitted)    # gray shows the bars
 row = vs.Document()
-row += vs.HStack(photo, vs.Overlay(vs.rect(0, 0, 80, 80, fill="#e2e8f0"), fitted), cropped, gap=12, padding=6)
+row += vs.HStack(photo, letterbox, cropped, gap=12, padding=6)
 row
 ```
 
@@ -167,7 +169,9 @@ def teal_and_orange(colors):
     lch = colors.to("oklch")
     warm = lch.mix("#ff9a3c", 0.25, space="oklch")
     cool = lch.mix("#1b6f7a", 0.25, space="oklch")
-    return vs.Color(np.where((lch["l"] > 0.55)[..., None], warm.channels, cool.channels), space="oklch")
+    bright = lch["l"] > 0.55                              # highlights go warm, shadows cool
+    graded = np.where(bright[..., None], warm.channels, cool.channels)
+    return vs.Color(graded, space="oklch")
 
 
 vs.colors.to_cube(teal_and_orange, "teal-orange.cube", size=17, title="Teal and orange")
@@ -197,9 +201,10 @@ tile = dots.to_image(scale=4)                 # one tile as pixels
 again = vs.Pattern.from_image(tile)          # pixels as a pattern
 badge = vs.circle(30, 30, 25, fill=dots, stroke="black")
 plain = badge.expand_pattern()                # tiles clipped to the circle: plain vector graphics
-view = vs.Document(200, 70)                  # the tile enlarged beside the pattern it makes
-tile.x, tile.y, tile.width, tile.height = 5, 5, 60, 60
-view += [tile, vs.rect(75, 5, 120, 60, fill=again)]
+tile.width = tile.height = 60                # the tile enlarged beside the pattern it makes
+swatch = vs.rect(0, 0, 120, 60, fill=again)
+view = vs.Document()
+view += vs.HStack(tile, swatch, gap=10, padding=5)
 vs.show(dots, badge, plain, view)
 ```
 
@@ -218,13 +223,16 @@ keeps whatever is not shared. `a * b` is the multiply blend. `a.composite(b, ope
 photo = vs.Image(np.dstack([x, y, 1 - x]))                 # 64 x 64
 shade = vs.Image(np.zeros((64, 64)), alpha=0.4)            # 40% black
 dimmed = shade.pixels | photo.pixels                        # the shade over the photo, pixel for pixel
-light = photo.pixels.composite(vs.Image(np.full((64, 64), 0.5)).pixels, "screen")   # lightened by mid gray
+gray = vs.Image(np.full((64, 64), 0.5))
+light = photo.pixels.composite(gray.pixels, "screen")      # lightened by mid gray
 badge = photo.pixels & vs.circle(32, 32, 32)               # masked by a shape
-title = photo.pixels.on_grid(vs.text("hi", x=4, y=20, fill="white")) | photo.pixels   # text over the photo
-print(dimmed.shape, vs.Image(badge.rgba()).shape)
-results = [vs.Image(result.rgba()) for result in (dimmed, light, badge, title)]   # each result as an image
+words = photo.pixels.on_grid(vs.text("hi", x=4, y=20, fill="white"))
+title = words | photo.pixels                               # text over the photo
+print(dimmed.shape, badge.shape)
 row = vs.Document()
-row += vs.HStack(photo, *results, gap=10, padding=6, fill="#e2e8f0")
+results = row.add(vs.HStack(photo, gap=10, padding=6, fill="#e2e8f0"))
+for result in (dimmed, light, badge, title):
+    results += vs.Image(result.rgba())                     # each result as an image
 row
 ```
 

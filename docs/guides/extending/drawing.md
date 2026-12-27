@@ -28,15 +28,19 @@ def my_glow(element: vs.Element, *, color: str = "gold") -> None:
 
 print(vs.Document(size="poster-50x70").root.get("width"))   # the size, by name
 doc = vs.Document(100, 60)
-badge = doc.add(vs.registry.shape.get("badge")(30, 30, 25, fill=vs.patterns.pavers()))
+make_badge = vs.registry.shape.get("badge")             # the registered function
+badge = doc.add(make_badge(30, 30, 25, fill=vs.patterns.pavers()))
 badge.interact.my_glow(color="orange")
 
-[brand] = vs.registry.font(vs.Typeface("serif").faces[0].data, name="Brand Serif")
-doc.text("Brand", x=5, y=55, font_family=brand)       # measured, outlined and rendered with the file
+font_file = vs.Typeface("serif").faces[0].data          # any .ttf/.otf path, folder or bytes
+vs.registry.font(font_file, name="Brand Serif")
+doc.text("Brand", x=5, y=55, font_family="Brand Serif")   # measured, outlined and rendered with the file
 
-for kind, name in [("shape", "badge"), ("size", "poster-50x70"), ("pattern", "pavers"),
-                   ("interaction", "my_glow"), ("font", "Brand Serif")]:
-    getattr(vs.registry, kind).unregister(name)
+vs.registry.shape.unregister("badge")                   # tests and notebooks can clean up
+vs.registry.size.unregister("poster-50x70")
+vs.registry.pattern.unregister("pavers")
+vs.registry.interaction.unregister("my_glow")
+vs.registry.font.unregister("Brand Serif")
 doc
 ```
 
@@ -44,10 +48,10 @@ doc
 | --- | --- | --- | --- |
 | shape | a function returning an element | `vs.registry.shape.get(name)(...)`, `vecscript shapes`, `vecscript draw NAME` | [Several shapes in one path](../paths.md#several-shapes-in-one-path) |
 | size | a name, width and height | `Document(size=name)`, `vs.sizes.<name>`, a project's `size` | [Page sizes](../export.md#page-sizes) |
-| pattern | a function of keyword options returning an `vs.Pattern` | `vs.patterns.<name>(...)`, `fill=` | [Your own pattern](../presets.md#your-own-pattern) |
+| pattern | a function of keyword options returning a `vs.Pattern` | `vs.patterns.<name>(...)`, `fill=` | [Your own pattern](../presets.md#your-own-pattern) |
 | interaction | `f(element, *, option=default)` | `el.interact.<name>(...)` | [Started by a click or hover](../animation.md#started-by-a-click-or-hover) |
 | font | a file, folder or bytes, with `name=` | `font_family=name`; it returns the families it added | [Registering fonts by name](../text.md#registering-fonts-by-name) |
-| theme | an `vs.Theme` | `Document(theme=name)`, `vs.themes.get(name)` | [Themes](#themes) |
+| theme | a `vs.Theme` | `Document(theme=name)`, `vs.themes.get(name)` | [Themes](#themes) |
 
 
 ## Element classes
@@ -74,14 +78,14 @@ print(len(vs.Element.registered(vs.elements.Category.SHAPE)))
 
 ## Themes
 
-A theme registers as an object, under its own name; {doc}`../themes` covers building one.
+A theme registers as an object, under its own name; {doc}`../custom-themes` covers building one.
 
 ```python
 brand = vs.themes.get("default").replace(name="brand", palette={"primary": "#ff6600"})
 vs.registry.theme(brand)
 doc = vs.Document(120, 60, theme="brand")
-doc.rect(10, 10, 100, 40, rx=6).as_role("box")          # the brand's primary color, by role
-doc.text("Brand", x=60, y=36, text_anchor="middle", font_size=20).as_role("title")
+box = doc.rect(10, 10, 100, 40, rx=6).as_role("box")
+doc.text("Brand", font_size=20).as_role("title").align(box)    # the brand's primary color, by role
 vs.registry.theme.unregister("brand")
 doc
 ```

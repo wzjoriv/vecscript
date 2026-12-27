@@ -1,8 +1,8 @@
 # Interface components
 
 `vs.ui` draws the small pieces of a screen: buttons, badges, switches, progress bars, tables, steps,
-alerts and chat messages, for app mockups, dashboards, slides, docs figures and infographics. Each is real SVG text and shapes
-with its top left corner at the origin, so you move it, place it next to another or put it in a layout like any
+alerts and chat messages, for app mockups, dashboards, slides, docs figures and infographics. Each is real
+SVG text and shapes with its top left corner at the origin, so you move it, place it next to another or put it in a layout like any
 group:
 
 ```python
@@ -128,12 +128,13 @@ columns or a data frame. Numbers line up at the end of their column, every other
 writes the numbers:
 
 ```python
+rows = [
+    {"Plan": "Starter", "Seats": 3, "Price": 9},
+    {"Plan": "Team", "Seats": 20, "Price": 49},
+    {"Plan": "Business", "Seats": 100, "Price": 199},
+]
 doc = vs.Document(360, 140)
-plans = doc.add(vs.ui.Table(
-    [{"Plan": "Starter", "Seats": 3, "Price": 9}, {"Plan": "Team", "Seats": 20, "Price": 49},
-     {"Plan": "Business", "Seats": 100, "Price": 199}],
-    format="${:,}",
-)).translate(16, 16)
+plans = doc.add(vs.ui.Table(rows, format="${:,}")).translate(16, 16)
 doc
 ```
 
@@ -144,18 +145,23 @@ column; numbers sit at the end by default), `column_widths=` fixes the widths an
 stripes for a rule under each row. The table's parts are `stripes`, `header`, `rules` and `cells`.
 `KeyValueList` lines up names and values in two columns, and `Stat` is a figure with its title and change,
 green or red by whether the change is good (`good="down"` for costs and errors); a number as `change` is a
-fraction written as a signed percentage (`0.12` reads `+12%`). `key_width=` fixes the width of a list's name column. A `Timeline` puts dated
+fraction written as a signed percentage (`0.12` reads `+12%`). `key_width=` fixes the width of a list's name
+column. A `Timeline` puts dated
 events (`(date, title)` or `(date, title, text)`) on a line, down the page or across, `spacing=` apart, the
 ones up to `current` done:
 
 ```python
+facts = {"Weight": "1.2 kg", "Battery": "18 h", "Ports": "2 × USB-C"}
+events = [
+    ("2019", "Founded"),
+    ("2022", "First release", "Version 1.0"),
+    ("2025", "1M users"),
+]
 doc = vs.Document(460, 210)
-specs = doc.add(vs.ui.KeyValueList({"Weight": "1.2 kg", "Battery": "18 h", "Ports": "2 × USB-C"},
-                                    dividers=True)).translate(16, 16)
-errors = doc.add(vs.ui.Stat(14, title="Open bugs", change="-5", good="down", note="this week")).right_of(
-    specs, gap=40)
-story = doc.add(vs.ui.Timeline([("2019", "Founded"), ("2022", "First release", "Version 1.0"),
-                                 ("2025", "1M users")], direction="horizontal", spacing=130, current=1))
+specs = doc.add(vs.ui.KeyValueList(facts, dividers=True)).translate(16, 16)
+bugs = doc.add(vs.ui.Stat(14, title="Open bugs", change="-5", good="down", note="this week"))
+bugs.right_of(specs, gap=40)
+story = doc.add(vs.ui.Timeline(events, direction="horizontal", spacing=130, current=1))
 story.below(specs, gap=28)
 doc
 ```
@@ -178,8 +184,8 @@ doc
 
 An `Alert` is a message on a tinted panel with a stripe, an icon and a title; it wraps to its `width` (360).
 `icon=False` drops the icon and an icon name sets another; the tone is `"info"` by default. A `Divider` is a
-rule `width` long with optional text in it, centered or at the `text_align=` `"start"` or `"end"`. A `Card` is a raised panel stacking a title, a subtitle and any
-content: a [`VStack`](layout.md#stacks) on the theme's `card` role, so it takes every stack option and sizes to
+rule `width` long with optional text in it, centered or at the `text_align=` `"start"` or `"end"`. A `Card` is
+a raised panel stacking a title, a subtitle and any content: a [`VStack`](layout.md#stacks) on the theme's `card` role, so it takes every stack option and sizes to
 what it holds:
 
 ```python
@@ -187,11 +193,9 @@ doc = vs.Document(400, 330)
 note = doc.add(vs.ui.Alert("Your trial ends in 3 days. Add a card to keep your projects.",
                             title="Heads up", tone="warning")).translate(16, 16)
 rule = doc.add(vs.ui.Divider("This month", width=360)).below(note, gap=18)
-tiles = doc.add(vs.HStack(
-    vs.ui.Card(vs.ui.Stat("$48.2k", title="Revenue", change=0.12, note="vs last month")),
-    vs.ui.Card(vs.ui.Stat("1,284", title="Signups", change=-0.03)),
-    gap=12,
-)).below(rule, gap=18)
+revenue = vs.ui.Stat("$48.2k", title="Revenue", change=0.12, note="vs last month")
+signups = vs.ui.Stat("1,284", title="Signups", change=-0.03)
+tiles = doc.add(vs.HStack(vs.ui.Card(revenue), vs.ui.Card(signups), gap=12)).below(rule, gap=18)
 doc
 ```
 
@@ -245,8 +249,10 @@ Each tone takes one palette color: `neutral` the `muted` color, `primary` the `p
 ```python
 doc = vs.Document(320, 70)
 light = doc.add(vs.ui.Button("Light", icon="ui.check")).translate(16, 16)
-panel = doc.add(vs.HStack(vs.ui.Button("Dark", icon="ui.check"), vs.ui.Toggle("On", checked=True),
-                           gap=10, padding=8, fill="background", color_scheme="dark", align="center"))
+dark_button = vs.ui.Button("Dark", icon="ui.check")
+switch = vs.ui.Toggle("On", checked=True)
+panel = doc.add(vs.HStack(dark_button, switch, gap=10, padding=8, fill="background", color_scheme="dark",
+                          align="center"))
 panel.right_of(light, gap=16)
 doc
 ```

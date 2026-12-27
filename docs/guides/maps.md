@@ -51,8 +51,8 @@ m
 
 `vs.geo.Map(*town)` draws every layer the data has, and `vs.geo.place(...)` is that map in one call. The region
 shown is the data's (streets run on past the square asked for), unless you give `bounds=(west, south, east,
-north)`, here the square fetched, or `center=(lon, lat)` with `dist=` in meters. `width=` and `height=` set the page size; give one and the other follows the region, give both and the
-map fills the page, showing more land on the longer side. `padding=` keeps the region clear of the edges, and
+north)`, here the square fetched, or `center=(lon, lat)` with `dist=` in meters. `width=` and `height=` set
+the page size; give one and the other follows the region, give both and the map fills the page, showing more land on the longer side. `padding=` keeps the region clear of the edges, and
 `m.layers` holds the layers by name.
 
 `m.add(data)` draws more data into the map later; `m.add_layer(data, label=, role=, crs=, keep=)` names the
@@ -76,8 +76,9 @@ church = town.find("Saint Mary of the Assumption Church")
 hall = town.find("City Hall")
 mill = town.find("Pacific Mills Lofts Building 1")
 walk = m.route([church, hall, mill], along=True, label="Walk")
-for place, name in ((church, "St. Mary's"), (hall, "City Hall"), (mill, "Pacific Mills")):
-    m.marker(place, name)
+m.marker(church, "St. Mary's")
+m.marker(hall, "City Hall")
+m.marker(mill, "Pacific Mills")
 canal = m.add(vs.text("North Canal", font_size=10, font_style="italic"))
 canal.bottom_center = m.to_page(town.find("North Canal"))
 m
@@ -119,7 +120,8 @@ the town's box:
 import numpy as np
 
 rows, columns = np.mgrid[-1:1:80j, -1:1:80j]
-heights = 180 + 70 * np.exp(-4 * ((columns + 0.4) ** 2 + (rows - 0.3) ** 2)) + 20 * columns
+hill = 70 * np.exp(-4 * ((columns + 0.4) ** 2 + (rows - 0.3) ** 2))   # a round hill west of the middle
+heights = 180 + hill + 20 * columns                                     # on ground rising to the east
 area = town.bounds
 hills = vs.geo.Map(*town, bounds=area, width=560)
 hills.hillshade(heights, area, exaggeration=3)
