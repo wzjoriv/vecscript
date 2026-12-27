@@ -2,9 +2,9 @@
 What each color space's channels are: names, nominal ranges and which one is a hue; the one table behind channel
 lookup by name, ``clamp``, hue wrapping and hue interpolation.
 
-Channel names, hue channels and RGB ranges come from ``lcms2`` (read on first use of a space, then kept); this
-module adds only what lcms2 does not know: long spellings such as ``"lightness"``, clip bounds of the open spaces,
-and the spaces lcms2 lacks (``lab``, ``hsl``).
+The built-in spaces are written out here (short and long channel names, clip bounds, hue channel), so channel
+lookup never loads ``lcms2``; a test keeps the names and hues equal to lcms2's. Device and registered spaces are
+read from their profile or registration on first use, then kept.
 """
 
 from __future__ import annotations
@@ -47,64 +47,48 @@ _UNIT: Final[Range] = (0.0, 1.0)
 _OPEN: Final[Range] = (None, None)
 _POSITIVE: Final[Range] = (0.0, None)
 _HUE: Final[Range] = (None, None)
+_PERCENT: Final[Range] = (0.0, 100.0)
 _NO_EXTRA: Final = ((), (), ())
 _RGB_EXTRA: Final = (("red",), ("green",), ("blue",))
 _LIGHTNESS: Final = (("lightness",), (), ())
 _POLAR_EXTRA: Final = (("lightness",), ("chroma",), ("hue",))
+_RGB: Final = ("r", "g", "b")
+_LAB: Final = ("l", "a", "b")
+_LCH: Final = ("l", "c", "h")
+_XYZ: Final = ("x", "y", "z")
+_POLAR_HUE: Final = 2
 _RGB_SPACES: Final = ("srgb", "srgb-linear", "display-p3", "display-p3-linear", "a98-rgb", "a98-rgb-linear",
                       "rec2020", "rec2020-linear")
-_LCMS2_NAME: Final = {"a98-rgb-linear": "a98-rgb", "rec2020-linear": "rec2020"}
-"""vecscript spaces lcms2 has only under their non-linear name; the channels are the same."""
 
 
 @dataclass(frozen=True)
 class _Row:
-    """What vecscript alone knows of a space: extra spellings per channel, clip bounds (None: lcms2's domain) and,
-    for a space lcms2 lacks, the short names and hue index."""
+    """One built-in space: short channel names, extra spellings per channel, clip bounds and hue index."""
 
+    short: tuple[str, str, str]
     extra: tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]
-    ranges: tuple[Range, Range, Range] | None = None
-    lcms2: bool = True
-    short: tuple[str, str, str] = ("", "", "")
+    ranges: tuple[Range, Range, Range]
     hue: int | None = None
 
 
 _ROWS: Final[dict[str, _Row]] = {
-    **{name: _Row(_RGB_EXTRA) for name in _RGB_SPACES},
-    "lab": _Row(_LIGHTNESS, ((0.0, 100.0), _OPEN, _OPEN), lcms2=False, short=("l", "a", "b")),
-    "oklab": _Row(_LIGHTNESS, (_UNIT, _OPEN, _OPEN)),
-    "lch": _Row(_POLAR_EXTRA, ((0.0, 100.0), _POSITIVE, _HUE)),
-    "oklch": _Row(_POLAR_EXTRA, (_UNIT, _POSITIVE, _HUE)),
-    "hsl": _Row((("hue",), ("saturation",), ("lightness",)), (_HUE, _UNIT, _UNIT), lcms2=False, short=("h", "s", "l"),
-                hue=0),
-    "hwb": _Row((("hue",), ("whiteness",), ("blackness",)), (_HUE, _UNIT, _UNIT)),
-    "xyz-d65": _Row(_NO_EXTRA, (_POSITIVE, _POSITIVE, _POSITIVE)),
-    "xyz-d50": _Row(_NO_EXTRA, (_POSITIVE, _POSITIVE, _POSITIVE)),
+    **{name: _Row(_RGB, _RGB_EXTRA, (_UNIT, _UNIT, _UNIT)) for name in _RGB_SPACES},
+    "lab": _Row(_LAB, _LIGHTNESS, (_PERCENT, _OPEN, _OPEN)),
+    "oklab": _Row(_LAB, _LIGHTNESS, (_UNIT, _OPEN, _OPEN)),
+    "lch": _Row(_LCH, _POLAR_EXTRA, (_PERCENT, _POSITIVE, _HUE), _POLAR_HUE),
+    "oklch": _Row(_LCH, _POLAR_EXTRA, (_UNIT, _POSITIVE, _HUE), _POLAR_HUE),
+    "hsl": _Row(("h", "s", "l"), (("hue",), ("saturation",), ("lightness",)), (_HUE, _UNIT, _UNIT), 0),
+    "hwb": _Row(("h", "w", "b"), (("hue",), ("whiteness",), ("blackness",)), (_HUE, _UNIT, _UNIT), 0),
+    "xyz-d65": _Row(_XYZ, _NO_EXTRA, (_POSITIVE, _POSITIVE, _POSITIVE)),
+    "xyz-d50": _Row(_XYZ, _NO_EXTRA, (_POSITIVE, _POSITIVE, _POSITIVE)),
 }
 
 
 def _build(name: str) -> SpaceInfo:
     row = _ROWS[name]
-    if not row.lcms2:
-        short, hue, ranges = row.short, row.hue, row.ranges
-    else:
-        try:
-            from lcms2 import spaces
-        except ImportError as error:
-            from ..._internal._platform import missing
-
-            raise missing("lcms2", f"the {name} color space") from error
-
-        from ..._internal._color._icc import channel_names, normalized_domain
-
-        space = spaces.get(_LCMS2_NAME.get(name, name))
-        short = channel_names(space)
-        circular = sorted(space.circular_device_channels)
-        hue = circular[0] if circular else None
-        ranges = row.ranges or tuple((low, high) for low, high in normalized_domain(space))
     names = tuple((first, *(spelling for spelling in extra if spelling != first))
-                  for first, extra in zip(short, row.extra, strict=True))
-    return SpaceInfo(name, names, ranges, hue)  # type: ignore[arg-type]
+                  for first, extra in zip(row.short, row.extra, strict=True))
+    return SpaceInfo(name, names, row.ranges, row.hue)
 
 
 def _device(space: ColorSpace) -> SpaceInfo:
