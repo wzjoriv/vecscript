@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Final
 
 __all__ = [
+    "SCENE_MODULE",
     "FONT_FORMATS",
     "PAGE_KEYS",
     "ANIMATED_FORMATS",
@@ -149,3 +150,5 @@ FITS: Final = ("contain", "actual")
 WATCH_IGNORED: Final = frozenset({"output", ".git", "__pycache__", ".ipynb_checkpoints", ".venv"})
 KILOBYTE: Final = 1024
 GALLERY_SHEET: Final = "gallery.css"
+SCENE_MODULE: Final = "vecscript.motion.video._scene"
+"""The module defining ``vs.video.Scene``; a project holds no scene until it is imported, so builds need not load video."""

@@ -16,7 +16,6 @@ from ..._internal._registry import Catalog
 from ...document import Document
 from ...errors import ProjectError
 from ...model.theme import Theme
-from ...motion.video import Scene
 from ..widgets import Control, Interactive, explore
 from ..widgets._infer import controls_of
 from ._build import control_arguments, draw_page, write_outputs
@@ -26,6 +25,7 @@ from ._entry import (
     activated,
     active_config,
     entry_parts,
+    is_scene,
     items_of,
     load_object,
     load_theme,
@@ -446,7 +446,7 @@ class Project:
         found: dict[str, Control] = {}
         with activated(self.config), project_scope(self.root, target), working_directory(self.root):
             for item in items_of(self.config, load_object(self.config)):
-                if not isinstance(item, (Scene, type)):
+                if not isinstance(item, type) and not is_scene(item):
                     found.update(controls_of(item, infer=False))
         return found
 

@@ -17,7 +17,7 @@ import tempfile
 from collections.abc import Collection, Mapping, Sequence
 from contextlib import nullcontext
 from pathlib import Path
-from typing import Any, NamedTuple
+from typing import TYPE_CHECKING, Any, NamedTuple
 
 from ..._internal._codecs._gif import encode_gif_animation
 from ..._internal._codecs._rgba import to_uint8
@@ -28,7 +28,7 @@ from ...formats import find as find_format
 from ...formats.export._exchange import save
 from ...model.theme import Theme
 from ...model.units.sizes import PageSize
-from ...motion.video import Scene, animation_duration, frame_times
+from ...motion._duration import animation_duration
 from ..widgets._infer import controls_of, parameter_names, theme_applied
 from ._config import ProjectConfig
 from ._constants import (
@@ -44,7 +44,10 @@ from ._constants import (
     VIDEO_FORMATS,
     WEB_MANIFEST,
 )
-from ._entry import FontPage, Item, NamedPage
+from ._entry import FontPage, Item, NamedPage, is_scene
+
+if TYPE_CHECKING:
+    from ...motion.video import Scene
 
 __all__ = ["View", "blank_page", "control_arguments", "draw_page", "page_views", "scene_names", "scene_views", "view_items", "write_outputs"]
 
@@ -63,6 +66,8 @@ def _extension(format: str) -> str:
 
 def _scene_names() -> frozenset[str]:
     """The names a scene owns: its public attributes and methods, and its ``name``."""
+    from ...motion.video import Scene
+
     return frozenset(name for name in dir(Scene) if not name.startswith("_")) | {"name"}
 
 
@@ -73,7 +78,7 @@ def control_arguments(function: Any, values: Mapping[str, Any]) -> dict[str, Any
     control's value would replace on the scene.
     """
     controls = controls_of(function, infer=False)
-    if isinstance(function, type) and issubclass(function, Scene):
+    if isinstance(function, type) and is_scene(function):
         clash = sorted(controls.keys() & _scene_names())
         if clash:
             raise ProjectError(f"{function.__name__} has a control named {clash[0]!r}, which is also a vs.video.Scene "
@@ -120,7 +125,7 @@ def _numbered(stem: str, count: int, extension: str) -> list[str]:
 
 def _page_names(stem: str, items: Sequence[Item], extension: str) -> list[str]:
     """File names of the pages among *items*: ``<stem>-<name>`` for named pages, else numbered."""
-    pages = [item for item in items if not isinstance(item, (Scene, type))]
+    pages = [item for item in items if not isinstance(item, type) and not is_scene(item)]
     if pages and all(isinstance(page, NamedPage) for page in pages):
         return [f"{stem}-{page.page_name}{extension}" for page in pages]   # type: ignore[union-attr]
     return _numbered(stem, len(pages), extension)
@@ -166,6 +171,8 @@ def _write_manifest(config: ProjectConfig, theme: Theme | None, written: Sequenc
 
 def _gif(scene: Scene, options: Mapping[str, Any]) -> bytes | None:
     """The scene's frames, ``step`` included, as an animated GIF; None when nothing moves."""
+    from ...motion.video import frame_times
+
     fps = float(options.get("fps", DEFAULT_GIF_FPS))
     length = options.get("duration") or scene.duration or animation_duration(scene.document)
     if not length:
@@ -225,6 +232,8 @@ def _settled(page: Document) -> Document:
 
 def _write_pages(pages: Sequence[Document], targets: list[Path], format: str, options: Mapping[str, Any]) -> list[Path]:
     if format in VIDEO_FORMATS:
+        from ...motion.video import Scene
+
         return [_write_scene(Scene(page), target, format, options) for page, target in zip(pages, targets, strict=True)]
     if format not in KEEPS_ANIMATION and "seconds" not in options:
         pages = [_settled(page) for page in pages]
@@ -239,12 +248,12 @@ def _write_pages(pages: Sequence[Document], targets: list[Path], format: str, op
 
 def _scenes(items: Sequence[Item], values: Mapping[str, Any] | None = None) -> list[Scene]:
     """The scenes among *items*; a scene class is made with the controls it declares, at *values* or their start."""
-    return [item if isinstance(item, Scene) else item(**control_arguments(item, values or {})) for item in items
-            if isinstance(item, Scene) or isinstance(item, type) and issubclass(item, Scene)]
+    return [item if is_scene(item) and not isinstance(item, type) else item(**control_arguments(item, values or {})) for item in items
+            if is_scene(item)]
 
 
 def _pages(config: ProjectConfig, items: Sequence[Item], values: Mapping[str, Any]) -> list[Document]:
-    return [_page(config, item, values) for item in items if not isinstance(item, (Scene, type))]
+    return [_page(config, item, values) for item in items if not isinstance(item, type) and not is_scene(item)]
 
 
 def _scene_stem(config: ProjectConfig, scene: Scene, scenes: int, pages: int) -> str:
@@ -258,7 +267,7 @@ def page_views(config: ProjectConfig, items: Sequence[Item], theme: Theme | None
     Pages are named as :func:`write_outputs` names their SVG files; animations stay in the SVG. With *only*,
     just the pages of those names are drawn.
     """
-    pages = [item for item in items if not isinstance(item, (Scene, type))]
+    pages = [item for item in items if not isinstance(item, type) and not is_scene(item)]
     chosen = [(name, page) for name, page in zip(_page_names(config.name, items, ""), pages, strict=True)
               if only is None or name in only]
     with theme if theme is not None else nullcontext():
@@ -267,22 +276,22 @@ def page_views(config: ProjectConfig, items: Sequence[Item], theme: Theme | None
 
 def scene_names(config: ProjectConfig, items: Sequence[Item]) -> list[str]:
     """The names of the scenes among *items*, as their SVG outputs are named."""
-    pages = sum(1 for item in items if not isinstance(item, (Scene, type)))
-    scenes = [item for item in items if isinstance(item, Scene) or isinstance(item, type) and issubclass(item, Scene)]
+    pages = sum(1 for item in items if not isinstance(item, type) and not is_scene(item))
+    scenes = [item for item in items if is_scene(item)]
     return [config.name if len(scenes) == 1 and not pages else f"{config.name}-{_scene_name(item)}"
             for item in scenes]
 
 
 def view_items(config: ProjectConfig, items: Sequence[Item]) -> list[tuple[str, Item]]:
     """Each page, then each scene, of *items* with the name its SVG output (and so its preview tab) goes by."""
-    pages = [item for item in items if not isinstance(item, (Scene, type))]
+    pages = [item for item in items if not isinstance(item, type) and not is_scene(item)]
     return [*zip(_page_names(config.name, items, ""), pages, strict=True),
             *zip(scene_names(config, items), _scene_items(items), strict=True)]
 
 
 def _scene_name(item: Scene | type) -> str:
     """The name a scene (or the class of one) gives its outputs."""
-    return item.name if isinstance(item, Scene) else item.__name__
+    return item.__name__ if isinstance(item, type) else item.name
 
 
 def scene_views(config: ProjectConfig, items: Sequence[Item], theme: Theme | None,
@@ -293,7 +302,7 @@ def scene_views(config: ProjectConfig, items: Sequence[Item], theme: Theme | Non
     scenes of those names are drawn.
     """
     options = config.options.get("svg", {})
-    pages = sum(1 for item in items if not isinstance(item, (Scene, type)))
+    pages = sum(1 for item in items if not isinstance(item, type) and not is_scene(item))
     names = scene_names(config, items)
     with theme if theme is not None else nullcontext():
         scenes = _scenes([item for item, name in zip(_scene_items(items), names, strict=True)
@@ -309,7 +318,7 @@ def scene_views(config: ProjectConfig, items: Sequence[Item], theme: Theme | Non
 
 
 def _scene_items(items: Sequence[Item]) -> list[Item]:
-    return [item for item in items if isinstance(item, Scene) or isinstance(item, type) and issubclass(item, Scene)]
+    return [item for item in items if is_scene(item)]
 
 
 def write_outputs(config: ProjectConfig, items: Sequence[Item], theme: Theme | None,
@@ -379,7 +388,7 @@ def _write_format(config: ProjectConfig, items: Sequence[Item], format: str, fol
 
 def _page_keys(items: Sequence[Item]) -> list[str]:
     """The name each page goes by in ``[outputs.pages]``: its key in the entry's dict, else its number from 1."""
-    pages = [item for item in items if not isinstance(item, (Scene, type))]
+    pages = [item for item in items if not isinstance(item, type) and not is_scene(item)]
     return [page.page_name if isinstance(page, NamedPage) else str(index) for index, page in enumerate(pages, 1)]
 
 
@@ -393,7 +402,7 @@ def _write_page_files(config: ProjectConfig, items: Sequence[Item], format: str,
     if not pages:
         return []
     extension = _extension(format)
-    entries = [item for item in items if not isinstance(item, (Scene, type))]
+    entries = [item for item in items if not isinstance(item, type) and not is_scene(item)]
     chosen = []
     for key, item, page, name in zip(_page_keys(items), entries, pages, _page_names(config.name, items, extension),
                                      strict=True):

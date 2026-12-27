@@ -10,8 +10,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Final
 
-import tomlkit
-
 from ..._internal._constants import ENTRY_POINT_PREFIX
 from ..._internal._registry import Catalog, Registry
 from ...errors import ProjectError
@@ -139,6 +137,8 @@ def _unstyled(table: Any, key: str, value: object) -> None:
 
 
 def _chosen(files: dict[Path, bytes], size: SizeChoice | None, theme: str | None) -> None:
+    import tomlkit
+
     from ...model.theme.theme import themes
 
     manifest, theme_file = Path(MANIFEST), Path(THEME_FILE)

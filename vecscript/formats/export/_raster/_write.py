@@ -162,7 +162,7 @@ def gif(document: Document, *, scale: float | None = None, pixels: tuple[int, in
     from ...._internal._codecs._gif import encode_gif, encode_gif_animation
     from ...._internal._codecs._rgba import to_uint8
     from ....model.elements.animation import AnimationElement
-    from ....motion.video import animation_duration
+    from ....motion._duration import animation_duration
 
     del quality
     scale = raster_scale(document, scale, pixels, dpi, units_per_inch)

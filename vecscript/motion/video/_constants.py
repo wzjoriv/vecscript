@@ -104,8 +104,6 @@ __all__ = [
     "STDERR_TAIL",
     "STREAM_CODEC_RE",
     "STREAM_RE",
-    "TIMECOUNT_RE",
-    "TIME_SCALE",
     "VIDEO_FORMATS",
     "WIGGLE_ANGLE",
     "WIGGLE_PERIOD",
@@ -138,8 +136,6 @@ OUTPUTS: Final = {
     ".png": ["-start_number", "0", "-f", "image2"],
 }
 
-TIMECOUNT_RE: Final = re.compile(r"^\s*([+-]?\d*\.?\d+)\s*(ms|s|min|h)?\s*$")
-TIME_SCALE: Final = {"ms": 0.001, "s": 1.0, "min": 60.0, "h": 3600.0, None: 1.0}
 SECONDS_PER_MINUTE: Final = 60.0
 SECONDS_PER_HOUR: Final = 3600.0
 

@@ -33,22 +33,21 @@ Example
 
 from __future__ import annotations
 
-# Import to register players
-from . import _bake_parameters, per_frame  # noqa: F401
-from ._animation import (
-    DEFAULT_FPS,
-    animation_duration,
-    frames,
-    renderers,
-)
-from ._backends import VideoBackend, backends
-from ._cache import clear_cache
-from ._element import Video
-from ._ffmpeg import find_ffmpeg
-from ._footage import Footage
-from ._frames import Frame, RGBAArray, frame_times
-from ._loader import load_scenes
-from ._scene import Scene
+import importlib
+from typing import TYPE_CHECKING, Any, Final
+
+from . import per_frame
+
+if TYPE_CHECKING:
+    from ._animation import DEFAULT_FPS, animation_duration, frames, renderers
+    from ._backends import VideoBackend, backends
+    from ._cache import clear_cache
+    from ._element import Video
+    from ._ffmpeg import find_ffmpeg
+    from ._footage import Footage
+    from ._frames import Frame, RGBAArray, frame_times
+    from ._loader import load_scenes
+    from ._scene import Scene
 
 __all__ = [
     "Scene",
@@ -68,6 +67,23 @@ __all__ = [
     "frames",
     "load_scenes",
 ]
+
+
+_LAZY: Final = {
+    "DEFAULT_FPS": "_animation", "animation_duration": "_animation", "frames": "_animation", "renderers": "_animation",
+    "VideoBackend": "_backends", "backends": "_backends", "clear_cache": "_cache", "Video": "_element",
+    "find_ffmpeg": "_ffmpeg", "Footage": "_footage", "Frame": "_frames", "RGBAArray": "_frames",
+    "frame_times": "_frames", "load_scenes": "_loader", "Scene": "_scene",
+}
+"""The module of each name, imported on first use so pages that never touch video do not load it."""
+
+
+def __getattr__(name: str) -> Any:
+    if name not in _LAZY:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}", name=name)
+    value = getattr(importlib.import_module(f".{_LAZY[name]}", __name__), name)
+    globals()[name] = value
+    return value
 
 
 from ..._internal._namespace import public_dir as _public_dir  # noqa: E402
