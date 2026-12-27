@@ -191,7 +191,7 @@
     </filter>
     <filter id="filter24" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
       <feFlood id="feFlood8" width="2" height="2" flood-color="black" result="feFlood8-out"/>
-      <feComposite id="feComposite12" width="6" height="6" in="feFlood8-out" in2="feFlood8-out" operator="over" result="feComposite12-out"/>
+      <feComposite id="feComposite12" width="6" height="6" in="feFlood8-out" in2="feFlood8-out" result="feComposite12-out"/>
       <feTile id="feTile1" in="feComposite12-out" result="feTile1-out"/>
       <feOffset id="feOffset10" in="feTile1-out" dx="2" dy="2" result="feOffset10-out"/>
       <feGaussianBlur id="feGaussianBlur9" in="feOffset10-out" stdDeviation="2.1" result="feGaussianBlur9-out"/>
@@ -274,7 +274,7 @@
     </filter>
     <filter id="filter30" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
       <feFlood id="feFlood14" width="2" height="2" flood-color="black" result="feFlood14-out"/>
-      <feComposite id="feComposite22" width="8" height="8" in="feFlood14-out" in2="feFlood14-out" operator="over" result="feComposite22-out"/>
+      <feComposite id="feComposite22" width="8" height="8" in="feFlood14-out" in2="feFlood14-out" result="feComposite22-out"/>
       <feTile id="feTile2" in="feComposite22-out" result="feTile2-out"/>
       <feComposite id="feComposite23" in="SourceGraphic" in2="feTile2-out" operator="in" result="feComposite23-out"/>
       <feOffset id="feOffset16" in="feComposite23-out" dx="4" dy="4" result="feOffset16-out"/>
@@ -361,7 +361,7 @@
     </filter>
     <filter id="filter43" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
       <feFlood id="feFlood16" width="3" height="1.5" flood-color="black" flood-opacity="0.35" result="feFlood16-out"/>
-      <feComposite id="feComposite30" width="3" height="3" in="feFlood16-out" in2="feFlood16-out" operator="over" result="feComposite30-out"/>
+      <feComposite id="feComposite30" width="3" height="3" in="feFlood16-out" in2="feFlood16-out" result="feComposite30-out"/>
       <feTile id="feTile3" in="feComposite30-out" result="feTile3-out"/>
       <feComposite id="feComposite31" in="feTile3-out" in2="SourceAlpha" operator="in" result="feComposite31-out"/>
       <feMerge>

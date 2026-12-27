@@ -505,7 +505,10 @@
     <span class="n">DEFAULT_TEETH</span><span class="p">,</span>
     <span class="n">MIN_SIDES</span><span class="p">,</span>
     <span class="n">QUARTER_TURN</span><span class="p">,</span>
+    <span class="n">TOOTH_DEPTH_PITCH</span><span class="p">,</span>
     <span class="n">TOOTH_DEPTH_RATIO</span><span class="p">,</span>
+    <span class="n">TOOTH_ROOT</span><span class="p">,</span>
+    <span class="n">TOOTH_TIP</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._parametric</span><span class="w"> </span><span class="kn">import</span> <span class="n">Star</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._rounded</span><span class="w"> </span><span class="kn">import</span> <span class="n">rounded_outline</span>
@@ -689,7 +692,7 @@
 <a class="viewcode-back" href="../../../../reference/paths.html#vecscript.library.paths.gear">[docs]</a>
 <span class="nd">@shape</span><span class="p">(</span><span class="n">centered</span><span class="o">=</span><span class="p">(</span><span class="s2">"radius"</span><span class="p">,))</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">gear</span><span class="p">(</span><span class="n">cx</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">cy</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">radius</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">teeth</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DEFAULT_TEETH</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Polygon</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Build a gear outline with square-ish teeth.</span>
+<span class="w">    </span><span class="sd">"""Build a gear outline with tapered, flat-topped teeth.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -705,7 +708,8 @@
 <span class="sd">    Returns</span>
 <span class="sd">    -------</span>
 <span class="sd">    Polygon</span>
-<span class="sd">        The gear; the tooth root sits 15% of `radius` below the tips.</span>
+<span class="sd">        The gear, four vertices per tooth, the first tooth pointing right. The root circle sits 25% of</span>
+<span class="sd">        `radius` below the tips, less above 10 teeth so the teeth stay as tall as they are wide.</span>
 
 <span class="sd">    See Also</span>
 <span class="sd">    --------</span>
@@ -729,9 +733,13 @@
 <span class="sd">    &gt;&gt;&gt; len(shape.points)</span>
 <span class="sd">    32</span>
 <span class="sd">    """</span>
-    <span class="n">depth</span> <span class="o">=</span> <span class="n">radius</span> <span class="o">*</span> <span class="n">TOOTH_DEPTH_RATIO</span>
-    <span class="n">radii</span> <span class="o">=</span> <span class="p">[</span><span class="n">radius</span><span class="p">,</span> <span class="n">radius</span><span class="p">,</span> <span class="n">radius</span> <span class="o">-</span> <span class="n">depth</span><span class="p">,</span> <span class="n">radius</span> <span class="o">-</span> <span class="n">depth</span><span class="p">]</span> <span class="o">*</span> <span class="n">teeth</span>
-    <span class="k">return</span> <span class="n">Polygon</span><span class="p">(</span><span class="n">_ring</span><span class="p">(</span><span class="n">cx</span><span class="p">,</span> <span class="n">cy</span><span class="p">,</span> <span class="n">radii</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">radius</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="nb">min</span><span class="p">(</span><span class="n">TOOTH_DEPTH_RATIO</span><span class="p">,</span> <span class="n">TOOTH_DEPTH_PITCH</span> <span class="o">/</span> <span class="n">teeth</span><span class="p">))</span>
+    <span class="n">corners</span> <span class="o">=</span> <span class="p">((</span><span class="o">-</span><span class="n">TOOTH_TIP</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">radius</span><span class="p">),</span> <span class="p">(</span><span class="n">TOOTH_TIP</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">radius</span><span class="p">),</span> <span class="p">((</span><span class="mi">1</span> <span class="o">-</span> <span class="n">TOOTH_ROOT</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">root</span><span class="p">),</span>
+               <span class="p">((</span><span class="mi">1</span> <span class="o">+</span> <span class="n">TOOTH_ROOT</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">root</span><span class="p">))</span>
+    <span class="n">pitch</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="n">teeth</span>
+    <span class="n">points</span> <span class="o">=</span> <span class="p">[(</span><span class="n">cx</span> <span class="o">+</span> <span class="n">reach</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">cos</span><span class="p">((</span><span class="n">tooth</span> <span class="o">+</span> <span class="n">at</span><span class="p">)</span> <span class="o">*</span> <span class="n">pitch</span><span class="p">),</span> <span class="n">cy</span> <span class="o">+</span> <span class="n">reach</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">sin</span><span class="p">((</span><span class="n">tooth</span> <span class="o">+</span> <span class="n">at</span><span class="p">)</span> <span class="o">*</span> <span class="n">pitch</span><span class="p">))</span>
+              <span class="k">for</span> <span class="n">tooth</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">teeth</span><span class="p">)</span> <span class="k">for</span> <span class="n">at</span><span class="p">,</span> <span class="n">reach</span> <span class="ow">in</span> <span class="n">corners</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">Polygon</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
 
 
 

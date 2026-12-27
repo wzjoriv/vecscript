@@ -649,6 +649,16 @@
 <span class="sd">    Filter</span>
 <span class="sd">        The hue rotation filter.</span>
 
+<span class="sd">    See Also</span>
+<span class="sd">    --------</span>
+<span class="sd">    vecscript.model.color.Color.hue_rotate : Turns the HSL hue of one color instead.</span>
+
+<span class="sd">    Notes</span>
+<span class="sd">    -----</span>
+<span class="sd">    This is the ``feColorMatrix`` ``hueRotate`` matrix applied to sRGB values, as CSS does it. The matrix</span>
+<span class="sd">    approximates a turn of hue and roughly keeps luminance, so primaries do not map onto primaries:</span>
+<span class="sd">    pure red turned 120 degrees is a dark green (green 0.44), not ``#00ff00``.</span>
+
 <span class="sd">    Examples</span>
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; import vecscript as vs</span>

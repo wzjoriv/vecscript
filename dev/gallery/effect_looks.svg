@@ -150,7 +150,7 @@
       </feMerge>
       <feColorMatrix result="feMerge1-out-alpha" in="feMerge1-out" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"/>
       <feFlood id="feFlood4" width="6.25" height="3.125" flood-color="black" flood-opacity="0.22" result="feFlood4-out"/>
-      <feComposite id="feComposite9" width="6.25" height="6.25" in="feFlood4-out" in2="feFlood4-out" operator="over" result="feComposite9-out"/>
+      <feComposite id="feComposite9" width="6.25" height="6.25" in="feFlood4-out" in2="feFlood4-out" result="feComposite9-out"/>
       <feTile id="feTile1" in="feComposite9-out" result="feTile1-out"/>
       <feComposite id="feComposite10" in="feTile1-out" in2="feMerge1-out-alpha" operator="in" result="feComposite10-out"/>
       <feMerge>
@@ -173,7 +173,7 @@
       </feMerge>
       <feColorMatrix result="feMerge2-out-alpha" in="feMerge2-out" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"/>
       <feFlood id="feFlood5" width="5" height="2.5" flood-color="black" flood-opacity="0.3" result="feFlood5-out"/>
-      <feComposite id="feComposite11" width="5" height="5" in="feFlood5-out" in2="feFlood5-out" operator="over" result="feComposite11-out"/>
+      <feComposite id="feComposite11" width="5" height="5" in="feFlood5-out" in2="feFlood5-out" result="feComposite11-out"/>
       <feTile id="feTile2" in="feComposite11-out" result="feTile2-out"/>
       <feComposite id="feComposite12" in="feTile2-out" in2="feMerge2-out-alpha" operator="in" result="feComposite12-out"/>
       <feMerge>

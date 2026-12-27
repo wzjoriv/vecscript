@@ -1091,6 +1091,9 @@ white stay put.</p></li>
 <dd class="field-even"><p><em>Color</em> – The color with the same saturation, lightness and alpha.</p>
 </dd>
 </dl>
+<p class="rubric">Notes</p>
+<p>The turn happens in HSL (of sRGB), so <code class="docutils literal notranslate"><span class="pre">hue-rotate()</span></code> filters, which apply a color matrix to the
+sRGB channels, give different colors for the same angle.</p>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">vecscript.model.color</span><span class="w"> </span><span class="kn">import</span> <span class="n">Color</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">Color</span><span class="o">.</span><span class="n">from_string</span><span class="p">(</span><span class="s2">"red"</span><span class="p">)</span><span class="o">.</span><span class="n">hue_rotate</span><span class="p">(</span><span class="mi">120</span><span class="p">)</span><span class="o">.</span><span class="n">hex</span>
