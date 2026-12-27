@@ -312,7 +312,7 @@ class Theme(ThemeKeys, ThemeFiles, Pictured):
                  "_dimension_sources", "_dimensions", "_document", "_effects",
                  "_extends", "_extends_scheme", "_extends_theme", "_fonts", "_label", "_light", "_light_source", "_motion", "_motion_sources",
                  "_name", "_origins", "_paints", "_palette", "_path_effects", "_resolving", "_role_fonts", "_role_groups",
-                 "_roles", "_styles")
+                 "_role_texts", "_roles", "_styles")
 
     def __vecscript__(self) -> Any:
         """A swatch sheet: palette chips and a sample of each role, on the theme background (``doc.add(theme)``, notebook display)."""
@@ -364,6 +364,7 @@ class Theme(ThemeKeys, ThemeFiles, Pictured):
             if source is not base.roles.get(role) and source != base.roles.get(role):
                 tables.ensure(role)
         object.__setattr__(self, "_role_fonts", {})
+        object.__setattr__(self, "_role_texts", {})
         object.__setattr__(self, "_extends", None)
         object.__setattr__(self, "_extends_scheme", None)
         object.__setattr__(self, "_extends_theme", None)
@@ -1115,7 +1116,14 @@ class Theme(ThemeKeys, ThemeFiles, Pictured):
             self._dark_source is None or self._own_side("dark") == other._own_side("dark"))
 
     def _style_texts(self) -> dict[str, dict[str, str]]:
-        return {role: {k: str(v) for k, v in style.items()} for role, style in self._styles.items()}
+        return {role: self._style_text(role) for role in self._styles}
+
+    def _style_text(self, role: str) -> dict[str, str]:
+        found = self._role_texts.get(role)
+        if found is None:
+            found = {k: str(v) for k, v in self._styles[role].items()} if role in self._styles else {}
+            self._role_texts[role] = found
+        return found
 
     __hash__ = None  # type: ignore[assignment]
 

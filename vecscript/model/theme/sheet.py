@@ -110,7 +110,7 @@ def _named_paint(theme: Theme, name: str, value: str) -> str:
         pass
     else:
         return value
-    paint = theme._style_texts().get(text, {}).get(name)
+    paint = theme._style_text(text).get(name)
     return value if paint is None else paint
 
 
@@ -200,12 +200,12 @@ def sheet_css(theme: Theme, roles: list[str], prefix: str = "") -> str:
     if dark is theme:
         return css
     changed = [role for role in roles if role in dark._styles
-               and dark._style_texts()[role] != theme._style_texts()[role]]
+               and dark._style_text(role) != theme._style_text(role)]
     if not changed:
         return css
 
     def declarations(side: Theme, other: Theme, role: str) -> dict[str, object]:
-        mine, theirs = side._style_texts()[role], other._style_texts()[role]
+        mine, theirs = side._style_text(role), other._style_text(role)
         keep = mine.keys() != theirs.keys()  # a property only one side sets cannot be undone: repeat them all
         return {name: value for name, value in side._styles[role].items()
                 if name not in ROLE_ATTRIBUTES and (keep or mine[name] != theirs[name])}

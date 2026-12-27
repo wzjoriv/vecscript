@@ -498,7 +498,7 @@ def _named_stroke(name: str, theme: Theme) -> Any:
     """The palette color *name*, else the stroke of the role *name*, in *theme*; None when it is neither."""
     if name in theme.palette:
         return theme.palette[name]
-    return theme._style_texts().get(name, {}).get("stroke")
+    return theme._style_text(name).get("stroke")
 
 
 def style_border(path: Path, options: dict[str, Any], theme: Theme) -> None:
