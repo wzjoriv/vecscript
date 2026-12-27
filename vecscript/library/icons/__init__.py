@@ -23,11 +23,12 @@ Examples
 
 from __future__ import annotations
 
+import builtins
 from typing import TYPE_CHECKING, Any
 
 from ..._internal._component import COMPONENTS as _COMPONENTS
 from ..._internal._component import recorded as _recorded
-from ..._internal._presets import browsing, catalog
+from ..._internal._presets import browsing, catalog, catalog_sheet
 from ._constants import PREVIEW_SIZE as _PREVIEW_SIZE
 from ._icon import Icon, icon
 from ._registry import ICONS
@@ -35,6 +36,7 @@ from ._registry import ICONS
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from ...document import Document
     from ._registry import IconDrawing
 
 __all__ = ["Icon", "get", "icon", "list", "swatches"]
@@ -54,4 +56,62 @@ _COMPONENTS.seal()
 
 __getattr__, __dir__ = catalog(ICONS, __name__)
 get: Callable[[str], IconDrawing]
-list, get, swatches = browsing(ICONS, __name__, limit=None)
+get = browsing(ICONS, __name__, limit=None)[1]
+
+
+def list(tag: str | None = None) -> builtins.list[str]:  # noqa: A001
+    """The icon names, built-in and registered, alphabetically; with `tag`, the icons of one set.
+
+    Parameters
+    ----------
+    tag : str, optional
+        A set: ``"ui"``, ``"arrows"``, ``"weather"``, ... (``vs.registry.icon.sets()`` lists them). Defaults to
+        None, every icon.
+
+    Returns
+    -------
+    list of str
+        The full names (``"weather.rain"``).
+
+    Raises
+    ------
+    ValueError
+        If no icon is in the set `tag`; the message lists the sets.
+
+    Examples
+    --------
+    >>> import vecscript as vs
+    >>> vs.icons.list("time")[:3]
+    ['time.alarm', 'time.calendar', 'time.calendar_check']
+    """
+    return sorted(ICONS.list()) if tag is None else ICONS.in_set(tag)
+
+
+def swatches(tag: str | None = None) -> Document:
+    """A sheet of the icons with their names, as a document; with `tag`, the icons of one set.
+
+    Parameters
+    ----------
+    tag : str, optional
+        A set, as for :func:`list`. Defaults to None, every icon.
+
+    Returns
+    -------
+    Document
+        The sheet; a notebook shows it.
+
+    Raises
+    ------
+    ValueError
+        If no icon is in the set `tag`.
+
+    Examples
+    --------
+    >>> import vecscript as vs
+    >>> sheet = vs.icons.swatches("weather")
+    >>> sheet.width > 0
+    True
+    """
+    if tag is None:
+        return catalog_sheet(ICONS, limit=None)
+    return catalog_sheet(ICONS, names=ICONS.in_set(tag), title=f"{tag} icons", limit=None)

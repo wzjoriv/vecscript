@@ -10,6 +10,7 @@ from collections.abc import Callable
 from typing import Any
 
 from ..._internal._constants import SUGGESTIONS
+from ..._internal._messages import UnknownValueError
 from ..._internal._registry import Registry
 from ._constants import PREVIEW_COLOR, PREVIEW_SIZE, SHAPES_SET
 
@@ -81,6 +82,52 @@ class IconRegistry(Registry[IconDrawing]):
             return name
         matches = self._endings(name, names)
         return matches[0] if len(matches) == 1 else None
+
+    def sets(self) -> builtins.list[str]:
+        """The names of the icon sets, alphabetically: each dotted name's part before its last dot.
+
+        Returns
+        -------
+        list of str
+            The set names (``"weather"``); icons registered without a dot belong to none.
+
+        Examples
+        --------
+        >>> import vecscript as vs
+        >>> "weather" in vs.registry.icon.sets(), "shapes" in vs.registry.icon.sets()
+        (True, True)
+        """
+        return sorted({name.rpartition(".")[0] for name in self.list() if "." in name})
+
+    def in_set(self, tag: str) -> builtins.list[str]:
+        """The full names of the icons in the set *tag*, alphabetically.
+
+        Parameters
+        ----------
+        tag : str
+            A set name, as :meth:`sets` gives it.
+
+        Returns
+        -------
+        list of str
+            The icon names (``"weather.rain"``).
+
+        Raises
+        ------
+        UnknownValueError
+            If no icon is in that set; the message suggests the closest set names.
+
+        Examples
+        --------
+        >>> import vecscript as vs
+        >>> vs.registry.icon.in_set("weather")[:2]
+        ['weather.clear_night', 'weather.cloud']
+        """
+        names = sorted(name for name in self.list() if name.rpartition(".")[0] == tag)
+        if not names:
+            raise UnknownValueError(f"no icon set {tag!r}; the sets are {', '.join(map(repr, self.sets()))}",
+                                    tag, self.sets())
+        return names
 
     @staticmethod
     def _endings(name: str, names: builtins.list[str]) -> builtins.list[str]:
