@@ -849,6 +849,25 @@ none. Box properties (<code class="docutils literal notranslate"><span class="pr
 </dd></dl>
 
 <dl class="py exception">
+<dt class="sig sig-object py" id="vecscript.errors.ThemeWarning">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ThemeWarning</span></span><a class="headerlink" href="#vecscript.errors.ThemeWarning" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#UserWarning" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">UserWarning</span></code></a></p>
+<p>A theme key of your own that looks like a misspelled built-in one, so it was added beside it.</p>
+<p>Palette colors and roles of your own are allowed, so a typo such as <code class="docutils literal notranslate"><span class="pre">primery</span></code> is a new key rather than
+an error; it warns when a built-in name is one small edit away and that built-in is not also given.</p>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">vecscript</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">vs</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">(</span><span class="n">record</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">as</span> <span class="n">caught</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">warnings</span><span class="o">.</span><span class="n">simplefilter</span><span class="p">(</span><span class="s2">"always"</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="n">_</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">Theme</span><span class="p">(</span><span class="s2">"brand"</span><span class="p">,</span> <span class="n">palette</span><span class="o">=</span><span class="p">{</span><span class="s2">"primery"</span><span class="p">:</span> <span class="s2">"#ff6600"</span><span class="p">})</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">caught</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>
+<span class="go">palette key 'primery' looks like 'primary'; a new color 'primery' was added</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py exception">
 <dt class="sig sig-object py" id="vecscript.errors.UnknownAttributeError">
 <span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">UnknownAttributeError</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">owner</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">members</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><span class="pre">type</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#vecscript.errors.UnknownAttributeError" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#AttributeError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">AttributeError</span></code></a></p>
@@ -1034,6 +1053,7 @@ default treat the name as missing.</p>
 <li><a class="reference internal" href="#vecscript.errors.SvgParseError"><code class="docutils literal notranslate"><span class="pre">SvgParseError</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.errors.SceneError"><code class="docutils literal notranslate"><span class="pre">SceneError</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.errors.ThemeError"><code class="docutils literal notranslate"><span class="pre">ThemeError</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.errors.ThemeWarning"><code class="docutils literal notranslate"><span class="pre">ThemeWarning</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.errors.UnknownAttributeError"><code class="docutils literal notranslate"><span class="pre">UnknownAttributeError</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.errors.UnknownKeywordError"><code class="docutils literal notranslate"><span class="pre">UnknownKeywordError</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.errors.UnknownMemberError"><code class="docutils literal notranslate"><span class="pre">UnknownMemberError</span></code></a></li>

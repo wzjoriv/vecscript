@@ -511,6 +511,7 @@
     <span class="s2">"SvgParseError"</span><span class="p">,</span>
     <span class="s2">"SceneError"</span><span class="p">,</span>
     <span class="s2">"ThemeError"</span><span class="p">,</span>
+    <span class="s2">"ThemeWarning"</span><span class="p">,</span>
     <span class="s2">"UnknownAttributeError"</span><span class="p">,</span>
     <span class="s2">"UnknownKeywordError"</span><span class="p">,</span>
     <span class="s2">"UnknownMemberError"</span><span class="p">,</span>
@@ -864,6 +865,26 @@
 <span class="sd">    ...     _ = row.bbox</span>
 <span class="sd">    &gt;&gt;&gt; print(caught[0].message)</span>
 <span class="sd">    HStack overflows its width: the children need 60 but it is 50</span>
+<span class="sd">    """</span>
+
+    <span class="vm">__module__</span> <span class="o">=</span> <span class="s2">"vecscript.errors"</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ThemeWarning</span><span class="p">(</span><span class="ne">UserWarning</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A theme key of your own that looks like a misspelled built-in one, so it was added beside it.</span>
+
+<span class="sd">    Palette colors and roles of your own are allowed, so a typo such as ``primery`` is a new key rather than</span>
+<span class="sd">    an error; it warns when a built-in name is one small edit away and that built-in is not also given.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import warnings</span>
+<span class="sd">    &gt;&gt;&gt; import vecscript as vs</span>
+<span class="sd">    &gt;&gt;&gt; with warnings.catch_warnings(record=True) as caught:</span>
+<span class="sd">    ...     warnings.simplefilter("always")</span>
+<span class="sd">    ...     _ = vs.Theme("brand", palette={"primery": "#ff6600"})</span>
+<span class="sd">    &gt;&gt;&gt; print(caught[0].message)</span>
+<span class="sd">    palette key 'primery' looks like 'primary'; a new color 'primery' was added</span>
 <span class="sd">    """</span>
 
     <span class="vm">__module__</span> <span class="o">=</span> <span class="s2">"vecscript.errors"</span>
