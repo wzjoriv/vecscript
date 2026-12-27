@@ -505,6 +505,9 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">.._internal._registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">Registry</span><span class="p">,</span> <span class="n">owner_of</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">..errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">UnknownNameError</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">._constants</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">BUILTIN_FORMATS</span><span class="p">,</span>
+    <span class="n">BUILTIN_PACKAGE</span><span class="p">,</span>
+    <span class="n">BUILTIN_READ_ONLY</span><span class="p">,</span>
     <span class="n">DEFAULT_PAGE_OPTION</span><span class="p">,</span>
     <span class="n">DEFAULT_PRIORITY</span><span class="p">,</span>
     <span class="n">DOCUMENT_MODULE</span><span class="p">,</span>
@@ -1092,6 +1095,16 @@
         <span class="k">return</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">list</span><span class="p">()</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">writable</span><span class="p">]</span></div>
 
 
+    <span class="k">def</span><span class="w"> </span><span class="nf">_writers_covering</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">names</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">""":meth:`writers`, without importing the built-in formats when they cover *names*: then only the built-in</span>
+<span class="sd">        writers."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_plugins</span><span class="p">()</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_load_builtins</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">built_in</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">BUILTIN_FORMATS</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">BUILTIN_READ_ONLY</span><span class="p">]</span>
+            <span class="k">if</span> <span class="nb">set</span><span class="p">(</span><span class="n">names</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="nb">set</span><span class="p">(</span><span class="n">built_in</span><span class="p">):</span>
+                <span class="k">return</span> <span class="n">built_in</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">writers</span><span class="p">()</span>
+
 <div class="viewcode-block" id="FormatRegistry.readers">
 <a class="viewcode-back" href="../../../reference/formats.html#vecscript.formats.FormatRegistry.readers">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">readers</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
@@ -1202,6 +1215,8 @@
              <span class="n">plugins</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Format</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""The format registered as *name*, or known by the MIME type *mime*; None when there is none.</span>
 
+<span class="sd">        A built-in name imports only the module that defines it; other lookups import every built-in format.</span>
+
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
 <span class="sd">        &gt;&gt;&gt; import vecscript as vs</span>
@@ -1209,7 +1224,13 @@
 <span class="sd">        ('pdf', None)</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">mime</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">return</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">plugins</span><span class="o">=</span><span class="n">plugins</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">name</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">None</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_load_builtins</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">BUILTIN_FORMATS</span><span class="p">:</span>
+                <span class="n">importlib</span><span class="o">.</span><span class="n">import_module</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">BUILTIN_PACKAGE</span><span class="si">}</span><span class="s2">.</span><span class="si">{</span><span class="n">BUILTIN_FORMATS</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">builtins</span><span class="p">:</span>
+                    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">builtins</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
+            <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">plugins</span><span class="o">=</span><span class="n">plugins</span><span class="p">)</span>
         <span class="n">wanted</span> <span class="o">=</span> <span class="n">_bare</span><span class="p">(</span><span class="n">mime</span><span class="p">)</span>
         <span class="n">formats</span> <span class="o">=</span> <span class="p">[</span><span class="nb">super</span><span class="p">(</span><span class="n">FormatRegistry</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">each</span><span class="p">)</span> <span class="k">for</span> <span class="n">each</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_names</span><span class="p">(</span><span class="n">plugins</span><span class="o">=</span><span class="n">plugins</span><span class="p">)]</span>
         <span class="k">return</span> <span class="p">(</span><span class="nb">next</span><span class="p">((</span><span class="n">each</span> <span class="k">for</span> <span class="n">each</span> <span class="ow">in</span> <span class="n">formats</span> <span class="k">if</span> <span class="n">each</span><span class="o">.</span><span class="n">mime</span> <span class="o">==</span> <span class="n">wanted</span><span class="p">),</span> <span class="kc">None</span><span class="p">)</span>
@@ -1381,6 +1402,10 @@
     <span class="kn">from</span><span class="w"> </span><span class="nn">.export</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_formats</span>
 
     <span class="n">load_formats</span><span class="p">()</span>
+    <span class="n">order</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">index</span> <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">BUILTIN_FORMATS</span><span class="p">)}</span>
+    <span class="n">loaded</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">FORMATS</span><span class="o">.</span><span class="n">builtins</span><span class="o">.</span><span class="n">items</span><span class="p">(),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">entry</span><span class="p">:</span> <span class="n">order</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">entry</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="nb">len</span><span class="p">(</span><span class="n">order</span><span class="p">)))</span>
+    <span class="n">FORMATS</span><span class="o">.</span><span class="n">builtins</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+    <span class="n">FORMATS</span><span class="o">.</span><span class="n">builtins</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">loaded</span><span class="p">)</span>
 
 
 <span class="n">FORMATS</span><span class="p">:</span> <span class="n">Final</span> <span class="o">=</span> <span class="n">FormatRegistry</span><span class="p">(</span><span class="s2">"format"</span><span class="p">,</span> <span class="n">_load_builtins</span><span class="p">)</span>
