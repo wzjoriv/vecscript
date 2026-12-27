@@ -139,7 +139,7 @@ class PathNode(Pictured):
         return path_node_picture(self)
 
     _repr_svg_ = Pictured._repr_svg_
-    _repr_png_ = Pictured._repr_png_
+    _repr_mimebundle_ = Pictured._repr_mimebundle_
 
     def _number(self) -> int:
         """The number of this node's command in ``d``."""

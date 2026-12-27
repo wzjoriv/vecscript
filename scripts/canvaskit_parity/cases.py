@@ -306,7 +306,7 @@ RASTER = {
     "demo drawing": lambda: _demo().export("png"),
     "demo drawing jpeg": lambda: _demo().export("jpeg"),
     "demo drawing webp": lambda: _demo().export("webp"),
-    "repr png": lambda: _shapes()._repr_png_(),
+    "preview png": lambda: _shapes()._png(),
 }
 
 

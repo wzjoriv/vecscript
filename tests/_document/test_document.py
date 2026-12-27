@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import base64
+
 import numpy as np
 import pytest
 
@@ -80,11 +82,22 @@ class TestAutoSize:
 
 
 class TestNotebook:
-    def test_repr_svg_and_png(self) -> None:
+    def test_display_bundle_has_png_only_where_github_needs_it(self) -> None:
         doc = vs.Document()
-        doc.circle(5, 5, 5, fill="blue")
+        circle = doc.circle(5, 5, 5, fill="blue")
         assert doc._repr_svg_().startswith("<svg") and "viewBox" in doc._repr_svg_()
-        assert doc._repr_png_()[:4] == bytes.fromhex("89504e47")
+        assert sorted(doc._repr_mimebundle_()) == ["image/svg+xml", "text/html"]
+        circle.filter = vs.filters.glow()
+        png = base64.b64decode(doc._repr_mimebundle_()["image/png"])
+        assert png[:4] == bytes.fromhex("89504e47")
+
+    def test_ipython_builds_the_bundle_without_a_raster(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        formatters = pytest.importorskip("IPython.core.formatters")
+        doc = vs.Document(10, 10)
+        doc.circle(5, 5, 5, fill="blue")
+        monkeypatch.setattr(vs.Document, "_png", pytest.fail)
+        data, _ = formatters.DisplayFormatter().format(doc)
+        assert sorted(data) == ["image/svg+xml", "text/html", "text/plain"]
 
 
 def test_save_auto_sized(tmp_path) -> None:

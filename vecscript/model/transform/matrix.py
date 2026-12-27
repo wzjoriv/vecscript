@@ -65,7 +65,7 @@ class Decomposition(NamedTuple):
         return decomposition_picture(self)
 
     _repr_svg_ = Pictured._repr_svg_
-    _repr_png_ = Pictured._repr_png_
+    _repr_mimebundle_ = Pictured._repr_mimebundle_
 
 
 class Point(NamedTuple):
@@ -110,7 +110,7 @@ class Point(NamedTuple):
         return point_picture(self)
 
     _repr_svg_ = Pictured._repr_svg_
-    _repr_png_ = Pictured._repr_png_
+    _repr_mimebundle_ = Pictured._repr_mimebundle_
 
     def __add__(self, other: object) -> Point:  # type: ignore[override]
         ox, oy = _pair(other)

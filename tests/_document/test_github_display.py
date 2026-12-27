@@ -39,8 +39,7 @@ def _plain() -> vs.Document:
 
 
 def _bundle(item) -> dict:
-    return {"image/svg+xml": item._repr_svg_(), "image/png": "iVBO", "text/html": item._repr_html_(),
-            "text/plain": repr(item)}
+    return {**item._repr_mimebundle_(), "text/plain": repr(item)}
 
 
 def test_plain_drawing_survives_sanitizing():

@@ -73,7 +73,7 @@ class PaintRef:
         return reference_picture(str(self), self.iri.element, self.fallback)
 
     _repr_svg_ = Pictured._repr_svg_
-    _repr_png_ = Pictured._repr_png_
+    _repr_mimebundle_ = Pictured._repr_mimebundle_
 
     def svg_value(self, precision: int = DEFAULT_PRECISION) -> str:
         """Serialize the reference and its fallback.

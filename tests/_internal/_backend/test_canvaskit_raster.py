@@ -91,7 +91,7 @@ def test_canvaskit_has_no_svg_renderer_but_encodes_jpeg_and_webp(canvaskit: obje
 @pytest.mark.parametrize(("format", "magic"), [("png", b"\x89PNG"), ("jpeg", b"\xff\xd8"), ("webp", b"RIFF")])
 def test_exports_and_previews_go_through_canvaskit(canvaskit: object, format: str, magic: bytes) -> None:
     assert _scene().export(format)[:len(magic)] == magic
-    assert _scene()._repr_png_()[:4] == b"\x89PNG"
+    assert _scene()._png()[:4] == b"\x89PNG"
 
 
 def test_the_raster_frame_renderer_draws_through_canvaskit(canvaskit: SkiaAdapter) -> None:

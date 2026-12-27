@@ -80,7 +80,7 @@ class FaceMetrics:
         return metrics_picture(self)
 
     _repr_svg_ = Pictured._repr_svg_
-    _repr_png_ = Pictured._repr_png_
+    _repr_mimebundle_ = Pictured._repr_mimebundle_
 
     def at(self, size: float) -> FaceMetrics:
         """The same metrics in user units for a font size; ``units_per_em`` is kept.

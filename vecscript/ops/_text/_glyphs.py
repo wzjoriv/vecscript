@@ -81,7 +81,7 @@ class GlyphBox:
         return glyph_picture(self)
 
     _repr_svg_ = Pictured._repr_svg_
-    _repr_png_ = Pictured._repr_png_
+    _repr_mimebundle_ = Pictured._repr_mimebundle_
 
     def placed(self, *, color_glyphs: bool = False) -> PathData:
         """The outline rotated by ``angle`` and moved to ``(x, y)``.

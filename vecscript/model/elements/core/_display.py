@@ -7,7 +7,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any, cast
 
-from ...._internal._pictured import inline_html, notebook_markup
+from ...._internal._pictured import display_bundle, inline_html, notebook_markup
 from ...attributes.protocols import TextSink
 from ...attributes.values import format_value
 from ._constants import PREVIEW_MIN_PIXELS, PREVIEW_PADDING, PREVIEW_SCALE, REPR_WIDTH
@@ -193,14 +193,9 @@ class Displayable(_Host):
         box = cast("Element", self).visual_bbox
         return not box.empty and (box.width > 0 or box.height > 0)
 
-    def _repr_png_(self) -> bytes | None:
-        """Jupyter display as PNG, for front ends that do not show SVG; None when there is nothing to draw."""
-        if not self._draws_something():
-            return None
-        try:
-            return self._preview()._png(scale=PREVIEW_SCALE)
-        except (TypeError, ValueError):
-            return None
+    def _repr_mimebundle_(self, include: Any = None, exclude: Any = None) -> dict[str, str]:
+        """Jupyter display from one serialization: SVG, inline HTML, and PNG only where GitHub needs it."""
+        return display_bundle(self._repr_svg_(), lambda: self._preview()._png(scale=PREVIEW_SCALE))
 
     def __str__(self) -> str:
         return self.to_string(xml_declaration=False, pretty=False, reopen=False)

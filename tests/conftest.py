@@ -22,6 +22,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import vecscript as vs  # noqa: E402
+from vecscript._internal import _registry  # noqa: E402
 from vecscript.model.elements import Element  # noqa: E402
 
 SVG_NS = "{http://www.w3.org/2000/svg}"
@@ -111,7 +112,7 @@ def entry_point(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Callable[...
             (tmp_path / f"{module_name}.py").write_text(source, encoding="utf-8")
             monkeypatch.syspath_prepend(str(tmp_path))
         point = metadata.EntryPoint(name, f"{module_name}:{attr}", registry.group)
-        monkeypatch.setattr(metadata, "entry_points", lambda group: [point] if group == registry.group else [])
+        monkeypatch.setattr(_registry, "plugin_points", lambda group: [point] if group == registry.group else [])
         monkeypatch.setattr(registry, "_plugins_loaded", False)
 
     return install

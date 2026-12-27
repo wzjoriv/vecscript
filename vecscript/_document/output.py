@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any, Literal, TypeVar, cast, overload
 from .._internal._constants import DEFAULT_FPS
 from .._internal._keywords import FFMPEG_ENCODER, renamed_keywords
 from .._internal._lazy import lazy_numpy
-from .._internal._pictured import inline_html, notebook_markup
+from .._internal._pictured import display_bundle, inline_html, notebook_markup
 from ..model.elements.core import Element
 from ._constants import LINK_TARGET_KEY, SVG_SUFFIX
 
@@ -203,6 +203,10 @@ class Output:
         """Jupyter display as inline SVG, so text in the drawing stays selectable and copyable."""
         return inline_html(self._repr_svg_())
 
+    def _repr_mimebundle_(self, include: Any = None, exclude: Any = None) -> dict[str, str]:
+        """Jupyter display from one serialization: SVG, inline HTML, and PNG only where GitHub needs it."""
+        return display_bundle(self._repr_svg_(), self._png)
+
     def show(self, *, seconds: float | None = None, window: bool = False,
              viewer: Callable[[Document], Any] | None = None) -> None:
         """Show the document now: inline in a notebook, else in the script's live browser tab.
@@ -287,9 +291,6 @@ class Output:
 
         follow(self.root)
         return snapshot(cast("Document", self), seconds, events)
-
-    def _repr_png_(self) -> bytes:
-        return self._png()
 
     @overload
     def rasterize(self, *, scale: float = ..., pixels: tuple[int, int] | int | None = ..., padding: float = ...,
