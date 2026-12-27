@@ -15,7 +15,7 @@ import numpy as np
 
 from ._adapter import FilterSpec
 
-__all__ = ["apply_color_filter", "blend", "premultiply", "transfer_functions", "unpremultiply"]
+__all__ = ["apply_color_filter", "blend", "premultiply", "specular_terms", "transfer_functions", "unpremultiply"]
 
 LUMA: Final = np.array([0.2126, 0.7152, 0.0722], np.float32)
 """The luminance weights of skia's luma color filter."""
@@ -39,7 +39,13 @@ TRANSFER_MAIN: Final = """half4 main(half4 color) {
     float4 r = clamp(float4(f_r(c.r), f_g(c.g), f_b(c.b), f_a(c.a)), 0.0, 1.0);
     return half4(r.rgb * r.a, r.a);
 }"""
-"""The only runtime color filter body read: ``feComponentTransfer``'s per-channel functions on straight color."""
+"""The runtime color filter body of ``feComponentTransfer``: per-channel functions on straight color."""
+NUMBER: Final = r"([0-9.e+-]+)"
+SPECULAR: Final = re.compile(
+    r"half4 main\(half4 color\) \{\s*float3 lit = clamp\(" + NUMBER + r" \* pow\(float\(color\.r\), " + NUMBER
+    + r"\) \* float3\(" + NUMBER + ", " + NUMBER + ", " + NUMBER + r"\), 0\.0, 1\.0\);\s*"
+    r"return half4\(half3\(lit\), half\(max\(lit\.r, max\(lit\.g, lit\.b\)\)\)\);\s*\}\s*$")
+"""The runtime color filter body of ``feSpecularLighting``: ``N.H`` (as gray) raised and tinted."""
 
 
 def unpremultiply(pixels: np.ndarray) -> np.ndarray:
@@ -101,7 +107,7 @@ def _transfer(pixels: np.ndarray, functions: tuple[Callable[[np.ndarray], np.nda
 
 def apply_color_filter(spec: FilterSpec, pixels: np.ndarray) -> np.ndarray:
     """*pixels* through the color filter *spec* (see :data:`~._adapter.FilterSpec`, plus ``("table", tables)`` and
-    ``("transfer", functions)``)."""
+    ``("transfer", functions)`` and ``("specular", terms)``)."""
     kind = spec[0]
     if kind == "matrix":
         return _matrix(pixels, spec[1])
@@ -120,6 +126,10 @@ def apply_color_filter(spec: FilterSpec, pixels: np.ndarray) -> np.ndarray:
         return _table(pixels, spec[1])
     if kind == "transfer":
         return _transfer(pixels, spec[1])
+    if kind == "specular":
+        constant, exponent, *color = spec[1]
+        lit = np.clip(constant * np.power(pixels[..., :1], exponent) * np.array(color, np.float32), 0.0, 1.0)
+        return np.concatenate([lit, lit.max(axis=-1, keepdims=True)], axis=-1).astype(np.float32)
     return apply_color_filter(spec[1], apply_color_filter(spec[2], pixels))
 
 
@@ -268,3 +278,17 @@ def transfer_functions(source: str) -> tuple[Callable[[np.ndarray], np.ndarray],
     if set(bodies) != set(TRANSFER_NAMES):
         raise RuntimeError("the color filter does not define f_r, f_g, f_b and f_a")
     return tuple(_function(bodies[name].strip()) for name in TRANSFER_NAMES)
+
+
+def specular_terms(source: str) -> tuple[float, ...]:
+    """The constant, exponent and red, green and blue light color of an ``feSpecularLighting`` color filter's SkSL.
+
+    Raises
+    ------
+    RuntimeError
+        For any other program, as compiling one that does not build does.
+    """
+    match = SPECULAR.fullmatch(source)
+    if match is None:
+        raise RuntimeError("only feComponentTransfer's and feSpecularLighting's runtime color filters run in numpy")
+    return tuple(float(value) for value in match.groups())

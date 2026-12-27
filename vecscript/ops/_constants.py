@@ -84,6 +84,7 @@ __all__ = [
     "SEARCHABLE_ALPHA",
     "SERIAL_LIMIT",
     "SOURCE_ALPHA",
+    "SPECULAR_SHADER",
     "SPOT_CUTOFF",
     "STAMP_SAMPLE",
     "STAMP_SPACING",
@@ -154,6 +155,11 @@ EDGE_MODES: Final = {"duplicate": "kClamp", "wrap": "kRepeat", "none": "kDecal"}
 LIGHT_SOURCES: Final = frozenset({"feDistantLight", "fePointLight", "feSpotLight"})
 LIGHTING: Final = frozenset({"feDiffuseLighting", "feSpecularLighting"})
 SPOT_CUTOFF: Final = 90.0
+SPECULAR_SHADER: Final = """half4 main(half4 color) {{
+    float3 lit = clamp({constant} * pow(float(color.r), {exponent}) * float3({red}, {green}, {blue}), 0.0, 1.0);
+    return half4(half3(lit), half(max(lit.r, max(lit.g, lit.b))));
+}}"""
+"""The SkSL color filter turning ``N.H`` (as gray) into ``feSpecularLighting``'s premultiplied result."""
 DISPLACEMENT: Final = "feDisplacementMap"
 TURBULENCE: Final = "feTurbulence"
 FRAMED: Final = frozenset({"feImage", "feTile", DISPLACEMENT, TURBULENCE})
