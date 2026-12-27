@@ -26,6 +26,7 @@ from ._entry import (
     activated,
     active_config,
     entry_parts,
+    importing,
     items_of,
     load_object,
     load_theme,
@@ -35,7 +36,7 @@ from ._entry import (
     working_directory,
 )
 from ._gallery import Preview
-from ._notebook import headless, kernel_object, run_notebook
+from ._notebook import kernel_object
 from ._presets import Preset as _Preset
 from ._presets import SizeChoice, create
 from ._presets import presets as _presets
@@ -388,9 +389,10 @@ class Project:
 
         Notes
         -----
-        With a notebook entry, a call from inside that notebook uses the notebook's own entry object; any other
-        call runs the notebook in a new kernel (the ``notebook`` extra) and builds there, so both write the same
-        files.
+        Only the page functions and scenes the entry names are drawn: importing the entry shows nothing
+        (``show()``, ``explore()`` and a ``build()`` at its top level do nothing then). A notebook entry runs
+        its code cells as a module, leaving out the cells that only show something; a call from inside that
+        notebook uses the notebook's own entry object.
 
         Examples
         --------
@@ -400,7 +402,7 @@ class Project:
         ...     print([path.name for path in project.build(["svg"])])
         ['sheet.svg']
         """
-        if headless():
+        if importing():
             return []
         chosen = check_formats("formats", formats) if formats is not None else self.config.output_formats
         register_fonts(self.config)
@@ -408,10 +410,9 @@ class Project:
         target, attribute = entry_parts(self.config)
         if target.endswith(NOTEBOOK_SUFFIX):
             value = kernel_object(attribute)
-            if value is None:
-                return run_notebook(self.config, self.root / target, chosen)
-            with activated(self.config), working_directory(self.root):
-                return write_outputs(self.config, items_of(self.config, value), theme, chosen, values)
+            if value is not None:
+                with activated(self.config), working_directory(self.root):
+                    return write_outputs(self.config, items_of(self.config, value), theme, chosen, values)
         with activated(self.config), project_scope(self.root, target), working_directory(self.root):
             with theme if theme is not None else nullcontext():
                 entry = load_object(self.config)
@@ -421,7 +422,7 @@ class Project:
         """The controls the entry's page functions declare with :func:`vecscript.tools.widgets.controls`.
 
         ``vecscript preview`` shows them as a form above the outputs; ``vecscript build`` uses their starting
-        values. Notebook entries declare none here.
+        values.
 
         Returns
         -------
@@ -441,8 +442,6 @@ class Project:
         {}
         """
         target = entry_parts(self.config)[0]
-        if target.endswith(NOTEBOOK_SUFFIX):
-            return {}
         found: dict[str, Control] = {}
         with activated(self.config), project_scope(self.root, target), working_directory(self.root):
             for item in items_of(self.config, load_object(self.config)):

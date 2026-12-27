@@ -8,7 +8,8 @@ import base64
 import hashlib
 import re
 import warnings
-from collections.abc import Callable
+from collections.abc import Callable, Generator
+from contextlib import contextmanager
 from contextvars import ContextVar
 from typing import Any, Final
 
@@ -27,12 +28,33 @@ from ._constants import (
     TIMING_ATTRIBUTE_RE,
 )
 
-__all__ = ["REDIRECT", "VIEWERS", "Pictured", "display_bundle", "inline_html", "notebook_markup", "scrub_script", "shows_on_github"]
+__all__ = ["REDIRECT", "VIEWERS", "Pictured", "display_bundle", "quiet", "inline_html", "notebook_markup", "scrub_script", "shows_on_github"]
 
 VIEWERS: Final[dict[str, Callable[..., Any]]] = {}
 """How drawings are shown, filled in by ``vecscript.tools.show``: ``"show"`` is :func:`vecscript.show`."""
 REDIRECT: Final[ContextVar[Callable[..., Any] | None]] = ContextVar("REDIRECT", default=None)
 """While set, the viewer of every ``show`` given none; ``vecscript run`` keeps the pictures with it."""
+
+
+@contextmanager
+def quiet() -> Generator[None, None, None]:
+    """Run the block with every ``show`` and ``explore`` that names no viewer kept from the screen.
+
+    ``vecscript build`` and ``vecscript preview`` import a project's code inside it, so a ``vs.show(doc)``
+    left at the top of ``main.py`` opens no browser tab.
+
+    Examples
+    --------
+    >>> import vecscript as vs
+    >>> from vecscript._internal._pictured import quiet
+    >>> with quiet():
+    ...     vs.circle(5, 5, 4).show()
+    """
+    token = REDIRECT.set(_discard)
+    try:
+        yield
+    finally:
+        REDIRECT.reset(token)
 
 
 class Pictured:
@@ -311,3 +333,7 @@ def _paint_fallback(element: Any, reference: str, rules: list) -> str | None:
             return None
         server = resolve(server, server.attributes.get("href", server.attributes.get("xlink:href")))
     return None
+
+
+def _discard(document: Any) -> None:
+    """A viewer that shows nothing."""

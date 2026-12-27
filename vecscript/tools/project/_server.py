@@ -11,7 +11,6 @@ import html
 import json
 import threading
 import time
-import traceback
 from collections.abc import Collection, Mapping, Sequence
 from contextlib import ExitStack, nullcontext
 from http.server import BaseHTTPRequestHandler
@@ -39,7 +38,6 @@ from ._constants import (
     BACKGROUNDS,
     BUILD_IDLE_SECONDS,
     MILLISECONDS,
-    NOTEBOOK_SUFFIX,
     POLL_SECONDS,
     WATCH_IGNORED,
 )
@@ -51,6 +49,7 @@ from ._entry import (
     load_object,
     load_theme,
     project_scope,
+    project_traceback,
     register_fonts,
     working_directory,
 )
@@ -112,11 +111,6 @@ class LiveProject:
         self.view_controls: dict[str, dict[str, Control]] = {}
         self._scope = ExitStack()
 
-    @property
-    def notebook(self) -> bool:
-        """Whether the entry lives in a notebook, which runs in its own kernel on every build."""
-        return entry_parts(self.config)[0].endswith(NOTEBOOK_SUFFIX)
-
     def load(self) -> dict[str, Control]:
         """Import the project's current files and return the controls its pages and scenes declare.
 
@@ -128,8 +122,6 @@ class LiveProject:
         register_fonts(self.config)
         self._theme = load_theme(self.config)
         self.view_controls = {}
-        if self.notebook:
-            return {}
         self._scope.enter_context(activated(self.config))
         self._scope.enter_context(working_directory(self.root))
         self._scope.enter_context(project_scope(self.root, entry_parts(self.config)[0]))
@@ -161,14 +153,7 @@ class LiveProject:
 
         With *only*, just the pages and scenes of those names are drawn. Scenes without controls of their own
         are drawn once, by :meth:`draw_scenes`; until then no scene is listed.
-
-        A notebook entry has no importable code, so it is built in its kernel and its SVG outputs are read back.
         """
-        if self.notebook:
-            from ._project import Project
-
-            return [View(path.stem, path.read_text(encoding="utf-8"))
-                    for path in Project(self.config).build(["svg"]) if path.suffix == ".svg"]
         if self._scenes is None:
             return page_views(self.config, self._items, self._theme, values, only)
         own = {name for name, controls in self.view_controls.items() if controls}
@@ -181,10 +166,6 @@ class LiveProject:
     def build(self, values: Mapping[str, Any], formats: Sequence[str] | None = None) -> list[Path]:
         """Write the output files with *values*: *formats*, or those of ``[outputs]``."""
         chosen = formats if formats is not None else self.config.output_formats
-        if self.notebook:
-            from ._project import Project
-
-            return Project(self.config).build(chosen, values=values)
         return write_outputs(self.config, self._items, self._theme, chosen, values)
 
     def close(self) -> None:
@@ -273,8 +254,8 @@ pages come first and the scenes, which play through to be drawn, one version lat
                 fresh = {view.name: view for view in drawn}
                 self.views = [fresh.get(view.name, view) for view in self.views]
             self.error = ""
-        except Exception:
-            self.error = traceback.format_exc()
+        except Exception as error:
+            self.error = project_traceback(self.live.root, error)
         self.milliseconds = round((time.perf_counter() - start) * MILLISECONDS)
 
     def reload(self) -> None:
@@ -286,8 +267,8 @@ pages come first and the scenes, which play through to be drawn, one version lat
         with self._lock:
             try:
                 self.fields = self.live.load()
-            except Exception:
-                self.error = traceback.format_exc()
+            except Exception as error:
+                self.error = project_traceback(self.live.root, error)
                 self._unloaded = True
             else:
                 self._unloaded = False
@@ -308,8 +289,8 @@ pages come first and the scenes, which play through to be drawn, one version lat
                 kept = [view for view in self.views if view.name not in self._scene_names]
                 self._scene_names = {view.name for view in scenes}
                 self.views = self._shown([*kept, *scenes])
-            except Exception:
-                self.error = traceback.format_exc()
+            except Exception as error:
+                self.error = project_traceback(self.live.root, error)
             self.milliseconds = round((time.perf_counter() - start) * MILLISECONDS)
             self.version += 1
             self.feed.notify()
@@ -353,8 +334,8 @@ pages come first and the scenes, which play through to be drawn, one version lat
         with self._lock:
             try:
                 written = self.live.build(self.values, self.live.config.preview.formats_on_build)
-            except Exception:
-                return {"error": traceback.format_exc()}
+            except Exception as error:
+                return {"error": project_traceback(self.live.root, error)}
         return {"files": [path.name for path in written],
                 "ms": round((time.perf_counter() - start) * MILLISECONDS)}
 

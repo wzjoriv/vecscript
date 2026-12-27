@@ -158,7 +158,7 @@ class TestConfig:
             vs.Project.load(tmp_path)
 
     @pytest.mark.parametrize(("text", "message"), [
-        ('[project]\nentyr = "main:build"\n', r"unknown key project\.'entyr'"),
+        ('[project]\nentyr = "main:build"\n', r"unknown key 'project\.entyr'; did you mean 'entry'"),
         ('[outputs]\nformats = ["svg", "nope"]\n', "unknown format 'nope'"),
         ('[outputs]\npng = 2\n', r"outputs\.png is a table"),
         ('[project]\nsize = "a44"\n', "did you mean 'a4'"),
@@ -230,20 +230,57 @@ class TestErrors:
 NOTEBOOK = importlib.util.find_spec("nbclient") is not None and importlib.util.find_spec("ipykernel") is not None
 
 
-@pytest.mark.slow
-@pytest.mark.skipif(not NOTEBOOK, reason="needs the notebook extra (nbclient, ipykernel)")
+class TestQuietImport:
+    def test_build_shows_nothing_the_entry_shows_at_import(self, tmp_path: Path,
+                                                           monkeypatch: pytest.MonkeyPatch) -> None:
+        from vecscript.tools.show import _show
+
+        shown: list[object] = []
+        monkeypatch.setattr(_show, "_live", shown.append)
+        monkeypatch.setattr(_show, "_inline", shown.append)
+        project = vs.Project.new(tmp_path / "card")
+        main_py = project.root / "main.py"
+        main_py.write_text(main_py.read_text(encoding="utf-8") + "\nvs.show(vs.circle(5, 5, 4))\n"
+                           "vs.explore(build)\nvs.Project.current().build()\n", encoding="utf-8")
+        assert [path.name for path in project.build(["svg"])] == ["card.svg"]
+        assert shown == [] and project.controls() == {}
+
+    def test_explore_records_while_pictures_are_redirected(self) -> None:
+        from vecscript._internal._pictured import quiet
+        from vecscript.tools.widgets import Recorder
+        from vecscript.tools.widgets._interact import default_backend
+
+        with quiet():
+            assert isinstance(default_backend(None, 0.1)[0], Recorder)
+
+
 class TestNotebook:
-    def test_cli_build_runs_the_notebook(self, tmp_path: Path) -> None:
+    def test_build_runs_the_cells_it_needs_without_a_kernel(self, tmp_path: Path) -> None:
         project = vs.Project.new(tmp_path / "nb", notebook=True)
         assert project.config.entry == "main.ipynb:build" and not (project.root / "main.py").exists()
-        cells = json.loads((project.root / "main.ipynb").read_text(encoding="utf-8"))["cells"]
+        notebook = project.root / "main.ipynb"
+        document = json.loads(notebook.read_text(encoding="utf-8"))
+        cells = document["cells"]
         assert cells[-1]["source"] == "project = vs.Project.load()\nproject.preview()"
         assert not any('__name__ == "__main__"' in cell["source"] for cell in cells)
+        shown = project.root / "shown.txt"
+        cells.append({"cell_type": "code", "metadata": {}, "outputs": [], "execution_count": None,
+                      "source": f"open({str(shown)!r}, 'w').write('x')"})
+        cells.append({"cell_type": "code", "metadata": {}, "outputs": [], "execution_count": None,
+                      "source": "%%html\n<b>shown</b>"})
+        cells.append({"cell_type": "code", "metadata": {}, "outputs": [], "execution_count": None,
+                      "source": ["%matplotlib inline\n", "SIDE = 3\n"]})
+        notebook.write_text(json.dumps(document), encoding="utf-8")
         written = project.build()
-        assert [path.name for path in written] == ["nb.svg", "nb.png"]
+        assert [path.name for path in written] == ["nb.svg", "nb.png"] and not shown.exists()
         for path in written:
             check_output(path)
+        assert project.controls() == {}
 
+
+@pytest.mark.slow
+@pytest.mark.skipif(not NOTEBOOK, reason="needs the notebook extra (nbclient, ipykernel)")
+class TestNotebookKernel:
     def test_preview_inside_the_notebook(self, tmp_path: Path) -> None:
         import nbformat
         from nbclient import NotebookClient
