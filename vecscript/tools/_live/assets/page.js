@@ -5,7 +5,9 @@
 // The script
 //   - shows the controls of the selected tab only, and swaps them when another tab is selected,
 //   - posts a tab's control values to /values?view=<name> when one changes, and shows the tab's new drawing,
-//   - posts to /build when Export is clicked,
+//   - shows one document tab per view (left and right arrows, Home and End move between them),
+//   - lets the inspector collapse (remembered in localStorage) and the drawing switch between fit and actual size,
+//   - shows the connection, the last render time and the shown drawing's size in the status bar,
 //   - listens on /events, which sends the version whenever it changes, and refetches /state then (polling
 //     /version instead when the browser has no event streams or the server none); a state may leave out the svg
 //     of a view the page already holds, which it keeps,
@@ -25,7 +27,12 @@
   const tabs = $('tabs');
   const status = $('status');
   const problem = $('error');
-  const build = $('build');
+  const body = $('groups');
+  const subject = $('subject');
+  const collapse = $('collapse');
+  const link = $('link');
+  const size = $('size');
+  const zoom = $('zoom');
 
   // state: the latest answer of the server (views, error, version, ...)
   // tab: index of the shown view
@@ -55,6 +62,12 @@
   // Whether the canvas shows the latest drawing, for assistive technology and anything else watching the page
   const busy = () => {
     canvas.setAttribute('aria-busy', String(state.loading === true || timer !== 0 || pending > 0));
+  };
+
+  // The connection to the server: connecting, live, polling or offline
+  const connection = s => {
+    link.dataset.state = s;
+    link.textContent = {connecting: 'Connecting', live: 'Live', polling: 'Polling', offline: 'Offline'}[s];
   };
 
   const fail = t => {
@@ -113,7 +126,7 @@
         g = {node: document.createElement('div')};
         g.node.className = 'view-controls';
         g.node.dataset.view = v.name;
-        panel.append(g.node);
+        body.append(g.node);
         groups.set(v.name, g);
       }
       g.form = v.form;
@@ -127,6 +140,7 @@
     for (const [name, g] of groups) g.node.hidden = !v || name !== v.name;
     const g = v && groups.get(v.name);
     panel.hidden = !(g && g.form);
+    subject.textContent = v ? v.name : '';
   };
 
   // Write the readout texts the views carry
@@ -144,6 +158,22 @@
 
   // ---- Showing the drawing ----
 
+  // The shown drawing's own size, and its scale when it is fitted to the window
+  const measure = () => {
+    const img = canvas.querySelector('img');
+    if (!img || !img.naturalWidth) {
+      size.textContent = '';
+      return;
+    }
+    let text = `${img.naturalWidth} × ${img.naturalHeight} px`;
+    if (canvas.classList.contains('fit-contain')) {
+      const box = img.getBoundingClientRect();
+      const scale = Math.min(box.width / img.naturalWidth, box.height / img.naturalHeight);
+      text += ` · ${Math.round(scale * 100)}%`;
+    }
+    size.textContent = text;
+  };
+
   // Mark the selected tab, show its controls and its drawing (or nothing when there is none)
   const show = () => {
     const v = state.views[tab];
@@ -151,19 +181,23 @@
       b.setAttribute('aria-selected', String(i === tab));
       b.tabIndex = i === tab ? 0 : -1;
       if (i === tab) b.scrollIntoView({inline: 'nearest', block: 'nearest'});
+      b.toggleAttribute('data-error', Boolean(state.views[i] && state.views[i].error));
     });
     showGroup();
     fail(currentError());
     if (!v) {
       canvas.replaceChildren();
+      measure();
       return;
     }
     let img = canvas.querySelector('img');
     if (!img) {
       img = document.createElement('img');
+      img.onload = measure;
       canvas.append(img);
     }
-    img.src = urls.get(v.name);
+    const url = urls.get(v.name);
+    if (img.getAttribute('src') !== url) img.src = url;
     img.alt = v.name;
   };
 
@@ -195,14 +229,16 @@
     }
     tab = Math.min(tab, Math.max(views.length - 1, 0));
     if (!partial) {
-      tabs.replaceChildren(...(views.length > 1 ? views.map((v, i) => {
+      tabs.replaceChildren(...views.map((v, i) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.setAttribute('role', 'tab');
+        b.setAttribute('aria-controls', 'vecscript-canvas');
         b.textContent = v.name;
+        b.title = v.name;
         b.onclick = () => pick(i);
         return b;
-      }) : []));
+      }));
       buildGroups();
     }
     writeReadouts(d.views);
@@ -212,15 +248,84 @@
     else say(currentError() ? 'Drawing failed; showing the last drawing that worked' : `Rendered in ${state.ms} ms`);
   };
 
-  // Left and right arrows move between tabs
-  tabs.addEventListener('keydown', e => {
+  // Left and right arrows move between tabs, Home and End go to the first and the last
+  const move = e => {
     const n = state.views.length;
+    if (!n) return;
+    const focused = [...tabs.children].indexOf(document.activeElement);
+    const from = focused < 0 ? tab : focused;
     const step = {ArrowRight: 1, ArrowLeft: -1}[e.key];
-    if (step && n) {
-      e.preventDefault();
-      pick((tab + step + n) % n);
-    }
+    if (step) pick((from + step + n) % n);
+    else if (e.key === 'Home') pick(0);
+    else if (e.key === 'End') pick(n - 1);
+    else return;
+    e.preventDefault();
+  };
+
+  tabs.addEventListener('keydown', move);
+
+  // The same keys work when nothing that takes typing has the focus; Z switches the zoom
+  document.addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target !== document.body && e.target !== canvas) return;
+    if (e.key === 'z' || e.key === 'Z') toggleZoom();
+    else move(e);
   });
+
+  // A mouse wheel over the tabs scrolls them sideways
+  tabs.addEventListener('wheel', e => {
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      tabs.scrollLeft += e.deltaY;
+      e.preventDefault();
+    }
+  }, {passive: false});
+
+
+  // ---- Inspector and zoom ----
+
+  const remembered = k => {
+    try {
+      return localStorage.getItem('vecscript-' + k);
+    } catch {
+      return null;
+    }
+  };
+
+  const remember = (k, v) => {
+    try {
+      localStorage.setItem('vecscript-' + k, v);
+    } catch {
+      return;
+    }
+  };
+
+  // Collapse the inspector to a slim strip, or open it again
+  const fold = closed => {
+    panel.classList.toggle('collapsed', closed);
+    collapse.setAttribute('aria-expanded', String(!closed));
+    const t = closed ? 'Show the controls' : 'Hide the controls';
+    collapse.setAttribute('aria-label', t);
+    collapse.title = t;
+    remember('inspector', closed ? 'closed' : 'open');
+    requestAnimationFrame(measure);
+  };
+
+  collapse.addEventListener('click', () => fold(!panel.classList.contains('collapsed')));
+
+  // Fit the drawing to the window, or show it at its actual size
+  const setZoom = fit => {
+    canvas.classList.toggle('fit-contain', fit);
+    canvas.classList.toggle('fit-actual', !fit);
+    zoom.textContent = fit ? 'Fit' : '100%';
+    zoom.setAttribute('aria-pressed', String(!fit));
+    zoom.setAttribute('aria-label', fit ? 'Zoom: fit to window' : 'Zoom: actual size');
+    measure();
+  };
+
+  const toggleZoom = () => setZoom(!canvas.classList.contains('fit-contain'));
+
+  zoom.addEventListener('click', toggleZoom);
+  window.addEventListener('resize', measure);
 
 
   // ---- Sending the controls' values ----
@@ -255,7 +360,10 @@
         if (!currentError()) say(`Rendered in ${d.ms} ms · ${Math.round(performance.now() - t0)} ms round trip`);
       })
       .catch(e => {
-        if (e.name !== 'AbortError') say('The preview server is not answering');
+        if (e.name !== 'AbortError') {
+          say('The preview server is not answering');
+          connection('offline');
+        }
       })
       .finally(() => {
         pending -= 1;
@@ -281,29 +389,6 @@
   panel.addEventListener('input', later);
   panel.addEventListener('change', later);
   panel.addEventListener('submit', e => e.preventDefault());
-
-
-  // ---- Export button ----
-
-  build.addEventListener('click', () => {
-    build.disabled = true;
-    say('Building outputs…');
-    fetch('/build', {method: 'POST'})
-      .then(r => r.json())
-      .then(d => {
-        if (d.error) {
-          fail(d.error);
-          say('Build failed');
-          return;
-        }
-        fail(currentError());
-        say(`Wrote ${d.files.length} files in ${(d.ms / 1000).toFixed(1)} s: ${d.files.join(', ')}`);
-      })
-      .catch(() => say('The preview server is not answering'))
-      .finally(() => {
-        build.disabled = false;
-      });
-  });
 
 
   // ---- Following changes on disk ----
@@ -333,17 +418,28 @@
   };
 
   // Poll the version, for a browser or server without event streams
-  const poll = () => setInterval(() => fetch('/version')
-    .then(r => r.text())
-    .then(v => follow(Number(v)))
-    .catch(() => {}), state.poll);
+  const poll = () => {
+    connection('polling');
+    setInterval(() => fetch('/version')
+      .then(r => r.text())
+      .then(v => {
+        connection('polling');
+        follow(Number(v));
+      })
+      .catch(() => connection('offline')), state.poll);
+  };
 
   // Hear of each new version from the event stream, which reconnects by itself when the server comes back
   if (window.EventSource) {
     const events = new EventSource('/events');
-    events.onmessage = e => follow(Number(e.data));
+    events.onopen = () => connection('live');
+    events.onmessage = e => {
+      connection('live');
+      follow(Number(e.data));
+    };
     events.onerror = () => {
       if (events.readyState === EventSource.CLOSED) poll();
+      else connection('connecting');
     };
   } else {
     poll();
@@ -352,6 +448,8 @@
 
   // ---- Start ----
 
+  setZoom(canvas.classList.contains('fit-contain'));
+  if (remembered('inspector') === 'closed') fold(true);
   if (state.follow) tab = state.views.length - 1;
   apply(state);
 

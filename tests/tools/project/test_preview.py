@@ -99,8 +99,8 @@ def _outputs(root: Path) -> list[str]:
 
 def test_page_and_values(server: LiveServer, root: Path) -> None:
     page = urllib.request.urlopen(server.url).read().decode("utf-8")
-    for needle in ("id='vecscript-build'", "role='tablist'",
-                   "class='layout-auto'", "backdrop-checker", "prefers-color-scheme:dark"):
+    for needle in ("id='vecscript-panel'", "role='tablist'", "id='vecscript-zoom'",
+                   "class='workspace layout-auto'", "backdrop-checker", "prefers-color-scheme:dark"):
         assert needle in page, needle
     status, answer = _values(server, {"size": 40, "shape": 1})
     assert status == 200 and answer["views"][0]["readouts"]["size"] == "40" and not answer["error"]

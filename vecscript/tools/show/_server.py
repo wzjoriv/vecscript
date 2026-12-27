@@ -46,7 +46,7 @@ class ShowServer:
     fetches ``/state`` then with the pictures it lacks only; its stream reconnects within a moment when
     the server goes away, so a tab left open by an earlier run picks up a new process on the same port.
     A browser without event streams polls ``/version`` instead. Each :meth:`push` adds a picture to
-    the history strip. A picture may bring a :class:`Panel` of controls of its own: the page shows the panel
+    the history: a document tab of its own, selected as it arrives. A picture may bring a :class:`Panel` of controls of its own: the page shows the panel
     of the picture selected, and an edit redraws that picture only. Only the newest
     :data:`LIVE_PANELS <vecscript.tools.show._constants.LIVE_PANELS>` panels stay live; older pictures remain as they were drawn.
 
@@ -209,7 +209,7 @@ class ShowServer:
         state = {**self.state(form=True), "debounce": DEBOUNCE_MS, "poll": VERSION_POLL_MS}
         return render_page(
             title=TITLE, layout="auto", fit="contain", backdrop="checker", backdrop_style="",
-            build_hidden=" hidden", panel_hidden=" hidden", state=json.dumps(state).replace("</", "<\\/"))
+            panel_hidden=" hidden", state=json.dumps(state).replace("</", "<\\/"))
 
     def _since(self, query: Mapping[str, list[str]]) -> int | None:
         """The version the page asking holds, when it came from this server; None for any other."""

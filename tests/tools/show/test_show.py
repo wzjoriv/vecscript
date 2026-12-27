@@ -173,7 +173,7 @@ class TestLiveTab:
         live.show(vs.Document(10, 10))
         url = _served(live).url
         page = _get(url)
-        assert "vecscript-canvas" in page and "id='vecscript-build' hidden" in page
+        assert "vecscript-canvas" in page and "vecscript-build" not in page
         before = int(_get(url + "version"))
         live.show(_doc("teal"))
         assert int(_get(url + "version")) > before

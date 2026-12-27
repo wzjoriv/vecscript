@@ -28,7 +28,7 @@ def test_asset_is_read_once() -> None:
 
 def test_page_fills_every_placeholder() -> None:
     fields = {"title": "T", "layout": "auto", "fit": "contain", "backdrop": "checker", "backdrop_style": "",
-              "build_hidden": "", "panel_hidden": "", "form": "<p>f</p>", "state": "{}"}
+              "panel_hidden": "", "form": "<p>f</p>", "state": "{}"}
     page = render_page(**fields)
     assert "<title>T</title>" in page
     assert ":root{" in page

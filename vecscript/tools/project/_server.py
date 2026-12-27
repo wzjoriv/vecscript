@@ -1,8 +1,8 @@
 """
 ``vecscript preview``: a local page that redraws the project as its controls move and its files change.
 
-Control changes draw only what the page shows, in memory; the output files are written by the page's
-Export button and after a file is saved.
+Control changes draw only what the page shows, in memory; the output files are written after a file is saved
+(and on a ``/build`` request).
 """
 
 from __future__ import annotations
@@ -390,7 +390,7 @@ pages come first and the scenes, which play through to be drawn, one version lat
         style = f" style='background:{html.escape(preview.background)}'" if custom else ""
         return render_page(
             title=html.escape(self.title), layout=preview.layout, fit=preview.fit,
-            backdrop=backdrop, backdrop_style=style, build_hidden="", panel_hidden=" hidden",
+            backdrop=backdrop, backdrop_style=style, panel_hidden=" hidden",
             state=json.dumps(state).replace("</", "<\\/"))
 
     def _watch(self) -> None:
