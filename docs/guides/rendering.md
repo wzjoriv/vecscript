@@ -29,8 +29,7 @@ The options are:
 
 `rasterize` has no resampling option: how an image is scaled follows its `image_rendering`, so
 `image_rendering="pixelated"` (or `"crisp-edges"`) samples the nearest pixel and the default `"auto"` blends
-neighbours smoothly. Shape edges are always antialiased: `shape_rendering` is written for browsers but does
-not change rasterized pixels.
+neighbours smoothly.
 
 ```python
 import numpy as np
@@ -39,6 +38,18 @@ checker = np.indices((4, 4)).sum(axis=0) % 2
 blocky = vs.Image(checker, width=64, height=64, image_rendering="pixelated")
 print(blocky.rasterize().shape)
 blocky
+```
+
+Shape edges are antialiased unless the shape (or a group around it) has `shape_rendering="crispEdges"`,
+which turns antialiasing off: each pixel along an edge is either fully painted or left alone.
+`"optimizeSpeed"` does the same; `"geometricPrecision"` and the default `"auto"` stay smooth.
+
+```python
+crisp = vs.Document(20, 20)
+dot = crisp.circle(10, 10, 7, fill="black", shape_rendering="crispEdges")
+levels = np.unique(crisp.rasterize(background="white")[..., 0])
+print(levels)                                     # only 0 and 1: no blended edge pixels
+crisp
 ```
 
 `rasterize` gives an array to compute with. For a file, `doc.export("png", scale=2)` returns PNG bytes and

@@ -6,13 +6,20 @@ from __future__ import annotations
 
 from collections.abc import Callable, Generator
 from contextlib import contextmanager
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
 from ..._internal._backend import lazy_backend
 from ..._internal._boxes import measured_box
-from ..._internal._constants import CONTAINERS, HIDDEN_VISIBILITY, NEAREST_RENDERING, NONE, VISIBLE_OVERFLOW
+from ..._internal._constants import (
+    ALIASED_RENDERING,
+    CONTAINERS,
+    HIDDEN_VISIBILITY,
+    NEAREST_RENDERING,
+    NONE,
+    VISIBLE_OVERFLOW,
+)
 from ..._internal._render._layers import (
     ancestry,
     drawable_order,
@@ -34,7 +41,7 @@ if TYPE_CHECKING:
 else:
     sk = lazy_backend(globals(), "raster output")
 
-__all__ = ["clip_region", "concealed", "draw_image", "hidden", "layers", "local_box", "referenced", "skia_matrix"]
+__all__ = ["aliased", "clip_region", "concealed", "draw_image", "hidden", "layers", "local_box", "referenced", "skia_matrix"]
 
 
 def layers(root: Element, atomic: Callable[[Element], bool] | None = None,
@@ -117,6 +124,34 @@ def _chain(image: Element, root: Element) -> list[Element]:
             break
         node = node.parent
     return chain[::-1]
+
+
+def aliased(shape: Element, rules: Any = None) -> bool:
+    """Whether *shape* draws its edges without antialiasing (``shape-rendering: crispEdges`` or ``optimizeSpeed``).
+
+    Parameters
+    ----------
+    shape : Element
+        The shape, its ``shape-rendering`` set on it, inherited or styled.
+    rules : list, optional
+        The style rules to apply; defaults to those of the shape's document.
+
+    Returns
+    -------
+    bool
+        True when each pixel along an edge is either fully painted or left alone.
+
+    Examples
+    --------
+    >>> import vecscript as vs
+    >>> from vecscript.ops._raster._layers import aliased
+    >>> group = vs.Group(shape_rendering="crispEdges")
+    >>> aliased(group.add(vs.rect(0, 0, 4, 4))), aliased(vs.rect(0, 0, 4, 4, shape_rendering="geometricPrecision"))
+    (True, False)
+    """
+    from ...model.attributes.cascade import computed
+
+    return str(computed(shape, "shape-rendering", "auto", rules)) in ALIASED_RENDERING
 
 
 def skia_matrix(m: Matrix) -> skia.Matrix:

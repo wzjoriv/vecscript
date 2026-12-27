@@ -37,6 +37,7 @@ __all__ = [
     "DEFAULT_QUALITY",
     "SOURCE_GRAPHIC",
     "NEAREST_RENDERING",
+    "ALIASED_RENDERING",
     "DEFAULT_FPS",
     "ELEVATION_ROLES",
     "UI_TONES",
@@ -1263,6 +1264,8 @@ nested element markup depth and array size."""
 
 NEAREST_RENDERING: Final = frozenset({"pixelated", "crisp-edges", "optimizeSpeed"})
 """``image-rendering`` values that draw each image pixel as a hard square instead of blending neighbors."""
+ALIASED_RENDERING: Final = frozenset({"crispEdges", "optimizeSpeed"})
+"""``shape-rendering`` values that draw shape edges without antialiasing (pixels fully on or off)."""
 SOURCE_GRAPHIC: Final = "SourceGraphic"
 DEFAULT_QUALITY: Final = 90
 NEON_BLUR: Final = 3.0
