@@ -12,13 +12,22 @@ import vecscript as vs
 
 folder = Path("badge-preset")
 folder.mkdir(exist_ok=True)
-(folder / "vecscript.toml").write_text('[project]\nname = "{{ project_name }}"\nsize = "icon"\n'
-                                       '[outputs]\nformats = ["svg", "png"]\n', encoding="utf-8")
-(folder / "README.md").write_text("# {{ project_name }}\n\nStarted from the {{ preset }} preset.\n", encoding="utf-8")
-vs.registry.project_preset.register(vs.Project.Preset("badge", "A 512 x 512 app icon", folder, extends="blank"))
+manifest = """[project]
+name = "{{ project_name }}"
+size = "icon"
+
+[outputs]
+formats = ["svg", "png"]
+"""
+readme = "# {{ project_name }}\n\nStarted from the {{ preset }} preset.\n"
+(folder / "vecscript.toml").write_text(manifest, encoding="utf-8")
+(folder / "README.md").write_text(readme, encoding="utf-8")
+
+preset = vs.Project.Preset("badge", "A 512 x 512 app icon", folder, extends="blank")
+vs.registry.project_preset.register(preset)
 
 badge = vs.Project.new("my-badge", preset="badge")      # vecscript new my-badge --preset badge
-print(sorted(path.name for path in badge.root.iterdir()))
+print(sorted(path.name for path in badge.root.iterdir()))      # blank's files, with the badge's over them
 print((badge.root / "README.md").read_text(encoding="utf-8"))
 vs.registry.project_preset.unregister("badge")
 ```
