@@ -13,7 +13,7 @@ IN_LCMS2 = [name for name in SPACE_INFO if name not in ("lab", "hsl")]
 
 
 @pytest.mark.parametrize("name", IN_LCMS2)
-def test_short_names_hue_and_ranges_come_from_lcms2(name):
+def test_written_names_hue_and_ranges_match_lcms2(name):
     space = lcms2.spaces.get(LCMS2_NAME.get(name, name))
     info = SPACE_INFO[name]
     assert tuple(names[0] for names in info.names) == space.channel_names
@@ -50,3 +50,4 @@ def test_info_is_built_once_per_space():
     assert SPACE_INFO["oklab"] is SPACE_INFO["oklab"]
     with pytest.raises(KeyError):
         SPACE_INFO["nonsense"]
+

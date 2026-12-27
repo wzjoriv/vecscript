@@ -12,7 +12,7 @@ import traceback
 from collections.abc import Callable, Generator, Mapping
 from contextlib import contextmanager
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypeAlias
 
 from ..._internal._messages import suggest
 from ..._internal._pictured import quiet
@@ -21,19 +21,21 @@ from ..._internal._registry import REGISTRIES
 from ...errors import ProjectError
 from ...model.theme import Theme
 from ...model.theme.theme import themes
-from ...motion.video import Scene
 from ._config import ProjectConfig
-from ._constants import DEFAULT_NOTEBOOK_OBJECT, FONT_SUFFIXES, NOTEBOOK_SUFFIX
+from ._constants import DEFAULT_NOTEBOOK_OBJECT, FONT_SUFFIXES, NOTEBOOK_SUFFIX, SCENE_MODULE
 from ._notebook import notebook_module
 
 if TYPE_CHECKING:
+    from typing_extensions import TypeIs
+
     from ...document import Document
     from ...library.fonts import FontBuilder
+    from ...motion.video import Scene
 
-__all__ = ["FontPage", "Item", "NamedPage", "active_config", "activated", "entry_parts", "importing", "items_of", "load_object", "load_theme",
-           "project_frames", "project_scope", "project_traceback", "register_fonts", "resolve_theme", "working_directory"]
+__all__ = ["FontPage", "Item", "NamedPage", "active_config", "activated", "entry_parts", "importing", "is_scene", "items_of", "load_object",
+           "load_theme", "project_frames", "project_scope", "project_traceback", "register_fonts", "resolve_theme", "working_directory"]
 
-Item = type[Scene] | Scene | Callable[..., Any]
+Item: TypeAlias = "type[Scene] | Scene | Callable[..., Any]"
 
 
 class NamedPage:
@@ -199,11 +201,28 @@ def load_object(config: ProjectConfig) -> object:
     except AttributeError:
         file = Path(getattr(module, "__file__", None) or target).name
         found = sorted(name for name, value in vars(module).items()
-                       if callable(value) and not name.startswith("_") and getattr(value, "__module__", None) == module.__name__)
+                       if callable(value) and not name.startswith("_") and getattr(value, "__module__", None) == getattr(module, "__name__", None))
         suggestion = (suggest(attribute, found, n=1) or (f"; it defines {', '.join(found)}" if found else
                       f"; define def {attribute}(doc): ... in it"))
         raise ProjectError(f"{where}: {file} has no {attribute!r}{suggestion}") from None
 
+
+def is_scene(item: object) -> TypeIs[Scene | type[Scene]]:
+    """Whether *item* is a ``vs.video.Scene`` or a Scene class.
+
+    A scene exists only once ``vs.video`` is imported, so a build of pages never loads the video stack to ask.
+
+    Examples
+    --------
+    >>> import vecscript as vs
+    >>> from vecscript.tools.project._entry import is_scene
+    >>> is_scene(vs.video.Scene), is_scene(print)
+    (True, False)
+    """
+    module = sys.modules.get(SCENE_MODULE)
+    if module is None:
+        return False
+    return isinstance(item, module.Scene) or isinstance(item, type) and issubclass(item, module.Scene)
 
 def items_of(config: ProjectConfig, value: object) -> list[Item]:
     """The entry object as a list of page functions and scenes; a dict names each page (:class:`NamedPage`) and
@@ -217,8 +236,7 @@ def items_of(config: ProjectConfig, value: object) -> list[Item]:
     else:
         items = list(value) if isinstance(value, (list, tuple)) else [value]
     for item in items:
-        scene = isinstance(item, Scene) or (isinstance(item, type) and issubclass(item, Scene))
-        if not scene and not callable(item):
+        if not is_scene(item) and not callable(item):
             raise ProjectError(f"{config.source}: project.entry {config.entry!r} gives {type(item).__name__}; "
                                "expected a function taking a Document, a Scene class, or a list or dict of them "
                                "(a dict may also hold a vs.FontBuilder)")

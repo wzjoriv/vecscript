@@ -6,12 +6,13 @@ from __future__ import annotations
 
 import importlib
 import math
+import sys
 from collections.abc import Callable, Iterator
 from typing import TYPE_CHECKING, Final
 
 from ..._internal._constants import DEFAULT_FPS
 from ..._internal._registry import Catalog, Registry
-from ._constants import TIME_SCALE, TIMECOUNT_RE
+from ._constants import TIME_SCALE, TIMECOUNT_RE, VIDEO_MODULE
 from ._frames import Frame, frame_times, to_frame
 
 if TYPE_CHECKING:
@@ -149,7 +150,6 @@ def animation_duration(document: Document) -> float | None:
     """
     from ..._internal._constants import MOTION_3D
     from ...model.elements.animation import AnimationElement
-    from ._element import Video
 
     ends = []
     for element in document.root.find_all(AnimationElement):
@@ -160,7 +160,8 @@ def animation_duration(document: Document) -> float | None:
         for track in node.__dict__.get(MOTION_3D, ()):
             if math.isfinite(track.end):
                 ends.append(track.end)
-    for video in document.root.find_all(Video):
+    element_module = sys.modules.get(VIDEO_MODULE)
+    for video in document.root.find_all(element_module.Video) if element_module is not None else ():
         end = video._ends_at()
         if end is not None:
             ends.append(end)

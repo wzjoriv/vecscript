@@ -107,6 +107,7 @@ __all__ = [
     "TIMECOUNT_RE",
     "TIME_SCALE",
     "VIDEO_FORMATS",
+    "VIDEO_MODULE",
     "WIGGLE_ANGLE",
     "WIGGLE_PERIOD",
 ]
@@ -285,3 +286,5 @@ PARAMETER_RELEASE: Final = 1e-3
 """Seconds after a tween that does not freeze at which its parameter is back to the value before it."""
 LOOP_SLACK: Final = 1e-6
 """Seconds an animation may differ from the scene duration and still count as spanning it when looping."""
+VIDEO_MODULE: Final = "vecscript.motion.video._element"
+"""The module defining ``Video``; a document holds no video until it is imported, so durations need not load it."""

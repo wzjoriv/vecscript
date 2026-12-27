@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import warnings
+
 import pytest
 
 import vecscript as vs
@@ -84,3 +86,43 @@ class TestEffectsAndMotion:
     @pytest.mark.parametrize("value", ["none", "url(#f)", "blur(2px)", "drop-shadow(1px 1px 2px black) grayscale(1)"])
     def test_css_filter_lists_are_allowed(self, value: str) -> None:
         assert _role(filter=value).style("x")["filter"] == value
+
+
+class TestMisspelledNames:
+    def test_palette_typo_warns_with_the_builtin_name(self) -> None:
+        with pytest.warns(vs.errors.ThemeWarning, match="palette key 'primery' looks like 'primary'; a new color 'primery' was added"):
+            vs.Theme("typo", palette={"primery": "#ff6600"})
+
+    def test_replace_and_toml_warn(self) -> None:
+        with pytest.warns(vs.errors.ThemeWarning, match="'secundary' looks like 'secondary'"):
+            LIGHT.replace(palette={"secundary": "red"})
+        with pytest.warns(vs.errors.ThemeWarning, match="'primery'"):
+            vs.Theme.from_toml('[palette]\nprimery = "#ff0000"\n')
+
+    def test_role_typo_warns(self) -> None:
+        with pytest.warns(vs.errors.ThemeWarning, match="roles key 'titel' looks like 'title'; a new role 'titel' was added"):
+            LIGHT.replace(roles={"titel": {"fill": "red"}})
+
+    @pytest.mark.parametrize("name", ["primay", "pirmary", "primaary"])
+    def test_one_edit_typos_warn(self, name: str) -> None:
+        with pytest.warns(vs.errors.ThemeWarning, match="looks like 'primary'"):
+            vs.Theme("typo", palette={name: "red"})
+
+    @pytest.mark.parametrize(("palette", "roles"), [({"primery": "red", "primary": "blue"}, None),
+                                                    ({"links": "red"}, {"tile": {"fill": "red"}, "shade": {}, "kit.knob": {}}),
+                                                    ({"brand": "red"}, {"badge": {"fill": "red"}}),
+                                                    ({"primary": "red"}, {"title": {"fill": "red"}})])
+    def test_names_of_ones_own_and_given_builtins_stay_quiet(self, palette: dict, roles: dict | None) -> None:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", vs.errors.ThemeWarning)
+            LIGHT.replace(palette=palette, roles=roles).replace(name="again")
+
+
+def test_a_theme_file_typo_warns_at_its_line(tmp_path) -> None:
+    path = tmp_path / "typo.toml"
+    path.write_text('name = "typo"\n\n[palette]\nprimery = "#ff0000"\n\n[roles.titel]\nfill = "red"\n', encoding="utf-8")
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        vs.Theme.open(path)
+    found = [(w.filename, w.lineno) for w in caught if w.category is vs.errors.ThemeWarning]
+    assert found == [(str(path), 4), (str(path), 6)]

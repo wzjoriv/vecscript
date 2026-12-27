@@ -6,14 +6,19 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import click
 
+from ..._internal._constants import DEFAULT_FPS
 from ...document import Document
 from ...errors import SceneError
-from ...motion.video import DEFAULT_FPS, Scene, load_scenes, renderers
+from ...motion.video import renderers
 from ._basic import emit, output_options
 from ._constants import DEFAULT_FONT, DEFAULT_TEXT_SIZE, EXIT_FAILURE, FRAME_FORMAT, TEXT_MARGIN
+
+if TYPE_CHECKING:
+    from ...motion.video import Scene
 
 __all__ = ["add_media_commands", "fail"]
 
@@ -45,6 +50,8 @@ def fail(message: str) -> click.exceptions.Exit:
 
 def _targets(source: str, names: Sequence[str], output: str | None,
              extension: str | None) -> list[tuple[Scene, Path | None]]:
+    from ...motion.video import load_scenes
+
     scenes = load_scenes(source, names)
     if output is not None and len(scenes) > 1:
         raise SceneError(f"-o names one file but {len(scenes)} scenes were selected; drop -o to write one file per scene")
@@ -80,6 +87,8 @@ def animate(source: str, names: tuple[str, ...], output: str | None, extension: 
     """
     if old_ffmpeg is not None:
         raise click.UsageError(f"--ffmpeg is now --encoder ffmpeg with VECSCRIPT_FFMPEG={old_ffmpeg} set")
+    from ...motion.video import load_scenes
+
     try:
         if list_:
             for scene in load_scenes(source, names):

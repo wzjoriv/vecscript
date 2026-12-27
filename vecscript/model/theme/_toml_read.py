@@ -5,13 +5,15 @@ Reading TOML theme files: checking their keys and turning their values into them
 from __future__ import annotations
 
 import math
+import re
 import warnings
 from collections.abc import Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from ..._internal._messages import suggest
-from ...errors import ThemeError
+from ..._internal._toml import loads
+from ...errors import ThemeError, ThemeWarning
 from ..color.color import Color
 from ._constants import (
     ARRAY_CHANNELS,
@@ -177,10 +179,18 @@ def load_theme_file(path: Path, chain: tuple[Path, ...] = (), current: Theme | N
     except OSError as error:
         raise ThemeError(f"{path}: {error.strerror or error}") from None
     try:
-        return theme_from_toml(text, path.parent, (*chain, resolved), current)
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            theme = theme_from_toml(text, path.parent, (*chain, resolved), current)
     except ThemeError as error:
         message = str(error)
         raise ThemeError(message if message.startswith(("extends: cycle", f"{path}")) else f"{path}: {message}") from None
+    for warning in caught:
+        if issubclass(warning.category, ThemeWarning) and not warning.filename.endswith(THEME_FILE_SUFFIX):
+            warnings.warn_explicit(warning.message, warning.category, str(path), _key_line(text, str(warning.message)))
+        else:
+            warnings.warn_explicit(warning.message, warning.category, warning.filename, warning.lineno)
+    return theme
 
 
 def _removed(name: str) -> str:
@@ -254,7 +264,7 @@ def theme_from_toml(text: str, folder: Path | None = None, chain: tuple[Path, ..
                     current: Theme | None = None) -> Theme:
     """Build a theme from TOML text; see :meth:`Theme.from_toml`. Font files and ``extends`` files resolve against
     *folder*. *current* is the theme an ``extends`` list has built so far; the text layers over it."""
-    return theme_from_data(parse_document(text).unwrap(), folder, chain, current, text=text)
+    return theme_from_data(loads(text, ThemeError, "invalid theme file"), folder, chain, current, text=text)
 
 
 def theme_from_data(data: Mapping[str, Any], folder: Path | None = None, chain: tuple[Path, ...] = (),
@@ -368,3 +378,16 @@ def side_changes(value: object, scheme: str, folder: Path | None) -> str | dict[
     if "label" in table:
         changes["label"] = _text(f"{scheme}.label", table["label"])
     return changes
+
+
+def _key_line(text: str, message: str) -> int:
+    """The line of the file *text* that writes the key a theme warning *message* names (``key 'x'``), else 1."""
+    found = _WARNED_KEY_RE.search(message)
+    if found is None:
+        return 1
+    last = re.escape(found.group(1).rpartition(".")[2])
+    line = re.search(rf"^[ \t]*(?:\[[^\]]*\b{last}\]|[\"']?{last}[\"']?\s*=)", text, re.MULTILINE)
+    return text.count("\n", 0, line.start()) + 1 if line else 1
+
+
+_WARNED_KEY_RE = re.compile(r"key '([^']+)'")

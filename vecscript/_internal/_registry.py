@@ -280,6 +280,11 @@ class Registry(Generic[T], Pictured):
                 return None
         return None
 
+    def holds(self, name: str, item: object) -> bool:
+        """Whether *item* is the entry named *name*; one registered already answers without loading the built-ins."""
+        current = self.user.get(name, self.builtins.get(name))
+        return current is item or current is None and self.find(name, plugins=False) is item
+
     def list(self) -> builtins.list[str]:
         """Every registered name: built-in ones first, then the ones registered since.
 

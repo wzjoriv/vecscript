@@ -26,6 +26,7 @@ __all__ = [
     "SvgParseError",
     "SceneError",
     "ThemeError",
+    "ThemeWarning",
     "UnknownAttributeError",
     "UnknownKeywordError",
     "UnknownMemberError",
@@ -376,6 +377,26 @@ class LayoutOverflowWarning(UserWarning):
     ...     _ = row.bbox
     >>> print(caught[0].message)
     HStack overflows its width: the children need 60 but it is 50
+    """
+
+    __module__ = "vecscript.errors"
+
+
+class ThemeWarning(UserWarning):
+    """A theme key of your own that looks like a misspelled built-in one, so it was added beside it.
+
+    Palette colors and roles of your own are allowed, so a typo such as ``primery`` is a new key rather than
+    an error; it warns when a built-in name is one small edit away and that built-in is not also given.
+
+    Examples
+    --------
+    >>> import warnings
+    >>> import vecscript as vs
+    >>> with warnings.catch_warnings(record=True) as caught:
+    ...     warnings.simplefilter("always")
+    ...     _ = vs.Theme("brand", palette={"primery": "#ff6600"})
+    >>> print(caught[0].message)
+    palette key 'primery' looks like 'primary'; a new color 'primery' was added
     """
 
     __module__ = "vecscript.errors"

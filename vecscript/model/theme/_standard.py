@@ -11,6 +11,7 @@ from functools import cache
 from types import MappingProxyType
 from typing import Any
 
+from ..._internal._toml import loads
 from ...errors import ThemeError
 from ._constants import BUILTIN_DIR, DEFAULT_THEME, FRAGMENT_KEYS, THEME_FILE_SUFFIX
 from ._schema import KeySpec, read_schema
@@ -60,28 +61,10 @@ def builtin_text(name: str) -> str:
     return _resource(f"{BUILTIN_DIR}/{name}{THEME_FILE_SUFFIX}")
 
 
-def _loads(text: str, path: str) -> dict[str, Any]:
-    """Parse a package TOML file: with the standard library's ``tomllib`` where it has one (Python 3.11 on)."""
-    try:
-        import tomllib
-    except ImportError:
-        import tomlkit
-        from tomlkit.exceptions import TOMLKitError
-
-        try:
-            return tomlkit.parse(text).unwrap()
-        except TOMLKitError as error:
-            raise ThemeError(f"vecscript/{path}: {error}") from None
-    try:
-        return tomllib.loads(text)
-    except tomllib.TOMLDecodeError as error:
-        raise ThemeError(f"vecscript/{path}: {error}") from None
-
-
 @cache
 def builtin_data(name: str) -> Mapping[str, Any]:
     """Built-in theme *name*'s file, parsed once."""
-    return MappingProxyType(_loads(builtin_text(name), f"{BUILTIN_DIR}/{name}{THEME_FILE_SUFFIX}"))
+    return MappingProxyType(loads(builtin_text(name), ThemeError, f"vecscript/{BUILTIN_DIR}/{name}{THEME_FILE_SUFFIX}"))
 
 
 def flat_table(table: Mapping[str, Any], where: str, prefix: str = "") -> dict[str, Any]:
@@ -135,7 +118,7 @@ def standard() -> Standard:
     owners: dict[str, str] = {}
     _layer(data, DEFAULT_THEME, roles, dimensions, schema, owners)
     for path in data.get("include", ()):
-        fragment = _loads(_resource(path), path)
+        fragment = loads(_resource(path), ThemeError, f"vecscript/{path}")
         unknown = sorted(set(fragment) - FRAGMENT_KEYS)
         if unknown:
             raise ThemeError(f"vecscript/{path}: a fragment holds only {sorted(FRAGMENT_KEYS)}, not {unknown}")
