@@ -41,6 +41,8 @@ convert when it is added; attribute text read from an SVG file keeps its SVG mea
 by physical size, and a user-unit length equals the plain number: `vs.Length(5) == 5` and
 `vs.inch(1) == vs.mm(25.4)`. A size given as text works the same way: `vs.Document("60mm", "40mm")`
 gets `viewBox="0 0 60 40"` and counts in millimeters, like `vs.Document(60 * vs.mm, 40 * vs.mm)`.
+To draw in another unit on the same paper, give `unit=`: `vs.Document("a4", unit="px")` is an A4 page
+whose coordinates are CSS pixels ([Drawing unit](export.md#drawing-unit)).
 
 The page size reads back as a length: `vs.Document(size="a4").width` is `vs.mm(210)`. Keep it a
 length to draw with it (`doc.width / 2` is `vs.mm(105)`, the middle of the page), or read the number

@@ -206,6 +206,29 @@ vs.registry.size.unregister("poster-50x70")
 vs.show(poster, wide, slide, typed)
 ```
 
+### Drawing unit
+
+The paper size and the unit you draw in are separate choices. `unit=` sets the unit the `viewBox` counts in,
+so plain numbers inside mean that unit while the page keeps its real size; a named size can come first on
+its own, `vs.Document("a4")`:
+
+```python
+import vecscript as vs
+
+page = vs.Document("a4", unit="px")                 # 210 x 297 mm paper, coordinates in CSS pixels
+print(page.width, round(page.view_box.width, 1))
+header = page.rect(40, 40, 714, 120, fill="steelblue")
+title = page.text("Drawn in pixels", font_size=40, fill="white")
+title.place(header.center)
+note = page.rect(0, 0, vs.mm(50), vs.mm(20), fill="gold")   # lengths with units still convert
+note.below(header, gap=20, align="left")
+page
+```
+
+`unit=` takes an absolute length unit (`"px"`, `"mm"`, `"cm"`, `"in"`, `"pt"`, ...) and works with any size:
+`vs.Document(800, 600, unit="mm")` is a screen-sized page drawn in millimeters. Without it the drawing
+counts in the size's own unit, as above.
+
 `vs.sizes.<name>` gives a `PageSize` for every registered size with the name turned into an identifier
 (`vs.sizes.slide_16_9`, `vs.sizes.instagram_story`), so an editor completes it; `.landscape` and `.portrait`
 turn it. `Document(size=...)`, `Scene.size` and a project's `size` take a name or a `PageSize`.
