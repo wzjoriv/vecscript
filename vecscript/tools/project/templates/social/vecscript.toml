@@ -1,4 +1,4 @@
-# The project: `vecscript build` writes every output below into output/, `vecscript preview` shows them live.
+# Project settings. `vecscript build` writes the [outputs] into output/; `vecscript preview` shows them live.
 [project]
 name = "{{ project_name }}"
 entry = "main:cards"      # a dict of page functions: each card's files are named after its key
@@ -8,5 +8,5 @@ theme = "theme.toml"
 [outputs]
 formats = ["png", "svg"]
 
-# `vecscript preview` settings go in a [preview] table: see the projects guide,
+# Live preview settings (background, layout, port...) go in a [preview] table: see the projects guide,
 # https://wzjoriv.github.io/vecscript/stable/guides/projects.html

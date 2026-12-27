@@ -1,11 +1,13 @@
-# The project's look: palette, fonts and role styles. It extends a built-in theme, so only changes go here.
+# The project's look: colors, fonts and role styles. It extends a built-in theme, so only changes go here.
+# `vecscript theme keys default --prefix palette` lists the colors you can set; `vecscript theme check theme.toml`
+# checks this file.
 name = "{{ project_name }}"
 extends = "default"
 
 [palette]
 primary = "#4f46e5"
 accent = "#f59e0b"
-on_primary = "=readable({palette.primary})"
+on_primary = "=readable({palette.primary})"   # text on primary: black or white, whichever reads better
 
 [fonts]
-family = "Inter, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif"
+family = "Inter, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif"   # the first one installed is used

@@ -1,4 +1,4 @@
-# The project: `vecscript build` writes every output below into output/, `vecscript preview` shows them live.
+# Project settings. `vecscript build` writes the [outputs] into output/; `vecscript preview` shows them live.
 [project]
 name = "{{ project_name }}"
 entry = "main:slides"     # a list of Scene classes, one slide each (their size is set in scenes/base.py)
@@ -9,14 +9,5 @@ formats = ["pptx", "pdf"] # PowerPoint needs the office extra: pip install vecsc
 pptx = { deck = true }    # every scene as one slide of a single deck
 pdf = { deck = true }     # and as one page of a single PDF
 
-# `vecscript preview` settings; every key is optional and shown at its default.
-# [preview]
-# pages = ["name-Cover"]          # pages and scenes to show, in order (default: all)
-# background = "checker"          # "checker", "light", "dark" or a color
-# layout = "auto"                 # controls on the "right", at the "bottom", or "auto"
-# fit = "contain"                 # scale the drawing to fit, or "actual" size
-# port = 8000
-# open = true                     # open a browser on start
-# debounce_ms = 80                # pause after a control moves before redrawing
-# build_on_save = true            # write the outputs after a save
-# formats_on_build = ["pdf"]      # what saves and Build outputs write (default: [outputs] formats)
+# Live preview settings (background, layout, port...) go in a [preview] table: see the projects guide,
+# https://wzjoriv.github.io/vecscript/stable/guides/projects.html

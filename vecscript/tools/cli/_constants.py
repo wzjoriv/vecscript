@@ -23,6 +23,7 @@ __all__ = [
     "FRAME_FORMAT",
     "JSON_INDENT",
     "KEEP_CHOICE",
+    "LISTED_OUTPUTS",
     "PRESET_COLUMN",
     "RUN_DRAWING",
     "RUN_FORMAT",
@@ -49,6 +50,8 @@ TEXT_MARGIN: Final = 4.0
 SIZE_COLUMN: Final = 20
 PRESET_COLUMN: Final = 12
 DEFAULT_PRESET: Final = "blank"
+LISTED_OUTPUTS: Final = 6
+"""How many written files ``vecscript build`` names before it counts the rest."""
 SIZE_SEPARATOR: Final = ","
 DOCTOR_COLUMNS: Final = (12, 60)
 """Width of the capability name column and the longest version shown by ``doctor``."""
