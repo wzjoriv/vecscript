@@ -330,9 +330,10 @@ class Theme(ThemeKeys, ThemeFiles, Pictured):
         sources = palette.sources if isinstance(palette, Palette) else palette or {}
         object.__setattr__(self, "_name", str(name))
         object.__setattr__(self, "_label", None if label is None else str(label))
-        object.__setattr__(self, "_palette", Palette(merged_sources(base.palette, sources)))
-        object.__setattr__(self, "_fonts", fonts if fonts is not None else Fonts())
         object.__setattr__(self, "_resolving", Resolving())
+        object.__setattr__(self, "_palette", Palette._linked(merged_sources(base.palette, sources), self._data_color,
+                                                             self._resolving))
+        object.__setattr__(self, "_fonts", fonts if fonts is not None else Fonts())
         own = {key: check_data(key, value) for key, value in flat_data(data or {}).items() if value is not None}
         object.__setattr__(self, "_data_sources", MappingProxyType(own))
         object.__setattr__(self, "_data_tables", dotted_tables(own))
@@ -344,6 +345,7 @@ class Theme(ThemeKeys, ThemeFiles, Pictured):
         object.__setattr__(self, "_motion", None)
         object.__setattr__(self, "_dimensions", MappingProxyType(resolve_typed(self, "dimensions")))
         object.__setattr__(self, "_motion", MappingProxyType(resolve_typed(self, "motion")))
+        self._palette._resolve_every()
         for key in own:
             data_value(self, key)
         merged = {check_role_name(k): v for k, v in {**base.roles, **flatten_roles(roles or {})}.items()}
@@ -1031,6 +1033,15 @@ class Theme(ThemeKeys, ThemeFiles, Pictured):
     @property
     def _scheme(self) -> str:
         return "dark" if self.is_dark else "light"
+
+    def _data_color(self, name: str, path: str) -> object:
+        """A key of your own as a palette entry *name* references it (``{brand.hue}``)."""
+        if path in self._data_sources:
+            from ._data import data_reference
+
+            return data_reference(self, path)
+        known = [f"palette.{key}" for key in self._palette.sources] + list(self._data_sources)
+        raise ThemeError(f"palette.{name}: unknown reference {{{path}}}{suggest(path, known)}")
 
     def _parent(self) -> Theme | None:
         """The theme this one extends, whose values an unset key takes back: None for a theme over the standard set."""

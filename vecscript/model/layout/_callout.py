@@ -26,7 +26,7 @@ from ._text import TextBlock
 
 if TYPE_CHECKING:
     from ...library.paths import Outline
-    from ...types import Child, LayoutLength, PaddingLike, PaintLike
+    from ...types import ChildLike, LayoutLength, PaddingLike, PaintLike
 
 __all__ = ["Callout"]
 
@@ -111,7 +111,7 @@ class Callout(Overlay):
 
     def __init__(
         self,
-        *children: str | Child,
+        *children: str | ChildLike,
         shape: str | Outline = CALLOUT_SHAPE,
         tail: str | Sequence[LayoutLength] | None = None,
         tail_offset: Sequence[LayoutLength] | None = None,

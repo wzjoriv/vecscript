@@ -10,7 +10,7 @@ from ._categories import ContentModel
 from ._element import Element
 
 if TYPE_CHECKING:
-    from ....types import Child
+    from ....types import ChildLike
 
 __all__ = ["UnknownElement"]
 
@@ -38,7 +38,7 @@ class UnknownElement(Element, content_model=ContentModel.MIXED):
 
     namespace: str | None = None
 
-    def __init__(self, tag: str, *children: Child, namespace: str | None = None, **kwargs: Any) -> None:
+    def __init__(self, tag: str, *children: ChildLike, namespace: str | None = None, **kwargs: Any) -> None:
         super().__init__(*children, **kwargs)
         self.tag = tag  # type: ignore[misc]
         self.namespace = namespace

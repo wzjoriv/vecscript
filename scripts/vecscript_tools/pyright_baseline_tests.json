@@ -17,7 +17,7 @@
  "tests/_document/test_previews.py": {
   "reportAttributeAccessIssue": 1,
   "reportOperatorIssue": 4,
-  "reportOptionalMemberAccess": 2
+  "reportOptionalMemberAccess": 1
  },
  "tests/_document/test_proof.py": {
   "reportArgumentType": 1
@@ -368,8 +368,7 @@
  "tests/model/elements/core/test_elements.py": {
   "reportArgumentType": 2,
   "reportCallIssue": 1,
-  "reportOptionalMemberAccess": 1,
-  "reportOptionalSubscript": 1
+  "reportOptionalMemberAccess": 1
  },
  "tests/model/elements/core/test_signatures.py": {
   "reportArgumentType": 1
@@ -435,7 +434,7 @@
   "reportArgumentType": 1
  },
  "tests/model/layout/test_layout_content.py": {
-  "reportArgumentType": 3,
+  "reportArgumentType": 2,
   "reportIndexIssue": 1,
   "reportOperatorIssue": 1,
   "reportOptionalSubscript": 5

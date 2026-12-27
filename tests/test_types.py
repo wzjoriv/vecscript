@@ -21,7 +21,7 @@ from vecscript.model.transform.matrix import Matrix
 from .conftest import public_modules
 
 ALIASES = {
-    "AlphaLike", "Anchor", "GroundShadow", "Cutter", "LayerOperation", "AngleLike", "ArrayLike", "AttributeType", "BlendModeName", "Cap", "Child", "ClipboardPlatform", "Clock", "Copyable", "CRSLike", "DataFrameLike", "TableRows", "TimelineEvents",
+    "AlphaLike", "Anchor", "GroundShadow", "Cutter", "LayerOperation", "AngleLike", "ArrayLike", "AttributeType", "BlendModeName", "Cap", "Child", "ChildLike", "ClipboardPlatform", "Clock", "Copyable", "CRSLike", "DataFrameLike", "TableRows", "TimelineEvents",
     "ColorLike", "ColorSpaceName", "ProfileLike", "Coordinates", "CornerFilter", "Drawable", "EaseLike", "EaseName", "EffectFunction",
     "EventLike", "EventName", "FillRule", "Fillet", "FilterInput", "FilterLike", "FontFamilyLike", "FontKerning", "FontSource", "FontStyle", "FontVariantLigatures", "FontVariations", "FontWeight",
     "EdgeLines", "FrameData", "Geometry", "HiddenEdges", "HiddenFaces", "HueMethod", "InterpolatorFunction", "Join", "LayoutLength", "SizingMode",
@@ -53,7 +53,7 @@ ANY_ALLOWED = {
     "control(spec)", "Recorder.set(raw)",
 }
 WIDGETS = ("Control", "ColorPicker", "Dropdown", "MultiSelect", "NumberInput", "RangeSlider", "Segmented", "Slider",
-           "SwatchPicker", "TextInput", "ThemePicker", "Toggle")
+           "SwatchPicker", "TextInput", "ThemeKey", "ThemePicker", "Toggle")
 
 
 def _any_parameters() -> set[str]:

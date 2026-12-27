@@ -37,6 +37,7 @@ from ._infer import control, controls
 from ._interact import Backend, Interactive, explore
 from ._numbers import NumberInput, RangeSlider, Slider
 from ._recorder import Recorder
+from ._theme_key import ThemeKey
 
 if TYPE_CHECKING:
     from ._sweep import Sweep, sweep
@@ -56,6 +57,7 @@ __all__ = [
     "Sweep",
     "SwatchPicker",
     "TextInput",
+    "ThemeKey",
     "ThemePicker",
     "Toggle",
     "control",

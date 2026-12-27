@@ -1,7 +1,4 @@
 {
- "scripts/devkit/config.py": {
-  "reportMissingImports": 1
- },
  "scripts/devkit/docs_i18n/exchange.py": {
   "reportArgumentType": 11,
   "reportAttributeAccessIssue": 3,

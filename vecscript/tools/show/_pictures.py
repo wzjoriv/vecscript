@@ -53,7 +53,7 @@ def side_by_side(pages: Sequence[Document], columns: int | None = None) -> Docum
         raise ValueError(f"show(columns=) takes 1 or more pictures per row, got {columns}")
     if len(pages) == 1:
         return pages[0]
-    cells = [(cell[0], cell.bbox.width, cell.bbox.height) for cell in Group(*pages)]
+    cells = [(_nested(cell), cell.bbox.width, cell.bbox.height) for cell in Group(*pages)]
     count = min(columns, len(cells)) if columns is not None else _fitting_columns([w for _, w, _ in cells])
     widths, heights = _tracks(cells, count)
     sheet = Document(sum(widths) + GAP * (len(widths) - 1), sum(heights) + GAP * (len(heights) - 1))
@@ -80,3 +80,11 @@ def _tracks(cells: Sequence[tuple[Svg, float, float]], count: int) -> tuple[list
     widths = [max(cell[1] for cell in cells[start::count]) for start in range(count)]
     heights = [max(cell[2] for cell in cells[start:start + count]) for start in range(0, len(cells), count)]
     return widths, heights
+
+
+def _nested(cell: Element) -> Svg:
+    """The ``<svg>`` a document became inside the ``<g>`` that holds it."""
+    root = cell.children[0]
+    if not isinstance(root, Svg):
+        raise TypeError(f"expected a nested <svg> in <{cell.tag}>, got {root!r}")
+    return root

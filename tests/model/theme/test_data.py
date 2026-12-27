@@ -154,3 +154,21 @@ def test_file_check_reports_data_problems(tmp_path: Path) -> None:
     assert problems[1].startswith("frame.Bad: invalid key 'Bad'")
     assert problems[2].startswith("frame.half: unknown reference {frame.sise}; did you mean {frame.size}")
     assert problems[3:] == ["frame.quarter: uses frame.half, which has an error"]
+
+
+class TestPaletteFromData:
+    def test_expressions_and_references_read_keys_of_your_own(self) -> None:
+        theme = vs.Theme.from_toml('[brand]\nhue = 120\nink = "#ff0000"\n'
+                                   '[palette]\nprimary = "=oklch(0.55, 0.14, {brand.hue})"\naccent = "{brand.ink}"\n')
+        assert theme.palette.accent.hex == "#ff0000"
+        assert theme.palette.primary.hex == vs.Color([0.55, 0.14, 120], space="oklch").hex
+        moved = theme.replace(data={"brand": {"hue": 250}})
+        assert moved.palette.primary.hex == vs.Color([0.55, 0.14, 250], space="oklch").hex
+        assert moved.palette.replace(accent="{brand.ink}").accent.hex == "#ff0000"
+
+    def test_unknown_keys_suggest_and_cycles_raise(self) -> None:
+        base = vs.themes.get("default").replace(data={"brand": {"hue": 1}})
+        with pytest.raises(ThemeError, match="did you mean 'brand.hue'"):
+            base.replace(palette={"primary": "=oklch(0.5, 0.1, {brand.hu})"})
+        with pytest.raises(ThemeError, match="cycle"):
+            base.replace(data={"brand": {"ink": "{palette.primary}"}}, palette={"primary": "{brand.ink}"})

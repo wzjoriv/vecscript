@@ -17,6 +17,7 @@ from ._constants import DEBOUNCE_SECONDS, HEADLESS_NOTE, RENDER_CACHE
 from ._control import Control
 from ._draw import arguments, draw
 from ._infer import controls_of
+from ._theme_key import ThemeKey
 
 if TYPE_CHECKING:
     from ...types import PathLike
@@ -316,8 +317,12 @@ class Interactive:
         >>> vs.explore(card, backend=vs.widgets.Recorder()).update(glow=True).code()
         "card(rank='A', glow=True)"
         """
-        parts = (f"{name}={self.controls[name].code(value)}" for name, value in self._values.items())
-        return f"{getattr(self.function, '__name__', 'draw')}({', '.join(parts)})"
+        parts = [f"{name}={self.controls[name].code(value)}" for name, value in self._values.items()
+                 if not isinstance(self.controls[name], ThemeKey)]
+        keys = [f"{item.key}={item.code(self._values[name])}" for name, item in self.controls.items()
+                if isinstance(item, ThemeKey)]
+        call = f"{getattr(self.function, '__name__', 'draw')}({', '.join(parts)})"
+        return f"{call}  # theme: {', '.join(keys)}" if keys else call
 
     def show(self) -> None:
         """Display the panel again (a notebook shows it once when :func:`explore` runs).

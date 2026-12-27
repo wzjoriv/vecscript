@@ -80,6 +80,7 @@ SKIPPED = {
     "Slider": "a widget control; displays through ipywidgets",
     "SwatchPicker": "a widget control; displays through ipywidgets",
     "ThemePicker": "a widget control; displays through ipywidgets",
+    "ThemeKey": "a widget control; displays through ipywidgets",
     "TextInput": "a widget control; displays through ipywidgets",
     "Toggle": "a widget control; displays through ipywidgets",
 }
