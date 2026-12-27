@@ -20,7 +20,6 @@ from urllib.parse import parse_qs, urlsplit
 
 from ..._internal import _platform
 from ...model.theme import Theme
-from ...motion.video import Scene
 from .._live import (
     DISCONNECTS,
     VERSION_POLL_MS,
@@ -45,6 +44,7 @@ from ._entry import (
     Item,
     activated,
     entry_parts,
+    is_scene,
     items_of,
     load_object,
     load_theme,
@@ -130,7 +130,7 @@ class LiveProject:
         self._scenes = None
         found: dict[str, Control] = {}
         for name, item in view_items(self.config, self._items):
-            if not isinstance(item, Scene):
+            if isinstance(item, type) or not is_scene(item):
                 own = controls_of(item, infer=False)
                 self.view_controls[name] = own
                 found.update(own)
@@ -139,8 +139,7 @@ class LiveProject:
     @property
     def scenes_pending(self) -> bool:
         """Whether the project has scenes that :meth:`draw_scenes` has not drawn since the last :meth:`load`."""
-        return self._scenes is None and any(isinstance(item, Scene) or isinstance(item, type) and
-                                            issubclass(item, Scene) for item in self._items)
+        return self._scenes is None and any(map(is_scene, self._items))
 
     def draw_scenes(self, values: Mapping[str, Any]) -> list[View]:
         """Draw every scene, those that declare controls with *values*, and return them; :meth:`render` lists
