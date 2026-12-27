@@ -5,6 +5,7 @@ Attribute access for ``Element``: ids, references and ``set``/``get``/``has``/``
 from __future__ import annotations
 
 import dataclasses
+import sys
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any, cast, overload
 
@@ -27,6 +28,7 @@ from ...attributes.names import (
 )
 from ...attributes.reference import IRI, FuncIRI
 from ...attributes.style import Style
+from ...attributes.values import format_value
 from ...color import standard_name
 from ...color.color import Color, as_color
 from ...units.lengths import Length, Unit
@@ -34,11 +36,13 @@ from ._categories import Category
 from ._constants import (
     COLOR_ATTRIBUTES,
     COLOR_OPACITY,
+    GIVEN_ATTRIBUTES,
     HREF_ATTRIBUTES,
     NON_NEGATIVE_ATTRIBUTES,
     SWITCH_ATTRIBUTES,
     XML_NAME_RE,
 )
+from ._spelled import parameters
 
 _set_item = dict.__setitem__
 
@@ -546,17 +550,55 @@ class AttributeAccess(_Host):
         >>> r.get("fill")
         'red'
         """
-        for name, value in (attributes or {}).items():
-            if value is not None:
-                self._set(name, value)
+        if attributes:
+            self._assign(**attributes)
         self._assign(**kwargs)
         return self
 
     def _assign(self, **values: AttrValue) -> None:
-        """Set each value that is not None: ``update`` without the chaining, for constructors."""
+        """Set each value that is not None: ``update`` without the chaining, for constructors.
+
+        While a constructor that took ``attributes=`` runs, each value is checked against the entry for the
+        same attribute there, and TypeError is raised when the two disagree.
+        """
+        given = self.__dict__.get(GIVEN_ATTRIBUTES)
+        if given is not None and self._assign_given(given, values):
+            return
         for name, value in values.items():
             if value is not None:
                 self._set(name, value)
+
+    def _assign_given(self, given: tuple[Any, dict[str, str]], values: Mapping[str, AttrValue]) -> bool:
+        """Set *values* as :meth:`_assign` does while the constructor that took ``attributes=`` still runs.
+
+        *given* is that constructor's frame and the attribute names it was given. Returns False, and forgets
+        *given*, once the constructor has returned.
+
+        Raises
+        ------
+        TypeError
+            If a value changes an ``attributes=`` entry.
+        """
+        frame, names = given
+        caller = sys._getframe(2)
+        while caller is not None and caller is not frame:
+            caller = caller.f_back
+        if caller is None:
+            del self.__dict__[GIVEN_ATTRIBUTES]
+            return False
+        for name, value in values.items():
+            if value is None:
+                continue
+            key = svg_name(name)
+            entry = names.get(key)
+            before = self.attributes.get(key)
+            self._set(name, value)
+            after = self.attributes.get(key)
+            if entry is not None and after != before:
+                name = min(parameters(type(self)).names.get(key, {name}))
+                raise TypeError(f"{type(self).__name__}() got {name}={format_value(after)!r} and attributes="
+                                f"{{{entry!r}: {format_value(before)!r}}} for the same attribute; give it once")
+        return True
 
     @overload
     def get(self, name: str) -> AttrValue | None: ...

@@ -16,6 +16,7 @@ __all__ = [
     "ID_LIST_ATTRIBUTES",
     "GEOMETRY_PROPERTIES",
     "CONTAINER_SHORTCUTS",
+    "GIVEN_ATTRIBUTES",
     "INSTANCE_FIELDS",
     "JOINING",
     "KEYWORD_KINDS",
@@ -63,6 +64,8 @@ SWITCH_ATTRIBUTES: Final = {"stitchTiles": ("stitch", "noStitch")}
 XML_NAME_RE: Final = re.compile(r"^[A-Za-z_][\w.\-]*$")
 OPEN_PREFIXES: Final = ("data-", "aria-", "inkscape:", "sodipodi:")
 INSTANCE_FIELDS: Final = frozenset({"attributes", "children", "parent"})
+GIVEN_ATTRIBUTES: Final = "_given_attributes"
+"""Instance field holding the ``attributes=`` entries a constructor's own parameters have yet to be checked against."""
 MOVES: Final = frozenset({"matrix"})
 """Properties whose writes only move an element: the shape generation stays (shapes keep their own boxes)."""
 KEYWORD_KINDS: Final = (inspect.Parameter.POSITIONAL_OR_KEYWORD, inspect.Parameter.KEYWORD_ONLY)

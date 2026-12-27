@@ -5,6 +5,7 @@ The ``Element`` base class and the element registry.
 from __future__ import annotations
 
 import functools
+import sys
 from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING, Any, ClassVar, Final, Literal, TypeVar, overload
 
@@ -29,7 +30,7 @@ from ...attributes.values import format_value
 from ._access import AttributeAccess
 from ._categories import Category, ContentModel
 from ._compose import Composable
-from ._constants import GEOMETRY_PROPERTIES, INSTANCE_FIELDS, MOVES, OPEN_PREFIXES
+from ._constants import GEOMETRY_PROPERTIES, GIVEN_ATTRIBUTES, INSTANCE_FIELDS, MOVES, OPEN_PREFIXES
 from ._construct import Construction
 from ._display import Displayable
 from ._factory import _Shortcut
@@ -100,8 +101,9 @@ class Element(Construction, AttributeAccess, TreeEditing, DrawingOrder, Queryabl
         If a keyword is not a known SVG attribute.
     TypeError
         If a keyword spells the attribute of a parameter another way (``stdDeviation=`` where the class takes
-        ``std_deviation=``), two keywords set one attribute, or an ``attributes=`` entry is one a parameter
-        writes over; the message names the parameter to use.
+        ``std_deviation=``), two keywords set one attribute, an ``attributes=`` entry is one a parameter
+        writes over, or a parameter and an ``attributes=`` entry give one attribute different values; the
+        message names the parameter to use.
 
     See Also
     --------
@@ -174,29 +176,42 @@ class Element(Construction, AttributeAccess, TreeEditing, DrawingOrder, Queryabl
         if id is not None:
             self.id = id
         known = parameters(type(self))
+        given: dict[str, str] = {}
         for name, value in (attributes or {}).items():
-            parameter = None if name.startswith("{") else known.defaulted.get(svg_name(name))
+            key = name if name.startswith("{") else svg_name(name)
+            parameter = known.defaulted.get(key)
             if parameter is not None:
                 raise overwritten(type(self), name, value, parameter)
             self.set(name, value)
+            if key in known.names:
+                given[key] = name
         if "attrs" in extra:
             raise TypeError(f"{type(self).__name__}() takes attributes={{...}} for custom attributes, not attrs=")
         if "z_index" in extra:
             self.z_index = extra.pop("z_index")  # type: ignore[assignment]
         if "z" in extra and not self._z_attribute:
             raise TypeError(f"{type(self).__name__}() takes z_index= for the drawing order (z is the light position of fePointLight and feSpotLight)")
-        given: dict[str, str] = {}
+        spelled: dict[str, str] = {}
         for name, value in extra.items():
             key = svg_name(name)
             named = known.names.get(key)
             if named is not None and name not in named:
                 raise respelled(type(self), name, value, min(named))
-            if given.setdefault(key, name) != name:
-                raise repeated(type(self), given[key], name)
+            if spelled.setdefault(key, name) != name:
+                raise repeated(type(self), spelled[key], name)
             if key not in KNOWN_ATTRIBUTES and key not in UNSUPPORTED_ATTRIBUTES and not key.startswith(OPEN_PREFIXES):
                 raise UnknownKeywordError(type(self).__name__, name, type(self))
+        if given:
+            fields[GIVEN_ATTRIBUTES] = (self._outer_constructor(), given)
         self._assign(**extra)
         self.add_all(children)
+
+    def _outer_constructor(self) -> Any:
+        """The frame of the outermost ``__init__`` building this element, the one whose return ends its construction."""
+        frame, outer = sys._getframe(1), None
+        while frame is not None and frame.f_code.co_name == "__init__" and frame.f_locals.get("self") is self:
+            outer, frame = frame, frame.f_back
+        return outer
 
     def __getattr__(self, name: str) -> AttrValue:
         """Any SVG attribute by its Python name: ``el.stroke_width``, ``el.view_box``; ``el.viewBox`` reads the
