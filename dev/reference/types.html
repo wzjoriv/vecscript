@@ -858,7 +858,7 @@ the export’s loss warning, while a format of your own can still read the name 
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">vecscript</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">vs</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">vs</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">event</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"hover"</span><span class="p">)</span>
-<span class="go">Event(name='hover', svg_event='mouseover', back_event='mouseout')</span>
+<span class="go">Event(name='hover', svg_event='mouseenter', back_event='mouseleave')</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">vs</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">event</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"enter"</span><span class="p">)</span>
 <span class="go">Event(name='enter', svg_event='mouseover', back_event=None)</span>
 </pre></div>

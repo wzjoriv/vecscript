@@ -839,24 +839,26 @@ wherever it got to, when the pointer leaves. <code class="docutils literal notra
 </div>
 <figure class="snippet-result align-default">
 <div class="snippet-inline"><svg style="width: 160px; height: auto" role="img" aria-label="What the code above draws" xmlns="http://www.w3.org/2000/svg" width="120" height="60" viewBox="0 0 120 60" version="1.1">
-  <rect id="s61a559_card" x="10" y="10" width="100" height="40" rx="6" fill="teal" opacity="0.6">
-    <animate attributeName="opacity" begin="s61a559_card.mouseover" dur="0.2s" fill="freeze" values="0.6;1"/>
-    <animate attributeName="opacity" to="0.6" begin="s61a559_card.mouseout" dur="0.2s" fill="freeze"/>
-    <animateTransform attributeName="transform" values="60 30;60 30" additive="sum" begin="s61a559_card.mouseover" dur="0.3s" repeatCount="1" type="translate"/>
-    <animateTransform attributeName="transform" values="1;1.1;1" additive="sum" begin="s61a559_card.mouseover" dur="0.3s" repeatCount="1" type="scale"/>
-    <animateTransform attributeName="transform" values="-60 -30;-60 -30" additive="sum" begin="s61a559_card.mouseover" dur="0.3s" repeatCount="1" type="translate"/>
+  <rect id="sdd7290_card" x="10" y="10" width="100" height="40" rx="6" fill="teal" opacity="0.6">
+    <animate attributeName="opacity" begin="sdd7290_card.mouseenter" dur="0.2s" fill="freeze" values="0.6;1"/>
+    <animate attributeName="opacity" to="0.6" begin="sdd7290_card.mouseleave" dur="0.2s" fill="freeze"/>
+    <animateTransform attributeName="transform" values="60 30;60 30" additive="sum" begin="sdd7290_card.mouseover" dur="0.3s" repeatCount="1" type="translate"/>
+    <animateTransform attributeName="transform" values="1;1.1;1" additive="sum" begin="sdd7290_card.mouseover" dur="0.3s" repeatCount="1" type="scale"/>
+    <animateTransform attributeName="transform" values="-60 -30;-60 -30" additive="sum" begin="sdd7290_card.mouseover" dur="0.3s" repeatCount="1" type="translate"/>
   </rect>
 </svg>
 </div></figure>
-<p>In SVG the hover is <code class="docutils literal notranslate"><span class="pre">begin=&quot;card.mouseover&quot;</span></code> plus a second animation with <code class="docutils literal notranslate"><span class="pre">begin=&quot;card.mouseout&quot;</span></code> that
+<p>In SVG the hover is <code class="docutils literal notranslate"><span class="pre">begin=&quot;card.mouseenter&quot;</span></code> plus a second animation with <code class="docutils literal notranslate"><span class="pre">begin=&quot;card.mouseleave&quot;</span></code> that
 goes back to the start value; a <code class="docutils literal notranslate"><span class="pre">set</span></code>, a repeating animation or an additive one (<code class="docutils literal notranslate"><span class="pre">translate</span></code>) stops on
-mouseout instead, the additive one playing its keyframes back from the end.</p>
-<p>No script is involved: the file stays plain SVG 1.1 and plays in browsers and SVG viewers. PowerPoint
+mouseleave instead, the additive one playing its keyframes back from the end. Enter and leave ignore the
+pointer moving between the element’s children, so a hover on a group neither restarts nor plays back while
+the pointer stays over it; write <code class="docutils literal notranslate"><span class="pre">&quot;mouseover&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">&quot;mouseout&quot;</span></code> for the events that do.</p>
+<p>No script is involved: the file stays plain SVG with SMIL and plays in browsers. PowerPoint
 plays click, press and release starts as triggers on the clicked shape (and reading the deck back gives
 click starts again); it has no hover or enter trigger. Still images, PDF, video and other formats without
 events show the resting state.</p>
 <p>Events live in <code class="docutils literal notranslate"><span class="pre">vs.registry.event</span></code>. Register one of your own with the SVG 1.1 event it starts on in SVG
-and HTML, and with <code class="docutils literal notranslate"><span class="pre">back_event=</span></code> the event that plays it back (<code class="docutils literal notranslate"><span class="pre">&quot;hover&quot;</span></code> has <code class="docutils literal notranslate"><span class="pre">back_event=&quot;mouseout&quot;</span></code>). Formats map
+and HTML, and with <code class="docutils literal notranslate"><span class="pre">back_event=</span></code> the event that plays it back (<code class="docutils literal notranslate"><span class="pre">&quot;hover&quot;</span></code> has <code class="docutils literal notranslate"><span class="pre">back_event=&quot;mouseleave&quot;</span></code>). Formats map
 the events they support, and one a format can’t express (an event registered without <code class="docutils literal notranslate"><span class="pre">svg_event=</span></code>, a hover in
 PowerPoint) keeps the resting state and is listed in the export’s loss warning:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">vs</span><span class="o">.</span><span class="n">registry</span><span class="o">.</span><span class="n">event</span><span class="p">(</span><span class="s2">"longpress"</span><span class="p">,</span> <span class="n">svg_event</span><span class="o">=</span><span class="s2">"mousedown"</span><span class="p">)</span>      <span class="c1"># SVG and HTML start it on mousedown</span>
@@ -917,20 +919,20 @@ is over the trigger (<code class="docutils literal notranslate"><span class="pre
 </div>
 <figure class="snippet-result align-default">
 <div class="snippet-inline"><svg role="img" aria-label="What the code above draws" xmlns="http://www.w3.org/2000/svg" width="160" height="70" viewBox="0 0 160 70" version="1.1" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">
-  <style id="s1e9c08_vecscript-hover" type="text/css">#s1e9c08_rect1:hover { filter:url(#s1e9c08_filter1) !important }</style>
-  <style id="s1e9c08_vecscript-theme" type="text/css">.s1e9c08_role-filter-shadow { flood-color:#1f2933;flood-opacity:0.2 }
-.s1e9c08_role-lettering { fill:#1f2933 }</style>
+  <style id="s4a8789_vecscript-hover" type="text/css">#s4a8789_rect1:hover { filter:url(#s4a8789_filter1) !important }</style>
+  <style id="s4a8789_vecscript-theme" type="text/css">.s4a8789_role-filter-shadow { flood-color:#1f2933;flood-opacity:0.2 }
+.s4a8789_role-lettering { fill:#1f2933 }</style>
   <defs>
-    <filter id="s1e9c08_filter1" x="-50%" y="-50%" width="200%" height="300%" color-interpolation-filters="sRGB">
-      <feGaussianBlur id="s1e9c08_feGaussianBlur1" in="SourceAlpha" stdDeviation="1.5" result="feGaussianBlur1-out"/>
-      <feOffset id="s1e9c08_feOffset1" in="feGaussianBlur1-out" dx="0" dy="1" result="feOffset1-out"/>
-      <feColorMatrix id="s1e9c08_feColorMatrix1" in="feOffset1-out" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.6 0" result="feColorMatrix1-out"/>
-      <feFlood id="s1e9c08_feFlood1" flood-opacity="0.2" flood-color="#1f2933" class="s1e9c08_role-filter-shadow" result="feFlood1-out"/>
-      <feComposite id="s1e9c08_feComposite1" in="feFlood1-out" in2="feColorMatrix1-out" operator="in" result="feComposite1-out"/>
-      <feGaussianBlur id="s1e9c08_feGaussianBlur2" in="SourceAlpha" stdDeviation="5" result="feGaussianBlur2-out"/>
-      <feOffset id="s1e9c08_feOffset2" in="feGaussianBlur2-out" dx="0" dy="4" result="feOffset2-out"/>
-      <feFlood id="s1e9c08_feFlood2" flood-opacity="0.2" flood-color="#1f2933" class="s1e9c08_role-filter-shadow" result="feFlood2-out"/>
-      <feComposite id="s1e9c08_feComposite2" in="feFlood2-out" in2="feOffset2-out" operator="in" result="feComposite2-out"/>
+    <filter id="s4a8789_filter1" x="-50%" y="-50%" width="200%" height="300%" color-interpolation-filters="sRGB">
+      <feGaussianBlur id="s4a8789_feGaussianBlur1" in="SourceAlpha" stdDeviation="1.5" result="feGaussianBlur1-out"/>
+      <feOffset id="s4a8789_feOffset1" in="feGaussianBlur1-out" dx="0" dy="1" result="feOffset1-out"/>
+      <feColorMatrix id="s4a8789_feColorMatrix1" in="feOffset1-out" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.6 0" result="feColorMatrix1-out"/>
+      <feFlood id="s4a8789_feFlood1" flood-opacity="0.2" flood-color="#1f2933" class="s4a8789_role-filter-shadow" result="feFlood1-out"/>
+      <feComposite id="s4a8789_feComposite1" in="feFlood1-out" in2="feColorMatrix1-out" operator="in" result="feComposite1-out"/>
+      <feGaussianBlur id="s4a8789_feGaussianBlur2" in="SourceAlpha" stdDeviation="5" result="feGaussianBlur2-out"/>
+      <feOffset id="s4a8789_feOffset2" in="feGaussianBlur2-out" dx="0" dy="4" result="feOffset2-out"/>
+      <feFlood id="s4a8789_feFlood2" flood-opacity="0.2" flood-color="#1f2933" class="s4a8789_role-filter-shadow" result="feFlood2-out"/>
+      <feComposite id="s4a8789_feComposite2" in="feFlood2-out" in2="feOffset2-out" operator="in" result="feComposite2-out"/>
       <feMerge>
         <feMergeNode in="feComposite1-out"/>
         <feMergeNode in="feComposite2-out"/>
@@ -938,8 +940,8 @@ is over the trigger (<code class="docutils literal notranslate"><span class="pre
       </feMerge>
     </filter>
   </defs>
-  <rect id="s1e9c08_rect1" x="10" y="10" width="40" height="30" rx="6" fill="teal"/>
-  <text font-size="8" transform="translate(9.6367 51.7969)" opacity="0" pointer-events="none" class="s1e9c08_role-lettering" fill="#1f2933">Saves the drawing<animate attributeName="opacity" begin="s1e9c08_rect1.mouseover" dur="0.15s" fill="freeze" values="0;1"/><animate attributeName="opacity" to="0" begin="s1e9c08_rect1.mouseout" dur="0.15s" fill="freeze"/></text>
+  <rect id="s4a8789_rect1" x="10" y="10" width="40" height="30" rx="6" fill="teal"/>
+  <text font-size="8" transform="translate(9.6367 51.7969)" opacity="0" pointer-events="none" class="s4a8789_role-lettering" fill="#1f2933">Saves the drawing<animate attributeName="opacity" begin="s4a8789_rect1.mouseenter" dur="0.15s" fill="freeze" values="0;1"/><animate attributeName="opacity" to="0" begin="s4a8789_rect1.mouseleave" dur="0.15s" fill="freeze"/></text>
 </svg>
 </div></figure>
 <p>Register your own with <code class="docutils literal notranslate"><span class="pre">&#64;vs.registry.interaction</span></code>:</p>
@@ -958,20 +960,20 @@ is over the trigger (<code class="docutils literal notranslate"><span class="pre
 </div>
 <figure class="snippet-result align-default">
 <div class="snippet-inline"><svg role="img" aria-label="What the code above draws" xmlns="http://www.w3.org/2000/svg" width="160" height="70" viewBox="0 0 160 70" version="1.1" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">
-  <style id="s180696_vecscript-hover" type="text/css">#s180696_rect1:hover { filter:url(#s180696_filter1) !important } #s180696_rect2:hover { opacity:0.9 !important }</style>
-  <style id="s180696_vecscript-theme" type="text/css">.s180696_role-filter-shadow { flood-color:#1f2933;flood-opacity:0.2 }
-.s180696_role-lettering { fill:#1f2933 }</style>
+  <style id="sdaa213_vecscript-hover" type="text/css">#sdaa213_rect1:hover { filter:url(#sdaa213_filter1) !important } #sdaa213_rect2:hover { opacity:0.9 !important }</style>
+  <style id="sdaa213_vecscript-theme" type="text/css">.sdaa213_role-filter-shadow { flood-color:#1f2933;flood-opacity:0.2 }
+.sdaa213_role-lettering { fill:#1f2933 }</style>
   <defs>
-    <filter id="s180696_filter1" x="-50%" y="-50%" width="200%" height="300%" color-interpolation-filters="sRGB">
-      <feGaussianBlur id="s180696_feGaussianBlur1" in="SourceAlpha" stdDeviation="1.5" result="feGaussianBlur1-out"/>
-      <feOffset id="s180696_feOffset1" in="feGaussianBlur1-out" dx="0" dy="1" result="feOffset1-out"/>
-      <feColorMatrix id="s180696_feColorMatrix1" in="feOffset1-out" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.6 0" result="feColorMatrix1-out"/>
-      <feFlood id="s180696_feFlood1" flood-opacity="0.2" flood-color="#1f2933" class="s180696_role-filter-shadow" result="feFlood1-out"/>
-      <feComposite id="s180696_feComposite1" in="feFlood1-out" in2="feColorMatrix1-out" operator="in" result="feComposite1-out"/>
-      <feGaussianBlur id="s180696_feGaussianBlur2" in="SourceAlpha" stdDeviation="5" result="feGaussianBlur2-out"/>
-      <feOffset id="s180696_feOffset2" in="feGaussianBlur2-out" dx="0" dy="4" result="feOffset2-out"/>
-      <feFlood id="s180696_feFlood2" flood-opacity="0.2" flood-color="#1f2933" class="s180696_role-filter-shadow" result="feFlood2-out"/>
-      <feComposite id="s180696_feComposite2" in="feFlood2-out" in2="feOffset2-out" operator="in" result="feComposite2-out"/>
+    <filter id="sdaa213_filter1" x="-50%" y="-50%" width="200%" height="300%" color-interpolation-filters="sRGB">
+      <feGaussianBlur id="sdaa213_feGaussianBlur1" in="SourceAlpha" stdDeviation="1.5" result="feGaussianBlur1-out"/>
+      <feOffset id="sdaa213_feOffset1" in="feGaussianBlur1-out" dx="0" dy="1" result="feOffset1-out"/>
+      <feColorMatrix id="sdaa213_feColorMatrix1" in="feOffset1-out" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.6 0" result="feColorMatrix1-out"/>
+      <feFlood id="sdaa213_feFlood1" flood-opacity="0.2" flood-color="#1f2933" class="sdaa213_role-filter-shadow" result="feFlood1-out"/>
+      <feComposite id="sdaa213_feComposite1" in="feFlood1-out" in2="feColorMatrix1-out" operator="in" result="feComposite1-out"/>
+      <feGaussianBlur id="sdaa213_feGaussianBlur2" in="SourceAlpha" stdDeviation="5" result="feGaussianBlur2-out"/>
+      <feOffset id="sdaa213_feOffset2" in="feGaussianBlur2-out" dx="0" dy="4" result="feOffset2-out"/>
+      <feFlood id="sdaa213_feFlood2" flood-opacity="0.2" flood-color="#1f2933" class="sdaa213_role-filter-shadow" result="feFlood2-out"/>
+      <feComposite id="sdaa213_feComposite2" in="feFlood2-out" in2="feOffset2-out" operator="in" result="feComposite2-out"/>
       <feMerge>
         <feMergeNode in="feComposite1-out"/>
         <feMergeNode in="feComposite2-out"/>
@@ -979,10 +981,10 @@ is over the trigger (<code class="docutils literal notranslate"><span class="pre
       </feMerge>
     </filter>
   </defs>
-  <rect id="s180696_rect1" x="10" y="10" width="40" height="30" rx="6" fill="teal"/>
-  <text font-size="8" transform="translate(9.6367 51.7969)" opacity="0" pointer-events="none" class="s180696_role-lettering" fill="#1f2933">Saves the drawing<animate attributeName="opacity" begin="s180696_rect1.mouseover" dur="0.15s" fill="freeze" values="0;1"/><animate attributeName="opacity" to="0" begin="s180696_rect1.mouseout" dur="0.15s" fill="freeze"/></text>
-  <rect id="s180696_rect2" x="0" y="0" width="40" height="30" rx="6" fill="slateblue" transform="translate(70 10)">
-    <animateTransform attributeName="transform" from="0 0" to="0 -6" additive="sum" begin="s180696_rect2.click" dur="0.15s" fill="freeze" type="translate"/>
+  <rect id="sdaa213_rect1" x="10" y="10" width="40" height="30" rx="6" fill="teal"/>
+  <text font-size="8" transform="translate(9.6367 51.7969)" opacity="0" pointer-events="none" class="sdaa213_role-lettering" fill="#1f2933">Saves the drawing<animate attributeName="opacity" begin="sdaa213_rect1.mouseenter" dur="0.15s" fill="freeze" values="0;1"/><animate attributeName="opacity" to="0" begin="sdaa213_rect1.mouseleave" dur="0.15s" fill="freeze"/></text>
+  <rect id="sdaa213_rect2" x="0" y="0" width="40" height="30" rx="6" fill="slateblue" transform="translate(70 10)">
+    <animateTransform attributeName="transform" from="0 0" to="0 -6" additive="sum" begin="sdaa213_rect2.click" dur="0.15s" fill="freeze" type="translate"/>
   </rect>
 </svg>
 </div></figure>
@@ -1117,8 +1119,9 @@ side by side:</p>
 <p>Animations started by events play in <code class="docutils literal notranslate"><span class="pre">doc.snapshot</span></code> too once you say what the viewer did: <code class="docutils literal notranslate"><span class="pre">events=</span></code> lists
 <code class="docutils literal notranslate"><span class="pre">(where,</span> <span class="pre">event,</span> <span class="pre">seconds)</span></code>, where <em>where</em> is an element, its id or a page point. A point goes to the topmost
 element there that takes pointer events (as <code class="docutils literal notranslate"><span class="pre">pointer-events</span></code> and <code class="docutils literal notranslate"><span class="pre">visibility</span></code> allow) and moves the pointer,
-so the element it leaves gets <code class="docutils literal notranslate"><span class="pre">mouseout</span></code> and the new one <code class="docutils literal notranslate"><span class="pre">mouseover</span></code>; an element under the pointer shows its
-<code class="docutils literal notranslate"><span class="pre">interact.hover</span></code> style. Events bubble to ancestors, and a <code class="docutils literal notranslate"><span class="pre">&quot;click&quot;</span></code> also presses and releases:</p>
+so the element it leaves gets <code class="docutils literal notranslate"><span class="pre">mouseout</span></code> and the new one <code class="docutils literal notranslate"><span class="pre">mouseover</span></code>, and each element the pointer leaves or
+enters gets <code class="docutils literal notranslate"><span class="pre">mouseleave</span></code> or <code class="docutils literal notranslate"><span class="pre">mouseenter</span></code> (moving between a group’s children enters and leaves only the
+children); an element under the pointer shows its <code class="docutils literal notranslate"><span class="pre">interact.hover</span></code> style. Events bubble to ancestors, and a <code class="docutils literal notranslate"><span class="pre">&quot;click&quot;</span></code> also presses and releases:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">doc</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">Document</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">60</span><span class="p">)</span>
 <span class="n">key</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">rect</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="n">rx</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="s2">"teal"</span><span class="p">,</span> <span class="nb">id</span><span class="o">=</span><span class="s2">"key"</span><span class="p">)</span>
 <span class="n">lamp</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">circle</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="s2">"gold"</span><span class="p">,</span> <span class="n">opacity</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>

@@ -5905,24 +5905,24 @@ already has for that time.</p>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">doc</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">Document</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="mi">80</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">card</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">rect</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="n">rx</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="nb">id</span><span class="o">=</span><span class="s2">"card"</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="s2">"white"</span><span class="p">)</span><span class="o">.</span><span class="n">interact</span><span class="o">.</span><span class="n">lift</span><span class="p">()</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">str</span><span class="p">(</span><span class="n">card</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"begin"</span><span class="p">)),</span> <span class="nb">str</span><span class="p">(</span><span class="n">card</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"begin"</span><span class="p">))</span>
-<span class="go">('card.mouseover', 'card.mouseout')</span>
+<span class="go">('card.mouseenter', 'card.mouseleave')</span>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
 <div class="snippet-inline"><svg style="width: 160px; height: auto" role="img" aria-label="What the code above draws" xmlns="http://www.w3.org/2000/svg" width="80" height="50" viewBox="0 0 80 50" version="1.1">
-  <style id="s5c6570_vecscript-hover" type="text/css">#s5c6570_card:hover { filter:url(#s5c6570_filter1) !important }</style>
-  <style id="s5c6570_vecscript-theme" type="text/css">.s5c6570_role-filter-shadow { flood-color:#1f2933;flood-opacity:0.2 }</style>
+  <style id="se0064c_vecscript-hover" type="text/css">#se0064c_card:hover { filter:url(#se0064c_filter1) !important }</style>
+  <style id="se0064c_vecscript-theme" type="text/css">.se0064c_role-filter-shadow { flood-color:#1f2933;flood-opacity:0.2 }</style>
   <defs>
-    <filter id="s5c6570_filter1" x="-50%" y="-50%" width="200%" height="300%" color-interpolation-filters="sRGB">
-      <feGaussianBlur id="s5c6570_feGaussianBlur1" in="SourceAlpha" stdDeviation="1.5" result="feGaussianBlur1-out"/>
-      <feOffset id="s5c6570_feOffset1" in="feGaussianBlur1-out" dx="0" dy="1" result="feOffset1-out"/>
-      <feColorMatrix id="s5c6570_feColorMatrix1" in="feOffset1-out" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.6 0" result="feColorMatrix1-out"/>
-      <feFlood id="s5c6570_feFlood1" flood-opacity="0.2" flood-color="#1f2933" class="s5c6570_role-filter-shadow" result="feFlood1-out"/>
-      <feComposite id="s5c6570_feComposite1" in="feFlood1-out" in2="feColorMatrix1-out" operator="in" result="feComposite1-out"/>
-      <feGaussianBlur id="s5c6570_feGaussianBlur2" in="SourceAlpha" stdDeviation="5" result="feGaussianBlur2-out"/>
-      <feOffset id="s5c6570_feOffset2" in="feGaussianBlur2-out" dx="0" dy="4" result="feOffset2-out"/>
-      <feFlood id="s5c6570_feFlood2" flood-opacity="0.2" flood-color="#1f2933" class="s5c6570_role-filter-shadow" result="feFlood2-out"/>
-      <feComposite id="s5c6570_feComposite2" in="feFlood2-out" in2="feOffset2-out" operator="in" result="feComposite2-out"/>
+    <filter id="se0064c_filter1" x="-50%" y="-50%" width="200%" height="300%" color-interpolation-filters="sRGB">
+      <feGaussianBlur id="se0064c_feGaussianBlur1" in="SourceAlpha" stdDeviation="1.5" result="feGaussianBlur1-out"/>
+      <feOffset id="se0064c_feOffset1" in="feGaussianBlur1-out" dx="0" dy="1" result="feOffset1-out"/>
+      <feColorMatrix id="se0064c_feColorMatrix1" in="feOffset1-out" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.6 0" result="feColorMatrix1-out"/>
+      <feFlood id="se0064c_feFlood1" flood-opacity="0.2" flood-color="#1f2933" class="se0064c_role-filter-shadow" result="feFlood1-out"/>
+      <feComposite id="se0064c_feComposite1" in="feFlood1-out" in2="feColorMatrix1-out" operator="in" result="feComposite1-out"/>
+      <feGaussianBlur id="se0064c_feGaussianBlur2" in="SourceAlpha" stdDeviation="5" result="feGaussianBlur2-out"/>
+      <feOffset id="se0064c_feOffset2" in="feGaussianBlur2-out" dx="0" dy="4" result="feOffset2-out"/>
+      <feFlood id="se0064c_feFlood2" flood-opacity="0.2" flood-color="#1f2933" class="se0064c_role-filter-shadow" result="feFlood2-out"/>
+      <feComposite id="se0064c_feComposite2" in="feFlood2-out" in2="feOffset2-out" operator="in" result="feComposite2-out"/>
       <feMerge>
         <feMergeNode in="feComposite1-out"/>
         <feMergeNode in="feComposite2-out"/>
@@ -5930,9 +5930,9 @@ already has for that time.</p>
       </feMerge>
     </filter>
   </defs>
-  <rect id="s5c6570_card" x="10" y="10" width="60" height="30" rx="6" fill="white">
-    <animateTransform attributeName="transform" additive="sum" calcMode="spline" keyTimes="0;0.0000416649;1" keySplines="0 0 0.58 1;0 0 1 1" begin="s5c6570_card.mouseover" dur="3600.15s" fill="remove" type="translate" end="s5c6570_card.mouseout" values="0 0;0 -3;0 -3"/>
-    <animateTransform attributeName="transform" additive="sum" calcMode="spline" keyTimes="0;1" keySplines="0.42 0 1 1" begin="s5c6570_card.mouseout" dur="0.15s" fill="remove" type="translate" end="s5c6570_card.mouseover" values="0 -3;0 0"/>
+  <rect id="se0064c_card" x="10" y="10" width="60" height="30" rx="6" fill="white">
+    <animateTransform attributeName="transform" additive="sum" calcMode="spline" keyTimes="0;0.0000416649;1" keySplines="0 0 0.58 1;0 0 1 1" begin="se0064c_card.mouseenter" dur="3600.15s" fill="remove" type="translate" end="se0064c_card.mouseleave" values="0 0;0 -3;0 -3"/>
+    <animateTransform attributeName="transform" additive="sum" calcMode="spline" keyTimes="0;1" keySplines="0.42 0 1 1" begin="se0064c_card.mouseleave" dur="0.15s" fill="remove" type="translate" end="se0064c_card.mouseenter" values="0 -3;0 0"/>
   </rect>
 </svg>
 </div></figure>
@@ -5976,14 +5976,14 @@ already has for that time.</p>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">tip</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="s2">"Saves the file"</span><span class="p">,</span> <span class="n">x</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="mi">55</span><span class="p">,</span> <span class="n">font_size</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">_</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">rect</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="nb">id</span><span class="o">=</span><span class="s2">"save"</span><span class="p">)</span><span class="o">.</span><span class="n">interact</span><span class="o">.</span><span class="n">reveal</span><span class="p">(</span><span class="n">tip</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">tip</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"opacity"</span><span class="p">),</span> <span class="n">tip</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pointer-events"</span><span class="p">),</span> <span class="nb">str</span><span class="p">(</span><span class="n">tip</span><span class="o">.</span><span class="n">children</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"begin"</span><span class="p">))</span>
-<span class="go">(0, 'none', 'save.mouseover')</span>
+<span class="go">(0, 'none', 'save.mouseenter')</span>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
 <div class="snippet-inline"><svg style="width: 160px; height: auto" role="img" aria-label="What the code above draws" xmlns="http://www.w3.org/2000/svg" width="120" height="60" viewBox="0 0 120 60" version="1.1" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">
-  <style id="s2afed0_vecscript-theme" type="text/css">.s2afed0_role-lettering { fill:#1f2933 }</style>
-  <text x="10" y="55" font-size="10" opacity="0" pointer-events="none" class="s2afed0_role-lettering" fill="#1f2933">Saves the file<animate attributeName="opacity" begin="s2afed0_save.mouseover" dur="0.15s" fill="freeze" values="0;1"/><animate attributeName="opacity" to="0" begin="s2afed0_save.mouseout" dur="0.15s" fill="freeze"/></text>
-  <rect id="s2afed0_save" x="10" y="10" width="40" height="20"/>
+  <style id="s4ab5c5_vecscript-theme" type="text/css">.s4ab5c5_role-lettering { fill:#1f2933 }</style>
+  <text x="10" y="55" font-size="10" opacity="0" pointer-events="none" class="s4ab5c5_role-lettering" fill="#1f2933">Saves the file<animate attributeName="opacity" begin="s4ab5c5_save.mouseenter" dur="0.15s" fill="freeze" values="0;1"/><animate attributeName="opacity" to="0" begin="s4ab5c5_save.mouseleave" dur="0.15s" fill="freeze"/></text>
+  <rect id="s4ab5c5_save" x="10" y="10" width="40" height="20"/>
 </svg>
 </div></figure>
 </dd></dl>
@@ -6121,9 +6121,9 @@ the start and pages play.</p></li>
 </div>
 <figure class="snippet-result align-default">
 <div class="snippet-inline"><svg style="width: 160px; height: auto" role="img" aria-label="What the code above draws" xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80" version="1.1">
-  <rect id="sc7addd_card" x="20" y="20" width="40" height="40">
-    <animateTransform attributeName="transform" additive="sum" calcMode="spline" keyTimes="0;0.0000416649;1" keySplines="0 0 0.58 1;0 0 1 1" begin="sc7addd_card.mouseover" dur="3600.15s" fill="remove" type="rotate" end="sc7addd_card.mouseout" values="0 40 40;-6 40 40;-6 40 40"/>
-    <animateTransform attributeName="transform" additive="sum" calcMode="spline" keyTimes="0;1" keySplines="0.42 0 1 1" begin="sc7addd_card.mouseout" dur="0.15s" fill="remove" type="rotate" end="sc7addd_card.mouseover" values="-6 40 40;0 40 40"/>
+  <rect id="sd7ca92_card" x="20" y="20" width="40" height="40">
+    <animateTransform attributeName="transform" additive="sum" calcMode="spline" keyTimes="0;0.0000416649;1" keySplines="0 0 0.58 1;0 0 1 1" begin="sd7ca92_card.mouseenter" dur="3600.15s" fill="remove" type="rotate" end="sd7ca92_card.mouseleave" values="0 40 40;-6 40 40;-6 40 40"/>
+    <animateTransform attributeName="transform" additive="sum" calcMode="spline" keyTimes="0;1" keySplines="0.42 0 1 1" begin="sd7ca92_card.mouseleave" dur="0.15s" fill="remove" type="rotate" end="sd7ca92_card.mouseenter" values="-6 40 40;0 40 40"/>
   </rect>
 </svg>
 </div></figure>
@@ -6175,19 +6175,19 @@ the start and pages play.</p></li>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">vecscript</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">vs</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">doc</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">Document</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="mi">80</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">80</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">tile</span> <span class="o">=</span> <span class="n">doc</span><span class="o">.</span><span class="n">rect</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="nb">id</span><span class="o">=</span><span class="s2">"tile"</span><span class="p">)</span><span class="o">.</span><span class="n">interact</span><span class="o">.</span><span class="n">zoom</span><span class="p">(</span><span class="n">factor</span><span class="o">=</span><span class="mf">1.2</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">node</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"type"</span><span class="p">)</span> <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">tile</span><span class="o">.</span><span class="n">children</span> <span class="k">if</span> <span class="s2">"mouseover"</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"begin"</span><span class="p">))]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">[</span><span class="n">node</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"type"</span><span class="p">)</span> <span class="k">for</span> <span class="n">node</span> <span class="ow">in</span> <span class="n">tile</span><span class="o">.</span><span class="n">children</span> <span class="k">if</span> <span class="s2">"mouseenter"</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">node</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"begin"</span><span class="p">))]</span>
 <span class="go">['translate', 'scale', 'translate']</span>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
 <div class="snippet-inline"><svg style="width: 160px; height: auto" role="img" aria-label="What the code above draws" xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80" version="1.1">
-  <rect id="s7d3608_tile" x="20" y="20" width="40" height="40">
-    <animateTransform attributeName="transform" values="40 40;40 40;40 40" additive="sum" begin="s7d3608_tile.mouseover" dur="3600.15s" fill="remove" type="translate" end="s7d3608_tile.mouseout" keyTimes="0;0.0000416649;1"/>
-    <animateTransform attributeName="transform" values="40 40;40 40" additive="sum" begin="s7d3608_tile.mouseout" dur="0.15s" fill="remove" type="translate" end="s7d3608_tile.mouseover"/>
-    <animateTransform attributeName="transform" values="1;1.2;1.2" additive="sum" calcMode="spline" keyTimes="0;0.0000416649;1" keySplines="0 0 0.58 1;0 0 1 1" begin="s7d3608_tile.mouseover" dur="3600.15s" fill="remove" type="scale" end="s7d3608_tile.mouseout"/>
-    <animateTransform attributeName="transform" values="1.2;1" additive="sum" calcMode="spline" keyTimes="0;1" keySplines="0.42 0 1 1" begin="s7d3608_tile.mouseout" dur="0.15s" fill="remove" type="scale" end="s7d3608_tile.mouseover"/>
-    <animateTransform attributeName="transform" values="-40 -40;-40 -40;-40 -40" additive="sum" begin="s7d3608_tile.mouseover" dur="3600.15s" fill="remove" type="translate" end="s7d3608_tile.mouseout" keyTimes="0;0.0000416649;1"/>
-    <animateTransform attributeName="transform" values="-40 -40;-40 -40" additive="sum" begin="s7d3608_tile.mouseout" dur="0.15s" fill="remove" type="translate" end="s7d3608_tile.mouseover"/>
+  <rect id="s0d5eb5_tile" x="20" y="20" width="40" height="40">
+    <animateTransform attributeName="transform" values="40 40;40 40;40 40" additive="sum" begin="s0d5eb5_tile.mouseenter" dur="3600.15s" fill="remove" type="translate" end="s0d5eb5_tile.mouseleave" keyTimes="0;0.0000416649;1"/>
+    <animateTransform attributeName="transform" values="40 40;40 40" additive="sum" begin="s0d5eb5_tile.mouseleave" dur="0.15s" fill="remove" type="translate" end="s0d5eb5_tile.mouseenter"/>
+    <animateTransform attributeName="transform" values="1;1.2;1.2" additive="sum" calcMode="spline" keyTimes="0;0.0000416649;1" keySplines="0 0 0.58 1;0 0 1 1" begin="s0d5eb5_tile.mouseenter" dur="3600.15s" fill="remove" type="scale" end="s0d5eb5_tile.mouseleave"/>
+    <animateTransform attributeName="transform" values="1.2;1" additive="sum" calcMode="spline" keyTimes="0;1" keySplines="0.42 0 1 1" begin="s0d5eb5_tile.mouseleave" dur="0.15s" fill="remove" type="scale" end="s0d5eb5_tile.mouseenter"/>
+    <animateTransform attributeName="transform" values="-40 -40;-40 -40;-40 -40" additive="sum" begin="s0d5eb5_tile.mouseenter" dur="3600.15s" fill="remove" type="translate" end="s0d5eb5_tile.mouseleave" keyTimes="0;0.0000416649;1"/>
+    <animateTransform attributeName="transform" values="-40 -40;-40 -40" additive="sum" begin="s0d5eb5_tile.mouseleave" dur="0.15s" fill="remove" type="translate" end="s0d5eb5_tile.mouseenter"/>
   </rect>
 </svg>
 </div></figure>

@@ -771,7 +771,7 @@
 <span class="sd">    &gt;&gt;&gt; tip = doc.text("Saves the file", x=10, y=55, font_size=10)</span>
 <span class="sd">    &gt;&gt;&gt; _ = doc.rect(10, 10, 40, 20, id="save").interact.reveal(tip)</span>
 <span class="sd">    &gt;&gt;&gt; tip.get("opacity"), tip.get("pointer-events"), str(tip.children[-2].get("begin"))</span>
-<span class="sd">    (0, 'none', 'save.mouseover')</span>
+<span class="sd">    (0, 'none', 'save.mouseenter')</span>
 <span class="sd">    """</span>
     <span class="n">resting</span> <span class="o">=</span> <span class="n">target</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"opacity"</span><span class="p">)</span>
     <span class="n">shown</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="k">if</span> <span class="n">resting</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_unit_fraction</span><span class="p">(</span><span class="n">resting</span><span class="p">)</span> <span class="ow">or</span> <span class="mf">1.0</span>
@@ -811,7 +811,7 @@
 <span class="sd">    &gt;&gt;&gt; doc = vs.Document(width=80, height=50)</span>
 <span class="sd">    &gt;&gt;&gt; card = doc.rect(10, 10, 60, 30, rx=6, id="card", fill="white").interact.lift()</span>
 <span class="sd">    &gt;&gt;&gt; str(card.children[0].get("begin")), str(card.children[1].get("begin"))</span>
-<span class="sd">    ('card.mouseover', 'card.mouseout')</span>
+<span class="sd">    ('card.mouseenter', 'card.mouseleave')</span>
 <span class="sd">    """</span>
     <span class="n">_add_hover_style</span><span class="p">(</span><span class="n">element</span><span class="p">,</span> <span class="nb">filter</span><span class="o">=</span><span class="n">_FILTERS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"elevation"</span><span class="p">)(</span><span class="n">level</span><span class="p">))</span>
     <span class="n">element</span><span class="o">.</span><span class="n">animate</span><span class="o">.</span><span class="n">on</span><span class="p">(</span><span class="s2">"hover"</span><span class="p">)</span><span class="o">.</span><span class="n">translate</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="n">height</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="n">duration</span><span class="p">,</span> <span class="n">ease</span><span class="o">=</span><span class="s2">"ease-out"</span><span class="p">)</span></div>
@@ -838,7 +838,7 @@
 <span class="sd">    &gt;&gt;&gt; import vecscript as vs</span>
 <span class="sd">    &gt;&gt;&gt; doc = vs.Document(width=80, height=80)</span>
 <span class="sd">    &gt;&gt;&gt; tile = doc.rect(20, 20, 40, 40, id="tile").interact.zoom(factor=1.2)</span>
-<span class="sd">    &gt;&gt;&gt; [node.get("type") for node in tile.children if "mouseover" in str(node.get("begin"))]</span>
+<span class="sd">    &gt;&gt;&gt; [node.get("type") for node in tile.children if "mouseenter" in str(node.get("begin"))]</span>
 <span class="sd">    ['translate', 'scale', 'translate']</span>
 <span class="sd">    """</span>
     <span class="n">element</span><span class="o">.</span><span class="n">animate</span><span class="o">.</span><span class="n">on</span><span class="p">(</span><span class="s2">"hover"</span><span class="p">)</span><span class="o">.</span><span class="n">scale</span><span class="p">(</span><span class="n">factor</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="n">duration</span><span class="p">,</span> <span class="n">ease</span><span class="o">=</span><span class="s2">"ease-out"</span><span class="p">)</span></div>
