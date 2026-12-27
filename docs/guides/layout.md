@@ -4,7 +4,7 @@ Stacks and grids place their children by size, so cards, panels, toolbars and ke
 when the content or a parameter changes. `vs.VStack` lays children out top to bottom, `vs.HStack` left
 to right, `vs.Grid` in rows and columns, `vs.Overlay` on top of each other and `vs.Cascade` in a pile;
 `vs.TextBlock` wraps text to a width and `vs.Callout` draws a speech bubble around its content. Each
-is an `vs.Layout`, a `<g>`: it moves its children with transforms (and resizes the ones it stretches), so
+is a `vs.Layout`, a `<g>`: it moves its children with transforms (and resizes the ones it stretches), so
 the output is plain SVG that every exporter keeps.
 
 ```python
@@ -63,10 +63,14 @@ pushes its last buttons to the right edge. Spacers share the space by their `gro
 ```python
 import vecscript as vs
 
-button = lambda label: vs.HStack(vs.text(label, font_size=12), padding=(4, 10), fill="box")
-bar = vs.HStack(button("Back"), vs.Spacer(), button("Save"), button("Share"),
-                 width=300, gap=6, align="center")
-print([round(child.bbox.x) for child in bar if not isinstance(child, vs.Spacer)])
+def button(label):
+    return vs.HStack(vs.text(label, font_size=12), padding=(4, 10), fill="box")
+
+
+back = button("Back")
+share = button("Share")
+bar = vs.HStack(back, vs.Spacer(), button("Save"), share, width=300, gap=6, align="center")
+print(round(back.bbox.x), round(share.bbox.right))
 bar
 ```
 
@@ -107,10 +111,15 @@ makes a keypad's keys equal.
 ```python
 import vecscript as vs
 
-keys = [vs.VStack(vs.text(k, font_size=16), padding=10, align="center", fill="box")
-        for k in "789456123"]
-zero = vs.VStack(vs.text("0", font_size=16), padding=10, align="center", fill="box")
-pad = vs.Grid(*keys, zero, columns=3, gap=(6, 6))
+def key(label):
+    return vs.VStack(vs.text(label, font_size=16), padding=10, align="center", fill="box")
+
+
+pad = vs.Grid(columns=3, gap=(6, 6))
+for digit in "789456123":
+    pad += key(digit)
+zero = key("0")
+pad += zero
 pad.span(zero, columns=3)
 print(pad.bbox)
 pad
@@ -130,8 +139,12 @@ may be fractions of a cell, for layouts in key units: a `columns=2.25` key is as
 ```python
 import vecscript as vs
 
-key = lambda label: vs.VStack(vs.text(label, font_size=10), padding=4, align="center", fill="box")
-tab, q, w, caps, a, enter = (key(label) for label in ("Tab", "Q", "W", "Caps", "A", "Enter"))
+def key(label):
+    return vs.VStack(vs.text(label, font_size=10), padding=4, align="center", fill="box")
+
+
+tab, q, w = key("Tab"), key("Q"), key("W")
+caps, a, enter = key("Caps"), key("A"), key("Enter")
 board = vs.Grid(tab, q, w, caps, a, enter, columns=[24] * 4, rows=[24, 24], gap=2)
 board.span(tab, columns=1.5)
 board.span(caps, columns=1.75, row=1)
@@ -323,22 +336,23 @@ def price(dollars, cents):
 
 
 def barcode(seed):
-    return vs.HStack(*(vs.rect(0, 0, 1 + (seed * 7 + i * 5) % 3, 16, fill=INK) for i in range(22)), gap=1.2)
+    bars = vs.HStack(gap=1.2)
+    for i in range(22):
+        width = 1 + (seed * 7 + i * 5) % 3            # 1, 2 or 3 wide, in a pattern set by the seed
+        bars += vs.rect(0, 0, width, 16, fill=INK)
+    return bars
 
 
 def tag(name, dollars, cents, unit, ribbon, paper, color, seed):
-    body = vs.VStack(
-        vs.VStack(vs.circle(0, 0, 4, fill="white", stroke="#78716c", stroke_width=1),        # the hole punch
-                   vs.TextBlock(name.upper(), max_lines=2, align="center", font_size=12, font_weight="700",
-                                 letter_spacing=0.6, text_fill=INK),
-                   gap=16, align="center", width=140),
-        price(dollars, cents),
-        vs.text(unit, font_size=11, fill="#57534e"),
-        barcode(seed),
-        gap=6, align="center",
-    )
-    label = vs.Overlay(vs.text(ribbon, font_size=10, font_weight="800", letter_spacing=1.5, fill="white"),
-                        padding=(3, 8), fill=color, corner_radius=3)
+    hole = vs.circle(0, 0, 4, fill="white", stroke="#78716c", stroke_width=1)
+    title = vs.TextBlock(name.upper(), max_lines=2, align="center", font_size=12, font_weight="700",
+                         letter_spacing=0.6, text_fill=INK)
+    header = vs.VStack(hole, title, gap=16, align="center", width=140)
+    per_unit = vs.text(unit, font_size=11, fill="#57534e")
+    body = vs.VStack(header, price(dollars, cents), per_unit, barcode(seed), gap=6, align="center")
+
+    words = vs.text(ribbon, font_size=10, font_weight="800", letter_spacing=1.5, fill="white")
+    label = vs.Overlay(words, padding=(3, 8), fill=color, corner_radius=3)
     card = vs.Overlay(body, label, padding=(12, 18, 14, 18), width=176, fill=paper, stroke=INK, stroke_width=2,
                        corner_radius=8, shadow="raised")
     card.pin(label, "top_left", offset=(8, 8))
@@ -370,8 +384,9 @@ import vecscript as vs
 suits = ["#dc2626", "#1c1917", "#dc2626", "#1c1917"]
 cards = [vs.rect(0, 0, 50, 70, rx=5, fill="white", stroke=suit, stroke_width=2) for suit in suits]
 hand = vs.Cascade(*cards, offset=(18, 2), rotate=(-6, 6), seed=7, padding=10, fill="#166534", corner_radius=8)
-parcels = vs.Cascade(*(vs.rect(0, 0, 60 - 8 * i, 30, rx=2, fill="#d6a46b", stroke="#7c4a1e")
-                        for i in range(4)), offset=(0, -26), rotate=(-4, 4), seed=2)
+parcels = vs.Cascade(offset=(0, -26), rotate=(-4, 4), seed=2)
+for width in (60, 52, 44, 36):                 # each parcel a little smaller
+    parcels += vs.rect(0, 0, width, 30, rx=2, fill="#d6a46b", stroke="#7c4a1e")
 doc = vs.Document(theme="default")
 doc += vs.HStack(hand, parcels, gap=24, padding=12, align="end")
 doc
@@ -502,7 +517,9 @@ places the children at once, for code that reads a child's `matrix` directly.
 ```python
 import vecscript as vs
 
-grid = vs.Grid(*(vs.rect(0, 0, 10, 10) for _ in range(200)), columns=20, gap=2)
+grid = vs.Grid(columns=20, gap=2)
+for _ in range(200):
+    grid += vs.rect(0, 0, 10, 10)
 with vs.ops.settled(grid):
     corners = [(key.bbox.x, key.bbox.y) for key in grid]
 print(corners[21])
@@ -551,7 +568,8 @@ def glowing_key(label: str, sizing: vs.types.SizingMode = "visual") -> vs.VStack
     legend.filter = vs.filters.glow(radius=3)
     return vs.VStack(legend, padding=6, align="center", fill="box", sizing=sizing)
 
-grown, kept = glowing_key("A"), glowing_key("A", sizing="geometry")
+grown = glowing_key("A")
+kept = glowing_key("A", sizing="geometry")
 print(round(grown.bbox.height, 1))                           # grown by the glow
 print(round(kept.bbox.height, 1))                            # the text and padding only
 
@@ -560,7 +578,8 @@ def cap(**size):
     face.filter = vs.filters.glow(radius=3)
     return vs.VStack(face, sizing="geometry", **size)
 
-loose, even = vs.HStack(cap(), cap(), gap=2), vs.HStack(cap(width=20), cap(width=20), gap=2)
+loose = vs.HStack(cap(), cap(), gap=2)
+even = vs.HStack(cap(width=20), cap(width=20), gap=2)
 print(loose.bbox.width)                                      # room for both glows
 print(even.bbox.width)                                       # the glows paint over the gap
 vs.show(grown, kept, loose, even)
@@ -596,7 +615,8 @@ and path tools ({doc}`units`).
 import vecscript as vs
 
 doc = vs.Document(size="a6-landscape")
-panel = doc.add(vs.VStack(doc.rect(0, 0, 40, 10), doc.rect(0, 0, 40, 10), gap=vs.mm(3), padding="5mm"))
+bars = vs.VStack(vs.rect(0, 0, 40, 10), vs.rect(0, 0, 40, 10), gap=vs.mm(3), padding="5mm")
+panel = doc.add(bars)
 print(panel.bbox)
 doc
 ```
@@ -611,7 +631,9 @@ leaves the drawing order alone. It works for stacks and grids.
 ```python
 import vecscript as vs
 
-a, b, c = (vs.rect(0, 0, 20, 20, fill=color) for color in ("tomato", "gold", "teal"))
+a = vs.rect(0, 0, 20, 20, fill="tomato")
+b = vs.rect(0, 0, 20, 20, fill="gold")
+c = vs.rect(0, 0, 20, 20, fill="teal")
 row = vs.HStack(a, b, c, gap=4)
 a.to_front()                 # a now paints over b and c, still first in the row
 row.reorder(c, 0)            # c goes first in the row, still painted between b and a
@@ -674,9 +696,9 @@ nothing of it is saved unless you add it to the document yourself.
 import vecscript as vs
 
 doc = vs.Document()
-card = doc.add(vs.VStack(vs.text("Inbox", font_size=14),
-                          vs.HStack(vs.rect(0, 0, 30, 20), vs.rect(0, 0, 40, 20), gap=8),
-                          gap=6, padding=12, fill="white", stroke="#d4d4d8"))
+buttons = vs.HStack(vs.rect(0, 0, 30, 20), vs.rect(0, 0, 40, 20), gap=8)
+title = vs.text("Inbox", font_size=14)
+card = doc.add(vs.VStack(title, buttons, gap=6, padding=12, fill="white", stroke="#d4d4d8"))
 view = doc.add(card.debug())      # look
 view.remove()                     # and hide again before saving
 quiet = card.debug(labels=False)  # areas only, no text
@@ -705,11 +727,14 @@ class Staircase(vs.Layout):
         for child in children:
             box = self.box_of(child)
             self.put(child, x=x, y=y)
-            x, y = x + box.width, y + box.height
+            x += box.width               # the next step starts at this one's far corner
+            y += box.height
         return x, y
 
 
-steps = Staircase(*(vs.rect(0, 0, 20, 10, fill="teal") for _ in range(4)), padding=4, fill="surface")
+steps = Staircase(padding=4, fill="surface")
+for _ in range(4):
+    steps += vs.rect(0, 0, 20, 10, fill="teal")
 print(steps.bbox)
 steps
 ```
@@ -725,7 +750,7 @@ plain groups. PDF, PowerPoint, PNG and every other [format](export.md) draw the 
 
 | Message | Fix |
 | --- | --- |
-| `ValueError: unknown align 'middle'; choose one of start, center, end, stretch, baseline` | use one of the names listed; each option's message lists its own |
+| `ValueError: VStack takes align='start' (or 'left'), 'center', 'end' (or 'right'), 'stretch', 'baseline', not 'topp'` | use one of the names listed; each option's message lists its own |
 | `ValueError: align='baseline' lines up the text of a row: use it on an HStack` | baseline alignment is for rows |
 | `ValueError: padding is one length, (vertical, horizontal) or (top, right, bottom, left), not 3 values` | give one, two or four lengths |
 | `TypeError: Grid.__init__() missing 1 required keyword-only argument: 'columns'` | a grid needs `columns=` |
