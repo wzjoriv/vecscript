@@ -74,11 +74,16 @@ def test_std_deviation_in_svg_spelling_is_not_lost() -> None:
 
 
 def test_attributes_a_parameter_writes_over_raise() -> None:
-    with pytest.raises(TypeError, match=r"attributes=\{'stdDeviation': 3\}, which the std_deviation parameter"):
-        vs.elements.FeGaussianBlur(attributes={"stdDeviation": 3})
-    with pytest.raises(TypeError, match=r"use num_octaves=3$"):
-        vs.elements.FeTurbulence(attributes={"numOctaves": 3})
+    with pytest.raises(TypeError, match=r"attributes=\{'type': 'linear'\}, which the type parameter"):
+        vs.elements.FeFuncR(attributes={"type": "linear"})
+    with pytest.raises(TypeError, match=r"use stitch_tiles='stitch'$"):
+        vs.elements.FeTurbulence(attributes={"stitchTiles": "stitch"})
     assert vs.Symbol(attributes={"viewBox": "0 0 4 2"}).view_box == vs.ViewBox(0, 0, 4, 2)
+
+
+def test_attributes_of_an_unset_parameter_are_kept() -> None:
+    assert str(vs.elements.FeGaussianBlur(attributes={"stdDeviation": 3})) == '<feGaussianBlur stdDeviation="3"/>'
+    assert str(vs.elements.FeTurbulence(attributes={"numOctaves": 3})) == '<feTurbulence numOctaves="3"/>'
 
 
 def test_two_spellings_of_one_attribute_raise() -> None:

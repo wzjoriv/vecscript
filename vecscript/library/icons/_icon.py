@@ -11,9 +11,9 @@ from typing import TYPE_CHECKING, Any, cast, overload
 
 from ..._internal._constants import DEFINITION_KEY
 from ..._internal._generation import generation, set_generation
-from ..._internal._numbers import is_real
 from ..._internal._parts import Parts, adopt, part_map
 from ...model.elements import Element, Group, Symbol, Use
+from ...model.units.lengths import Length
 from ._constants import BOARD, GRID, LINK, NAME, PART, SIDE, STYLE, SYMBOL_PREFIX, VARIANT_SUFFIX
 from ._registry import ICONS, IconDrawing
 
@@ -214,7 +214,7 @@ def icon(name: str, size: LengthLike = GRID, *, filled: bool = False, **properti
         The icon's full name (``"weather.rain"``) or the last part of it when it finds one icon (``"rain"``).
         ``vs.icons.list()`` names them all.
     size : length, optional
-        Width and height: user units or a length (``vs.mm(6)``). Defaults to 24, one user unit per grid unit.
+        Width and height: user units or a length (``"6mm"``, ``vs.mm(6)``). Defaults to 24, one user unit per grid unit.
     filled : bool, optional
         Draw the solid variant: the main shapes filled instead of outlined. An icon without one draws its
         outline. Defaults to False.
@@ -255,8 +255,12 @@ def icon(name: str, size: LengthLike = GRID, *, filled: bool = False, **properti
     >>> vs.icon("heart", filled=True)["heart"].get("fill")
     'currentColor'
     """
-    number = size if is_real(size) else getattr(size, "value", None)
-    if not is_real(number) or number <= 0:  # type: ignore[operator]
+    try:
+        side = Length.from_string(size)
+        positive = side.value > 0
+    except (TypeError, ValueError):
+        positive = False
+    if not positive:
         raise ValueError(f"an icon's size is a positive length, got {size!r}")
     full = ICONS.resolve(name) or name
     draw = ICONS.get(full)
@@ -266,7 +270,7 @@ def icon(name: str, size: LengthLike = GRID, *, filled: bool = False, **properti
         style["stroke"] = STYLE["stroke"]
     holder = Icon(**style)
     cast("dict[str, Any]", holder.__dict__)[NAME] = full
-    cast("dict[str, Any]", holder.__dict__)[SIDE] = float(size) if is_real(size) else size.to_user_units()  # type: ignore[union-attr, arg-type]
+    cast("dict[str, Any]", holder.__dict__)[SIDE] = side.to_user_units()
     solid = filled and _takes_filled(draw)
     link = _symbol(full, draw, solid).clone(linked=True)
     if size != GRID:

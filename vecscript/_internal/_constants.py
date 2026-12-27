@@ -10,6 +10,7 @@ from types import MappingProxyType
 from typing import Final
 
 __all__ = [
+    "CSS_FILTER_FUNCTIONS",
     "ACCENT",
     "BUILD_EPOCH",
     "SCRUB_AXIS",
@@ -961,7 +962,7 @@ SUGGESTION_DEPTH_SHARE: Final = 0.8
 """The share of its likeness a dotted name keeps for each level of depth it differs by (``labl`` and ``map.label``)."""
 MEMBER_HINTS: Final = {"text": "text_content"}
 """Names people reach for, mapped to the member that does the job; the unknown-attribute message names it."""
-METHOD_HINTS: Final = {"move_to": "place", "move": "place", "set_position": "place", "move_by": "translate"}
+METHOD_HINTS: Final = {"move_to": "place", "move": "translate", "set_position": "place", "move_by": "translate"}
 """Method names people reach for on elements, mapped to the method that does it; the unknown-attribute message names it."""
 LIST_ALL_NAMES: Final = 12
 """A registry with at most this many names lists them all in its unknown-name message; a larger one lists this
@@ -1263,3 +1264,7 @@ BOX_BLUR_SIGMA: Final = 4.0
 GAUSSIAN_REACH: Final = 3
 BUILD_EPOCH: Final = datetime(1980, 1, 1, tzinfo=timezone.utc)
 """The time stamped on reproducible files when ``SOURCE_DATE_EPOCH`` is not set: the earliest a zip entry can hold."""
+
+CSS_FILTER_FUNCTIONS: Final = frozenset({"blur", "brightness", "contrast", "drop-shadow", "grayscale", "hue-rotate",
+                                         "invert", "opacity", "saturate", "sepia"})
+"""The functions a CSS ``filter`` value may call, besides ``url()``."""

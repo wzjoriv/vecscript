@@ -288,3 +288,10 @@ def test_layouts_measure_an_icon_by_its_square() -> None:
     row = vs.HStack(vs.Overlay(walk, padding=4), vs.Overlay(water, padding=4), gap=2)
     assert [child.bbox.width for child in row] == [30, 30]
     assert vs.icon("rain", size=vs.mm(6)).layout_bbox.width == pytest.approx(vs.mm(6).to_user_units())
+
+
+def test_size_takes_length_text() -> None:
+    assert vs.icon("sun", "6mm").bbox == vs.icon("sun", vs.mm(6)).bbox
+    for wrong in ("big", "0mm", "-2px", None):
+        with pytest.raises(ValueError, match="an icon's size is a positive length"):
+            vs.icon("sun", wrong)  # type: ignore[arg-type]

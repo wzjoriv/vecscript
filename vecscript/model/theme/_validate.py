@@ -7,12 +7,12 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable
 
+from ..._internal._constants import CSS_FILTER_FUNCTIONS
 from ..._internal._messages import suggest
 from ...errors import ThemeError
 from ..attributes.names import PRESENTATION_ATTRIBUTES
 from ..color.color import Color
 from ._constants import (
-    CSS_FILTER_FUNCTIONS,
     EXTRA_ROLE_PROPERTIES,
     MOTION_PROPERTIES,
     PAINT_PROPERTIES,
