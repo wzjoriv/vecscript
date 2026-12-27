@@ -10,9 +10,7 @@ from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import Any
 
-import tomlkit
-from tomlkit.exceptions import TOMLKitError
-
+from ..._internal._toml import loads
 from ...errors import ProjectError
 from ...formats import writers as format_writers
 from ...model.color import parse_color
@@ -246,10 +244,7 @@ def _table(document: Mapping[str, Any], path: tuple[str, ...]) -> Mapping[str, A
 
 
 def _read(path: Path) -> dict[str, Any]:
-    try:
-        return tomlkit.parse(path.read_text(encoding="utf-8")).unwrap()
-    except TOMLKitError as error:
-        raise ProjectError(f"{path}: {error}") from None
+    return loads(path.read_text(encoding="utf-8"), ProjectError, str(path))
 
 
 def find_manifest(start: Path) -> tuple[Path, Mapping[str, Any]]:

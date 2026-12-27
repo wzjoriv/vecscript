@@ -116,3 +116,13 @@ class TestMisspelledNames:
         with warnings.catch_warnings():
             warnings.simplefilter("error", vs.errors.ThemeWarning)
             LIGHT.replace(palette=palette, roles=roles).replace(name="again")
+
+
+def test_a_theme_file_typo_warns_at_its_line(tmp_path) -> None:
+    path = tmp_path / "typo.toml"
+    path.write_text('name = "typo"\n\n[palette]\nprimery = "#ff0000"\n\n[roles.titel]\nfill = "red"\n', encoding="utf-8")
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        vs.Theme.open(path)
+    found = [(w.filename, w.lineno) for w in caught if w.category is vs.errors.ThemeWarning]
+    assert found == [(str(path), 4), (str(path), 6)]
