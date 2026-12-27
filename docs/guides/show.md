@@ -30,8 +30,10 @@ A row that would grow wider than 960 user units wraps into a grid, each column a
 picture. `columns=` sets how many pictures go in each row:
 
 ```python
-colors = ["tomato", "gold", "teal", "steelblue", "orchid", "slategray"]
-vs.show(*(vs.circle(0, 0, 20, fill=color) for color in colors), columns=3)
+dots = []
+for color in ["tomato", "gold", "teal", "steelblue", "orchid", "slategray"]:
+    dots.append(vs.circle(0, 0, 20, fill=color))
+vs.show(*dots, columns=3)
 ```
 
 Where the picture goes depends on where the code runs:
@@ -61,8 +63,8 @@ animation. For controls beside the picture, see {doc}`widgets`.
 
 ## Seeing objects in notebooks
 
-In Jupyter, documents display as SVG (`_repr_svg_`) and PNG (`_repr_png_`). Every vecscript object shows a picture when it is the last line of a notebook cell, and `doc.add(obj)`
-draws the same picture, so a sheet of previews is one loop away:
+In Jupyter, documents display as SVG (`_repr_svg_`) and PNG (`_repr_png_`). Every vecscript object shows a
+picture when it is the last line of a notebook cell, and `doc.add(obj)` the same picture, so a sheet of previews is one loop away:
 
 | Object | Picture |
 | --- | --- |
@@ -87,9 +89,10 @@ doc.fit_to_content(padding=10)
 
 ```python
 sheet = vs.Document()
-for x, ease in enumerate(("linear", "ease-in", "ease-out", (0.3, -0.5, 0.7, 1.5))):
-    sheet.add(vs.Ease(ease)).translate(150 * x, 0)
-sheet.fit_to_content(padding=10)
+row = sheet.add(vs.HStack(gap=20, padding=10))
+for ease in ("linear", "ease-in", "ease-out", (0.3, -0.5, 0.7, 1.5)):
+    row.add(vs.Ease(ease))
+sheet
 ```
 
 The pictures go through the same notebook markup as documents: ids are made unique per drawing, and
