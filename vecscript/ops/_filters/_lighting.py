@@ -5,10 +5,11 @@
 from __future__ import annotations
 
 import math
+from functools import lru_cache
 from typing import TYPE_CHECKING, Any
 
-from ..._internal._backend import lazy_backend
-from .._constants import LIGHT_SOURCES, SPOT_CUTOFF
+from ..._internal._backend import lazy_backend, on_switch
+from .._constants import LIGHT_SOURCES, SPECULAR_SHADER, SPOT_CUTOFF
 
 if TYPE_CHECKING:
     import skia
@@ -82,8 +83,11 @@ def lighting_filter(primitive: Element, first: Any, frame: Frame, linear: bool) 
     else:
         shading = (float(primitive.get("specularConstant", 1)), float(primitive.get("specularExponent", 1)))
     if light.tag == "feDistantLight":
-        make = sk.ImageFilters.DistantLitDiffuse if diffuse else sk.ImageFilters.DistantLitSpecular
-        return make(_direction(light), color, scale, *shading, first)
+        if diffuse:
+            return sk.ImageFilters.DistantLitDiffuse(_direction(light), color, scale, *shading, first)
+        constant = float(primitive.get("specularConstant", 1))
+        exponent = float(primitive.get("specularExponent", 1))
+        return _distant_specular(_direction(light), color, scale, constant, exponent, first)
     location = _point(light, ("x", "y", "z"), frame)
     if light.tag == "fePointLight":
         make = sk.ImageFilters.PointLitDiffuse if diffuse else sk.ImageFilters.PointLitSpecular
@@ -93,3 +97,29 @@ def lighting_filter(primitive: Element, first: Any, frame: Frame, linear: bool) 
     cutoff = abs(float(cone)) if cone is not None else SPOT_CUTOFF
     make = sk.ImageFilters.SpotLitDiffuse if diffuse else sk.ImageFilters.SpotLitSpecular
     return make(location, target, float(light.get("specularExponent", 1)), cutoff, color, scale, *shading, first)
+
+
+def _distant_specular(direction: skia.Point3, color: int, scale: float, constant: float, exponent: float,
+                      first: Any) -> Any:
+    """``feSpecularLighting`` under a distant light: ``N.H`` from a white diffuse light along the halfway vector.
+
+    The halfway vector of a distant light is constant, so a diffuse pass along it yields ``max(N.H, 0)``
+    per pixel; a color filter raises it to *exponent*. Skia's own specular filter saturates pixels facing
+    away from the halfway vector instead of leaving them dark.
+    """
+    x, y, z = direction.fX, direction.fY, direction.fZ + 1
+    length = math.sqrt(x * x + y * y + z * z)
+    halfway = sk.Point3(x / length, y / length, z / length) if length else sk.Point3(0, 0, 0)
+    facing = sk.ImageFilters.DistantLitDiffuse(halfway, sk.Color(255, 255, 255), scale, 1.0, first)
+    red, green, blue = (((color >> shift) & 0xFF) / 255 for shift in (16, 8, 0))
+    effect = _specular_effect(SPECULAR_SHADER.format(constant=float(constant), exponent=float(exponent),
+                                                     red=red, green=green, blue=blue))
+    return sk.ImageFilters.ColorFilter(effect.makeColorFilter(sk.Data.MakeEmpty()), facing)
+
+
+@lru_cache(maxsize=64)
+def _specular_effect(source: str) -> Any:
+    return sk.RuntimeEffect.MakeForColorFilter(source)
+
+
+on_switch(_specular_effect.cache_clear)

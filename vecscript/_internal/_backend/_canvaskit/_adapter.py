@@ -61,7 +61,7 @@ ShaderSpec = tuple[Any, ...]
 FilterSpec = tuple[Any, ...]
 """``("matrix", 20 numbers)``, ``("srgb_to_linear",)``, ``("linear_to_srgb",)``, ``("luma",)``,
 ``("blend", rgba, mode)`` or ``("compose", outer, inner)``; modes in ``BlendMode`` order. ``("table", tables)`` and
-``("transfer", functions)`` only run in image filter graphs, in numpy."""
+``("transfer", functions)`` and ``("specular", terms)`` only run in image filter graphs, in numpy."""
 
 
 class FontSpec(NamedTuple):

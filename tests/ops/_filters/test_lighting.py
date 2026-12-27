@@ -36,3 +36,11 @@ def test_point_light_is_placed_in_user_space() -> None:
                   '<fePointLight x="10" y="30" z="10"/></feDiffuseLighting></filter>'
                   '<rect width="100" height="60" filter="url(#f)"/>')
     assert pixels[30, 10, 0] > pixels[30, 90, 0] + 0.3
+
+
+def test_specular_rim_facing_away_from_a_distant_light_stays_dark() -> None:
+    pixels = draw('<filter id="f"><feSpecularLighting surfaceScale="10" lighting-color="lime">'
+                  '<feDistantLight elevation="180"/></feSpecularLighting></filter>'
+                  '<circle cx="30" cy="30" r="15" fill="red" filter="url(#f)"/>')
+    lit, away = pixels[30, 13:19, 0].min(), pixels[30, 41:48, 0].max()
+    assert lit < 0.5 and away > 0.95
