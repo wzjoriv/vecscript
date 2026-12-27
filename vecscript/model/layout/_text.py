@@ -10,7 +10,7 @@ from ..._internal._component import component
 from ..._internal._constants import DEFAULT_FONT_SIZE
 from ..._internal._typography._fonts import font_size, font_weight, resolve_font
 from ..._internal._typography._variations import run_axes
-from .._box_points import side_choice
+from ..._internal._sides import side_choice
 from ..elements import BaselinePoints, Text, TSpan
 from ..elements.core import Element
 from ..theme.plain import text_family

@@ -7,7 +7,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any, ClassVar, Literal, TypeVar
 
 from ..._internal._component import listed
-from .._box_points import side_choice
+from ..._internal._sides import side_choice
 from ..elements.core import Element
 from ..pathdata.data import BBox
 from ._constants import (

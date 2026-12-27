@@ -9,7 +9,7 @@ from typing import Any, Literal
 
 from ..._internal._component import component
 from ..._internal._roles import themed_role
-from ...model._box_points import side_choice
+from ..._internal._sides import side_choice
 from ...model.color.colormap import as_colormap
 from ...model.elements import Group
 from ...model.elements.core import Element
