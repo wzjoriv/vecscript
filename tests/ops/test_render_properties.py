@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 import vecscript as vs
+from vecscript.types import ShapeRendering
 
 
 def test_filter_on_a_mask_is_ignored() -> None:
@@ -74,7 +75,9 @@ def _edge_levels(pixels: np.ndarray) -> set[float]:
                                               ("geometricPrecision", False), ("auto", False), (None, False)])
 def test_shape_rendering_turns_edge_antialiasing_off(value: str | None, crisp: bool) -> None:
     doc = vs.Document(20, 20)
-    doc.circle(10, 10, 7.3, fill="black", **({"shape_rendering": value} if value else {}))
+    dot = doc.circle(10, 10, 7.3, fill="black")
+    if value is not None:
+        dot.set("shape_rendering", value)
     levels = _edge_levels(doc.rasterize(background="white"))
     assert (levels == {0.0, 1.0}) is crisp and {0.0, 1.0} <= levels
 
@@ -100,7 +103,7 @@ def test_shape_painter_honours_crisp_edges() -> None:
     skia = pytest.importorskip("skia")
     from vecscript.ops._raster._shapes import paint_shapes
 
-    def painted(value: str) -> set[float]:
+    def painted(value: ShapeRendering) -> set[float]:
         doc = vs.Document(20, 20)
         circle = doc.circle(10, 10, 7.3, fill="black", shape_rendering=value)
         surface = skia.Surface(20, 20)
