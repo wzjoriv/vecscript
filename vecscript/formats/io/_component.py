@@ -674,7 +674,9 @@ class _Checker:
             del self.pending[id(element)]
             return None
         scope = scope_theme(element)
-        target = scoped_side(element, self.opening if scope is None else _opening_scope(scope))
+        opening = self.opening
+        assert opening is not None, "a pending component sets the opening theme"
+        target = scoped_side(element, opening if scope is None else _opening_scope(scope))
         try:
             with target:
                 entry.verified = _rebuilds(entry.cls, element, entry.params, self.reopened, task.written,
