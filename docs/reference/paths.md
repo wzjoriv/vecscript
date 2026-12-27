@@ -52,8 +52,10 @@ import vecscript as vs
 
 doc = vs.Document(200, 60)
 card = doc.paths.rounded_rect(10, 10, 80, 40, corner_radius=8, fill="white", stroke="black")
-tab = doc.paths.rounded_rect(110, 10, 80, 40, corner_radius=(12, 12, 0, 0), fill="steelblue")
-pill = doc.paths.rounded_rect(10, 52, 180, 6, corner_radius=100, fill="gold")
+tab = doc.paths.rounded_rect(0, 0, 80, 40, corner_radius=(12, 12, 0, 0), fill="steelblue")
+tab.right_of(card, gap=20)
+pill = doc.paths.rounded_rect(0, 0, 180, 6, corner_radius=100, fill="gold")   # the radius shrinks to fit
+pill.below(card, gap=2, align="left")
 doc
 ```
 
