@@ -300,8 +300,12 @@ def scene_views(config: ProjectConfig, items: Sequence[Item], theme: Theme | Non
     return views
 
 
-def _scene_items(items: Sequence[Item]) -> list[Item]:
-    return [item for item in items if isinstance(item, Scene) or isinstance(item, type) and issubclass(item, Scene)]
+def _scene_items(items: Sequence[Item]) -> list[Scene | type[Scene]]:
+    found: list[Scene | type[Scene]] = []
+    for item in items:
+        if isinstance(item, Scene) or isinstance(item, type) and issubclass(item, Scene):
+            found.append(item)
+    return found
 
 
 def write_outputs(config: ProjectConfig, items: Sequence[Item], theme: Theme | None,

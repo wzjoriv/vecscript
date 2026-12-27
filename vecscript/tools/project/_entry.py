@@ -11,7 +11,7 @@ import sys
 from collections.abc import Callable, Generator, Mapping
 from contextlib import contextmanager
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 from ..._internal._presets import FONTS
 from ..._internal._registry import REGISTRIES
@@ -234,4 +234,4 @@ def _named_scene(name: str, item: Scene | type[Scene]) -> Scene | type[Scene]:
     if isinstance(item, Scene):
         item.name = name
         return item
-    return type(item)(name, (item,), {"__module__": item.__module__, "__qualname__": name})
+    return cast("type[Scene]", type(name, (item,), {"__module__": item.__module__, "__qualname__": name}))

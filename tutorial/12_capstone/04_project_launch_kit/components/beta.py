@@ -1,8 +1,7 @@
-"""The numbers of the beta, read from ``assets/data/beta.toml``."""
+"""The numbers of the beta, read from ``assets/data/beta.json``."""
 
+import json
 from typing import NamedTuple
-
-import tomllib
 
 import vecscript as vs
 
@@ -20,6 +19,6 @@ class Beta(NamedTuple):
 
 def beta() -> Beta:
     """The beta numbers, as the data file holds them."""
-    with vs.Project.current().asset("data/beta.toml").open("rb") as file:
-        data = tomllib.load(file)
+    with vs.Project.current().asset("data/beta.json").open(encoding="utf-8") as file:
+        data = json.load(file)
     return Beta(data["weeks"], data["testers"], data["kept"], data["habits"], data["rating"], data["quote"])

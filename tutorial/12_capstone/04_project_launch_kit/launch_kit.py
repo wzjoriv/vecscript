@@ -414,7 +414,7 @@ view.document
 
 # %%
 if __name__ == "__main__":
-    outputs["sheet"]().save("12_launch_kit.svg")
+    sheet(BRAND).save("12_launch_kit.svg")
     done = subprocess.run([sys.executable, "-m", "vecscript", "build"], check=True, capture_output=True, text=True)
     print(done.stdout.strip())
     for path in sorted(kit.output.iterdir()):
