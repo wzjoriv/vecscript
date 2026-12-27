@@ -383,14 +383,13 @@ def big_logo(theme: vs.Theme) -> vs.Document:
 
 
 outputs = {"sheet": branded(sheet), "logo": branded(big_logo), "icons": branded(icons), "store": branded(store),
-           "web": branded(web), "hero": branded(hero), "results": branded(results)}
+           "web": branded(web), "hero": branded(hero), "results": branded(results), "promo": Promo}
 number = 1
 for make in DECK:
     outputs[f"slide-{number}"] = branded(make)
     number += 1
 outputs["press"] = branded(press)
-outputs["promo"] = Promo
-view = kit.explore(outputs["sheet"])
+view = kit.explore(branded(sheet))
 view
 
 # %% [markdown]
