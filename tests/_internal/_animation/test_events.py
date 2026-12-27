@@ -4,8 +4,7 @@ import vecscript as vs
 
 
 def _set(begin: str, end: str | None = None, attribute: str = "fill", to: str = "red") -> vs.Element:
-    options = {"end": end} if end else {}
-    return vs.Set(attribute_name=attribute, to=to, begin=begin, **options)
+    return vs.Set(attribute_name=attribute, to=to, begin=begin, end=end)
 
 
 def _doc() -> tuple[vs.Document, vs.Element, vs.Element]:
@@ -167,10 +166,10 @@ def test_moving_between_a_groups_children_does_not_restart_its_hover() -> None:
     group.rect(50, 0, 50, 20, fill="red")
     group.animate.on("hover").tween("opacity", 1, 0, duration=2)
     events = [((10, 10), "mouseover", 1), ((60, 10), "mouseover", 1.5)]
-    assert float(doc.snapshot(2, events=events)["card"].get("opacity")) == pytest.approx(0.5)
+    assert _opacity(doc, 2, events) == pytest.approx(0.5)
     left = [*events, ((200, 200), "mouseout", 2.5)]
-    assert float(doc.snapshot(2.5, events=left)["card"].get("opacity")) == pytest.approx(0.25)
-    assert float(doc.snapshot(6, events=left)["card"].get("opacity")) == pytest.approx(1)
+    assert _opacity(doc, 2.5, left) == pytest.approx(0.25)
+    assert _opacity(doc, 6, left) == pytest.approx(1)
 
 
 def test_explicit_mouseout_still_hears_the_pointer_moving_between_children() -> None:
@@ -181,4 +180,10 @@ def test_explicit_mouseout_still_hears_the_pointer_moving_between_children() -> 
     group.animate.on("mouseout").fade_out(1)
     assert 'begin="card.mouseout"' in doc.to_string()
     events = [((10, 10), "mouseover", 1), ((60, 10), "mouseover", 1.5)]
-    assert float(doc.snapshot(2, events=events)["card"].get("opacity")) == pytest.approx(0.5)
+    assert _opacity(doc, 2, events) == pytest.approx(0.5)
+
+
+def _opacity(doc: vs.Document, seconds: float, events: list[tuple[tuple[int, int], str, float]]) -> float:
+    opacity = doc.snapshot(seconds, events=events)["card"].get("opacity")
+    assert opacity is not None
+    return float(opacity)

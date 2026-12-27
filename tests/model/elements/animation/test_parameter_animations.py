@@ -228,7 +228,7 @@ def _shown_labels(doc: vs.Document, seconds: float, events: list | None = None) 
             if str(text.get("visibility", "visible")) != "hidden"]
 
 
-def _written_labels(doc: vs.Document) -> list[tuple[str | None, list[tuple[str, str | None, str | None]]]]:
+def _written_labels(doc: vs.Document) -> list[tuple[str | None, list[tuple[str | None, str | None, str | None]]]]:
     from xml.etree import ElementTree
 
     svg = "{http://www.w3.org/2000/svg}"
@@ -240,7 +240,7 @@ def _written_labels(doc: vs.Document) -> list[tuple[str | None, list[tuple[str, 
 @pytest.mark.parametrize("event", ["hover", "click"])
 def test_event_tween_shows_only_the_first_frame_until_the_event(load_class: type[vs.Group], event: str) -> None:
     doc = vs.Document(120, 20)
-    doc.add(load_class(0.3)).animate.on(event).value(1.0, 0.4)
+    doc.add(load_class(value=0.3)).animate.on(event).value(1.0, 0.4)
     written = _written_labels(doc)
     assert len(written) > 2
     assert written[0][0] is None and all(shown == "hidden" for shown, _ in written[1:])
@@ -249,10 +249,11 @@ def test_event_tween_shows_only_the_first_frame_until_the_event(load_class: type
 
 def test_event_tween_frames_each_end_at_the_next_frame(load_class: type[vs.Group]) -> None:
     doc = vs.Document(120, 20)
-    card = doc.add(load_class(0.3))
+    card = doc.add(load_class(value=0.3))
     card.animate.on("click").value(1.0, 0.4)
     for _, sets in _written_labels(doc)[1:-1]:
         (begin, end, _), = sets
+        assert begin is not None and end is not None
         assert begin.startswith(f"{card.id}.click+") and end.startswith(f"{card.id}.click+")
     click = [(card.id, "click", 1.0)]
     assert _shown_labels(doc, 1.2, click) == ["65%"]
@@ -261,10 +262,11 @@ def test_event_tween_frames_each_end_at_the_next_frame(load_class: type[vs.Group
 
 def test_hover_tween_frames_play_back_on_mouseleave(load_class: type[vs.Group]) -> None:
     doc = vs.Document(120, 20)
-    card = doc.add(load_class(0.3))
+    card = doc.add(load_class(value=0.3))
     card.animate.on("hover").value(1.0, 0.4)
     for _, sets in _written_labels(doc)[1:-1]:
         forward, back = sets
+        assert forward[1] is not None and back[0] is not None and back[1] is not None
         assert forward[1].endswith(f";{card.id}.mouseleave")
         assert back[0].startswith(f"{card.id}.mouseleave") and back[1].endswith(f";{card.id}.mouseenter")
     hover = [(card.id, "mouseover", 1.0), (card.id, "mouseout", 2.0)]
@@ -276,7 +278,7 @@ def test_hover_tween_frames_play_back_on_mouseleave(load_class: type[vs.Group]) 
 
 def test_clock_tween_shows_the_first_frame_at_the_start(load_class: type[vs.Group]) -> None:
     doc = vs.Document(120, 20)
-    doc.add(load_class(0.3)).animate.value(1.0, 0.4)
+    doc.add(load_class(value=0.3)).animate.value(1.0, 0.4)
     assert _shown_labels(doc, 0) == ["30%"]
     assert _shown_labels(doc, 0.2) == ["65%"]
     assert _shown_labels(doc, 1) == ["100%"]
@@ -285,6 +287,6 @@ def test_clock_tween_shows_the_first_frame_at_the_start(load_class: type[vs.Grou
 def test_event_tween_renders_like_the_component_at_rest(load_class: type[vs.Group]) -> None:
     np = pytest.importorskip("numpy")
     animated, plain = vs.Document(120, 20), vs.Document(120, 20)
-    animated.add(load_class(0.3)).animate.on("hover").value(1.0, 0.4)
-    plain.add(load_class(0.3))
+    animated.add(load_class(value=0.3)).animate.on("hover").value(1.0, 0.4)
+    plain.add(load_class(value=0.3))
     assert np.array_equal(np.asarray(animated.rasterize()), np.asarray(plain.rasterize()))
