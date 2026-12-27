@@ -5,12 +5,14 @@ Rendering a document over time: renderers, animation length and frames.
 from __future__ import annotations
 
 import importlib
+import math
+import sys
 from collections.abc import Callable, Iterator
 from typing import TYPE_CHECKING, Final
 
 from ..._internal._constants import DEFAULT_FPS
 from ..._internal._registry import Catalog, Registry
-from .._duration import animation_duration
+from ._constants import TIME_SCALE, TIMECOUNT_RE, VIDEO_MODULE
 from ._frames import Frame, frame_times, to_frame
 
 if TYPE_CHECKING:
@@ -109,6 +111,61 @@ def _resolve_renderer(renderer: Renderer | str | None) -> Renderer:
     if not callable(found):
         raise TypeError(f"{renderer!r} is not callable")
     return found  # type: ignore[no-any-return]
+
+
+def _seconds(value: object) -> float | None:
+    match = TIMECOUNT_RE.match(str(value))
+    if match is None:
+        return None
+    return float(match.group(1)) * TIME_SCALE[match.group(2)]
+
+
+def animation_duration(document: Document) -> float | None:
+    """End of the last SMIL animation (``begin + dur``) or playing video in seconds.
+
+    Only plain clock values count; event or syncbase timings are ignored. A video counts when it plays
+    without looping, until its footage runs out.
+
+    Parameters
+    ----------
+    document : Document
+        The drawing to inspect.
+
+    Returns
+    -------
+    float or None
+        The end time in seconds, or None when no animation qualifies.
+
+    See Also
+    --------
+    frames : Uses this as the default duration.
+
+    Examples
+    --------
+    >>> import vecscript as vs
+    >>> from vecscript.motion.video import animation_duration
+    >>> doc = vs.Document(10, 10)
+    >>> animation_duration(doc) is None
+    True
+    """
+    from ..._internal._constants import MOTION_3D
+    from ...model.elements.animation import AnimationElement
+
+    ends = []
+    for element in document.root.find_all(AnimationElement):
+        dur = _seconds(element.get("dur", ""))
+        if dur is not None:
+            ends.append((_seconds(element.get("begin", 0)) or 0.0) + dur)
+    for node in document.root.iter():
+        for track in node.__dict__.get(MOTION_3D, ()):
+            if math.isfinite(track.end):
+                ends.append(track.end)
+    element_module = sys.modules.get(VIDEO_MODULE)
+    for video in document.root.find_all(element_module.Video) if element_module is not None else ():
+        end = video._ends_at()
+        if end is not None:
+            ends.append(end)
+    return max(ends) if ends else None
 
 
 def frames(

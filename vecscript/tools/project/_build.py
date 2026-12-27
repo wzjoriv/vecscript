@@ -28,7 +28,7 @@ from ...formats import find as find_format
 from ...formats.export._exchange import save
 from ...model.theme import Theme
 from ...model.units.sizes import PageSize
-from ...motion._duration import animation_duration
+from ...motion.video import animation_duration
 from ..widgets._infer import controls_of, parameter_names, theme_applied
 from ._config import ProjectConfig
 from ._constants import (

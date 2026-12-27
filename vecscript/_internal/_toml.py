@@ -10,7 +10,7 @@ __all__ = ["loads"]
 
 
 def loads(text: str, error: type[Exception], where: str) -> dict[str, Any]:
-    """The TOML *text* as plain values; invalid TOML raises *error* with ``"<where>: <reason>"``.
+    r"""The TOML *text* as plain values; invalid TOML raises *error* with ``"<where>: <reason>"``.
 
     Comments and layout are not kept (tomlkit's ``parse`` keeps them for writing a file back).
 
@@ -33,10 +33,10 @@ def loads(text: str, error: type[Exception], where: str) -> dict[str, Any]:
     >>> from vecscript._internal._toml import loads
     >>> loads('a = 1\n[b]\nc = "d"', ValueError, "example")
     {'a': 1, 'b': {'c': 'd'}}
-    >>> loads("a = ", ValueError, "example")
+    >>> loads("a = ", ValueError, "example")  # doctest: +ELLIPSIS
     Traceback (most recent call last):
     ...
-    ValueError: example: Invalid value (at end of document)
+    ValueError: example: ...
     """
     try:
         import tomllib

@@ -104,7 +104,10 @@ __all__ = [
     "STDERR_TAIL",
     "STREAM_CODEC_RE",
     "STREAM_RE",
+    "TIMECOUNT_RE",
+    "TIME_SCALE",
     "VIDEO_FORMATS",
+    "VIDEO_MODULE",
     "WIGGLE_ANGLE",
     "WIGGLE_PERIOD",
 ]
@@ -136,6 +139,8 @@ OUTPUTS: Final = {
     ".png": ["-start_number", "0", "-f", "image2"],
 }
 
+TIMECOUNT_RE: Final = re.compile(r"^\s*([+-]?\d*\.?\d+)\s*(ms|s|min|h)?\s*$")
+TIME_SCALE: Final = {"ms": 0.001, "s": 1.0, "min": 60.0, "h": 3600.0, None: 1.0}
 SECONDS_PER_MINUTE: Final = 60.0
 SECONDS_PER_HOUR: Final = 3600.0
 
@@ -281,3 +286,5 @@ PARAMETER_RELEASE: Final = 1e-3
 """Seconds after a tween that does not freeze at which its parameter is back to the value before it."""
 LOOP_SLACK: Final = 1e-6
 """Seconds an animation may differ from the scene duration and still count as spanning it when looping."""
+VIDEO_MODULE: Final = "vecscript.motion.video._element"
+"""The module defining ``Video``; a document holds no video until it is imported, so durations need not load it."""
