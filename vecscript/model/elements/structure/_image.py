@@ -21,7 +21,16 @@ from ._pixels import Pixels
 if TYPE_CHECKING:
     import numpy as np
 
-    from ....types import AlphaLike, LengthLike, PathLike, Pivot, PointLike, StyleLike, TransformLike
+    from ....types import (
+        AlphaLike,
+        LengthLike,
+        PathLike,
+        Pivot,
+        PointLike,
+        ProfileLike,
+        StyleLike,
+        TransformLike,
+    )
     from ...color import Color, LookLike
     from ._pixel_arrays import PixelMode, PixelSpace
 else:
@@ -82,8 +91,9 @@ class Image(
     ----------
     source : array, Pixels, Color, str or None, optional
         Pixels (such as ``photo.pixels & shape``), a 2-D :class:`~vecscript.Color` or a pixel array
-        (``(H, W)``, ``(H, W, 3)`` or ``(H, W, 4)``; floats in ``0..1`` or
-        ``uint8``) to embed, or a URL/path to link. Defaults to None.
+        (in sRGB ``(H, W)`` or ``(H, W, 1)`` gray, ``(H, W, 2)`` gray and alpha, ``(H, W, 3)`` or
+        ``(H, W, 4)``; in another `space` or `profile` its channel count, optionally plus alpha;
+        floats in ``0..1`` or ``uint8``) to embed, or a URL/path to link. Defaults to None.
     x, y : length or point, optional
         Top-left corner; a point (``vs.Image(pixels, corner)``) fills both. Defaults to None.
     width, height : length, optional
@@ -96,9 +106,10 @@ class Image(
         The color space of an array `source`: a CSS space such as ``"display-p3"``, ``"lab"`` or
         ``"oklch"`` in its CSS units, or ``"cmyk"``; see :meth:`Pixels.from_array`. The pixels keep
         that space; drawing, encoding and filters use their sRGB view. Defaults to ``"srgb"``.
-    profile : bytes, optional
-        An ICC profile describing an array `source` instead of `space`, such as a printer's CMYK
-        profile. Defaults to None.
+    profile : str, os.PathLike, bytes or lcms2.Profile, optional
+        An ICC profile describing an array `source` instead of `space`, such as a printer's CMYK profile:
+        a name from ``vs.colors.profiles`` (``"coated-cmyk"``), a path, the bytes or a loaded profile.
+        Defaults to None.
     format : {"png", "jpeg"}, optional
         How embedded pixels are written. ``"jpeg"`` is far smaller for photos but lossy, and an
         image with transparency stays PNG. Defaults to ``"png"``.
@@ -158,7 +169,7 @@ class Image(
         *,
         alpha: AlphaLike | None = None,
         space: PixelSpace = "srgb",
-        profile: bytes | None = None,
+        profile: ProfileLike | None = None,
         format: Literal["png", "jpeg"] = "png",
         quality: int = 90,
         preserve_aspect_ratio: PreserveAspectRatio | str | None = None,
@@ -507,7 +518,7 @@ class Image(
 
     @property
     def channels(self) -> int:
-        """Color channels: 1 for grayscale, 3 for RGB; alpha is separate (see :attr:`alpha`).
+        """Color channels: 1 for grayscale, else the space's count (3 for RGB, 4 for CMYK); alpha is separate (see :attr:`alpha`).
 
         Examples
         --------
@@ -518,7 +529,7 @@ class Image(
         """
         return int(self._require()._raw().shape[2])
 
-    def to_array(self, space: PixelSpace | None = None, *, alpha: bool = False, profile: bytes | None = None,
+    def to_array(self, space: PixelSpace | None = None, *, alpha: bool = False, profile: ProfileLike | None = None,
                  channel: str | None = None, mode: PixelMode | None = None) -> np.ndarray:
         """Read the pixels back as an array in a color space.
 
@@ -529,8 +540,9 @@ class Image(
             pixels' own space: the stored channels (one for grayscale sRGB).
         alpha : bool, optional
             Append alpha as the last channel. Defaults to False.
-        profile : bytes, optional
-            An ICC profile to convert into instead of `space`. Defaults to None.
+        profile : str, os.PathLike, bytes or lcms2.Profile, optional
+            An ICC profile to convert into instead of `space`: a registered name, a path, the bytes or a
+            loaded profile. Defaults to None.
         channel : str, optional
             Return just this channel as an ``(H, W)`` plane, by name: ``"k"`` for CMYK, ``"lightness"`` for OKLCH,
             an ink name for an nCLR `profile`. Defaults to None, all channels.

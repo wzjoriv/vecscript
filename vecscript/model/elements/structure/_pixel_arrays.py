@@ -12,7 +12,7 @@ from ._constants import CHANNEL_MAX, SRGB_SPACE
 if TYPE_CHECKING:
     import numpy as np
 
-    from ....types import AlphaLike, ArrayLike, ColorSpaceName
+    from ....types import AlphaLike, ArrayLike, ColorSpaceName, ProfileLike
     from ...color import ColorSpace, LookLike
     from ._pixels import Pixels
 
@@ -45,7 +45,7 @@ class PixelArrays:
 
     @classmethod
     def from_array(cls, array: ArrayLike, alpha: AlphaLike | None = None, *, space: PixelSpace = "srgb",
-                   profile: bytes | None = None) -> Pixels:
+                   profile: ProfileLike | None = None) -> Pixels:
         """Create pixels from an array, splitting off any embedded alpha channel.
 
         Parameters
@@ -71,9 +71,10 @@ class PixelArrays:
             ``"hwb"``, ``"xyz"``, ``"xyz-d65"``, ``"xyz-d50"``) in its CSS
             units, or ``"cmyk"`` (four channels, ``1`` is full ink).
             Defaults to ``"srgb"``.
-        profile : bytes, optional
+        profile : str, os.PathLike, bytes or lcms2.Profile, optional
             An ICC profile describing the array instead of `space`, such as a
-            printer's CMYK profile; converted with LittleCMS
+            printer's CMYK profile, as a registered name (``"coated-cmyk"``), a path,
+            the bytes or a loaded profile; converted with LittleCMS
             (``python-lcms2``). Defaults to None.
 
         Returns
@@ -161,7 +162,7 @@ class PixelArrays:
             embedded = _shaped_alpha(_normalize(np.asarray(alpha), bounded=True), color.shape[:2])
         return cast("Pixels", cls(np.ascontiguousarray(color), _compact_alpha(embedded)))
 
-    def to_array(self, space: PixelSpace | None = None, *, alpha: bool = False, profile: bytes | None = None,
+    def to_array(self, space: PixelSpace | None = None, *, alpha: bool = False, profile: ProfileLike | None = None,
                  channel: str | None = None, mode: PixelMode | None = None) -> np.ndarray:
         """Read the pixels back as an array in a color space.
 
@@ -173,8 +174,9 @@ class PixelArrays:
             channels (CMYK four).
         alpha : bool, optional
             Append alpha as the last channel, spread over the full grid. Defaults to False.
-        profile : bytes, optional
-            An ICC profile to convert into instead of `space`. Defaults to None.
+        profile : str, os.PathLike, bytes or lcms2.Profile, optional
+            An ICC profile to convert into instead of `space`: a registered name, a path, the bytes or a
+            loaded profile. Defaults to None.
         channel : str, optional
             Return just this channel as an ``(H, W)`` plane, by name and in any case: ``"k"`` for CMYK, ``"l"`` or
             ``"lightness"`` for OKLCH, an ink such as ``"PANTONE 185 C"`` for an nCLR `profile`. Defaults to None,

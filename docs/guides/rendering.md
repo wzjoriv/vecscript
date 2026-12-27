@@ -27,6 +27,20 @@ The options are:
 | `padding` | 0 | a margin around the content, in user units |
 | `background` | transparent | a color painted behind the drawing |
 
+`rasterize` has no resampling option: how an image is scaled follows its `image_rendering`, so
+`image_rendering="pixelated"` (or `"crisp-edges"`) samples the nearest pixel and the default `"auto"` blends
+neighbours smoothly. Shape edges are always antialiased: `shape_rendering` is written for browsers but does
+not change rasterized pixels.
+
+```python
+import numpy as np
+
+checker = np.indices((4, 4)).sum(axis=0) % 2
+blocky = vs.Image(checker, width=64, height=64, image_rendering="pixelated")
+print(blocky.rasterize().shape)
+blocky
+```
+
 `rasterize` gives an array to compute with. For a file, `doc.export("png", scale=2)` returns PNG bytes and
 `doc.save("page.png")` writes one; JPEG, WebP, TIFF and the other raster formats take `dpi=`, `quality=`
 and their own options (see the [export guide](export.md#what-each-format-keeps)). For a picture to place

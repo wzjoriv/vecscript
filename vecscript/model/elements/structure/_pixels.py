@@ -28,8 +28,11 @@ __all__ = ["Pixels"]
 class Pixels(PixelArrays, PixelFiles, PixelCompositing, Pictured):
     """Image data: color channels plus a broadcastable alpha.
 
-    The channels are ``(H, W, C)`` with ``C`` in {1, 3} (:meth:`to_array`) and ``alpha`` broadcasts
-    to them; :attr:`color` reads both as a ``(H, W)`` :class:`~vecscript.Color`. Both are in ``0..1``. A fully opaque image keeps ``alpha`` as the
+    The channels are ``(H, W, C)`` in the pixels' color space (:meth:`to_array`), ``C`` being 1 for
+    grayscale, else the space's channel count (3 for sRGB, display-p3, lab or oklch, 4 for CMYK), and
+    ``alpha`` broadcasts to them; :attr:`color` reads both as a ``(H, W)`` :class:`~vecscript.Color`.
+    Alpha is in ``0..1``, and so are the channels except in spaces with their own units (lab and oklch
+    in CSS units); they are kept unclipped. A fully opaque image keeps ``alpha`` as the
     scalar ``1.0`` and a uniform one as a float; otherwise alpha is a
     ``float32`` array kept in the shape given (a row, column or full grid),
     so it stays small. Written as a PNG ``data:`` URI, except pixels decoded
@@ -39,7 +42,8 @@ class Pixels(PixelArrays, PixelFiles, PixelCompositing, Pictured):
     Parameters
     ----------
     color : numpy.ndarray or None
-        ``float32`` ``(H, W, 1|3)`` color channels; None when the pixels are
+        ``float32`` ``(H, W, C)`` color channels in `space`, ``C`` being 1 for grayscale or the
+        space's channel count; None when the pixels are
         still an undecoded ``data:`` URI.
     alpha : numpy.ndarray or float, optional
         Opacity, a float or a 3-D array broadcastable to ``color``. Defaults to 1.0.
@@ -188,7 +192,7 @@ class Pixels(PixelArrays, PixelFiles, PixelCompositing, Pictured):
         Returns
         -------
         numpy.ndarray
-            ``(H, W, 4)`` ``float32`` straight (unpremultiplied) RGBA;
+            ``(H, W, 4)`` ``float32`` straight (unpremultiplied) sRGB RGBA, converted from the pixels' space;
             grayscale is expanded to three channels.
 
         Examples
