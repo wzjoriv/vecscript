@@ -500,3 +500,10 @@ def test_remove_with_no_argument_takes_the_element_out_of_its_parent():
     assert other.parent is None
     with pytest.raises(ValueError, match="not in this document"):
         doc.remove(vs.circle(1))
+
+
+def test_radial_gradients_take_colors_like_linear_ones():
+    glow = vs.RadialGradient.from_colors(["white", "gold", "black"], r=0.5)
+    assert type(glow) is vs.RadialGradient and glow.get("r") == 0.5
+    assert [(stop.get("offset"), stop.get("stop-color")) for stop in glow] == [
+        (0.0, "white"), (0.5, "gold"), (1.0, "black")]
