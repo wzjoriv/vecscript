@@ -494,12 +494,13 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Generator</span><span class="p">,</span> <span class="n">Iterable</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Generator</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Mapping</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">contextmanager</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">contextvars</span><span class="w"> </span><span class="kn">import</span> <span class="n">ContextVar</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">SupportsIndex</span><span class="p">,</span> <span class="n">TypeVar</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">types</span><span class="w"> </span><span class="kn">import</span> <span class="n">MappingProxyType</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">ClassVar</span><span class="p">,</span> <span class="n">SupportsIndex</span><span class="p">,</span> <span class="n">TypeVar</span>
 
-<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"FROZEN_RULES"</span><span class="p">,</span> <span class="s2">"LAYOUT_PASS"</span><span class="p">,</span> <span class="s2">"Attributes"</span><span class="p">,</span> <span class="s2">"Children"</span><span class="p">,</span> <span class="s2">"arranged"</span><span class="p">,</span> <span class="s2">"attributes_stamp"</span><span class="p">,</span> <span class="s2">"bump"</span><span class="p">,</span>
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"FROZEN_RULES"</span><span class="p">,</span> <span class="s2">"LAYOUT_PASS"</span><span class="p">,</span> <span class="s2">"Attributes"</span><span class="p">,</span> <span class="s2">"Children"</span><span class="p">,</span> <span class="s2">"ConvertedAttributes"</span><span class="p">,</span> <span class="s2">"arranged"</span><span class="p">,</span> <span class="s2">"attributes_stamp"</span><span class="p">,</span> <span class="s2">"bump"</span><span class="p">,</span>
            <span class="s2">"frozen_rules"</span><span class="p">,</span> <span class="s2">"generation"</span><span class="p">,</span> <span class="s2">"id_epoch"</span><span class="p">,</span> <span class="s2">"moved"</span><span class="p">,</span> <span class="s2">"set_generation"</span><span class="p">,</span> <span class="s2">"shape_generation"</span><span class="p">,</span> <span class="s2">"tracked_attributes"</span><span class="p">,</span>
            <span class="s2">"tracked_children"</span><span class="p">]</span>
 
@@ -618,7 +619,7 @@
     <span class="k">else</span><span class="p">:</span>
         <span class="nb">dict</span><span class="o">.</span><span class="fm">__setitem__</span><span class="p">(</span><span class="n">attributes</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
     <span class="n">_CURRENT</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">attributes</span><span class="p">)</span> <span class="ow">is</span> <span class="n">Attributes</span><span class="p">:</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">attributes</span><span class="p">,</span> <span class="n">Attributes</span><span class="p">):</span>
         <span class="n">attributes</span><span class="o">.</span><span class="n">stamp</span> <span class="o">=</span> <span class="kc">None</span>
 
 
@@ -756,6 +757,8 @@
 <span class="sd">    """</span>
 
     <span class="vm">__slots__</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"stamp"</span><span class="p">,)</span>
+    <span class="n">converters</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">Any</span><span class="p">]]]</span> <span class="o">=</span> <span class="n">MappingProxyType</span><span class="p">({})</span>
+<span class="w">    </span><span class="sd">"""Functions that bring a value written by key into its stored form; none here (see :class:`ConvertedAttributes`)."""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__setitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="nb">dict</span><span class="o">.</span><span class="fm">__setitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
@@ -805,6 +808,29 @@
             <span class="k">return</span> <span class="nb">dict</span><span class="o">.</span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span>
         <span class="bp">self</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">default</span>
         <span class="k">return</span> <span class="n">default</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ConvertedAttributes</span><span class="p">(</span><span class="n">Attributes</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The attribute dict of an element class whose properties convert some values (``points``, ``d``).</span>
+
+<span class="sd">    ``el.attributes["points"] = [(0, 0), (4, 2)]`` stores what ``el.points = ...`` does. Each element class</span>
+<span class="sd">    with such properties gets its own subclass, whose :attr:`converters` maps the SVG names to the</span>
+<span class="sd">    conversions; :meth:`update` loads values as they are, as the parser does.</span>
+
+<span class="sd">    Examples</span>
+<span class="sd">    --------</span>
+<span class="sd">    &gt;&gt;&gt; import vecscript as vs</span>
+<span class="sd">    &gt;&gt;&gt; line = vs.Polyline([(0, 0), (1, 1)])</span>
+<span class="sd">    &gt;&gt;&gt; line.attributes["points"] = "5,5 6,6"</span>
+<span class="sd">    &gt;&gt;&gt; type(line.attributes["points"]).__name__</span>
+<span class="sd">    'PointList'</span>
+<span class="sd">    """</span>
+
+    <span class="vm">__slots__</span> <span class="o">=</span> <span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__setitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">convert</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">converters</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+        <span class="n">Attributes</span><span class="o">.</span><span class="fm">__setitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="k">if</span> <span class="n">convert</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">convert</span><span class="p">(</span><span class="n">value</span><span class="p">))</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">Children</span><span class="p">(</span><span class="nb">list</span><span class="p">[</span><span class="n">T</span><span class="p">]):</span>
@@ -894,7 +920,7 @@
 <span class="sd">    &gt;&gt;&gt; type(tracked_attributes({"x": 1})).__name__</span>
 <span class="sd">    'Attributes'</span>
 <span class="sd">    """</span>
-    <span class="k">return</span> <span class="n">value</span> <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="ow">is</span> <span class="n">Attributes</span> <span class="k">else</span> <span class="n">Attributes</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">value</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">Attributes</span><span class="p">)</span> <span class="k">else</span> <span class="n">Attributes</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">tracked_children</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Children</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>

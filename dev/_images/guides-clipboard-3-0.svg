@@ -3,12 +3,12 @@
     <text x="0" y="16" fill="#1e1e1e" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="16">clipboard (5 formats)</text>
     <rect x="0" y="26" width="96" height="57.6" fill="none" stroke="#bbbbbb" stroke-width="0.5"/>
     <svg x="0" y="26" width="96" height="57.6" viewBox="0 0 200 120" version="1.1">
-      <style id="s5ffca7_vecscript-theme" type="text/css">.s5ffca7_role-lettering { fill:#1f2933 }</style>
+      <style id="sb3714f_vecscript-theme" type="text/css">.sb3714f_role-lettering { fill:#1f2933 }</style>
       <rect x="10" y="10" width="80" height="50" rx="6" fill="tomato"/>
       <circle cx="0" cy="0" r="30" fill="teal" transform="translate(150 35)"/>
-      <text transform="translate(31.4492 91.5938)" class="s5ffca7_role-lettering" fill="#1f2933">Hello</text>
+      <text transform="translate(31.4492 91.5938)" class="sb3714f_role-lettering" fill="#1f2933">Hello</text>
     </svg>
-    <g transform="translate(116 0)">
+    <g transform="translate(116)">
       <text x="0" y="31" fill="#1e1e1e" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="10" font-weight="bold">format</text>
       <text x="164" y="31" fill="#1e1e1e" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="10" font-weight="bold">system name</text>
       <text x="284" y="31" fill="#1e1e1e" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="10" font-weight="bold">size</text>

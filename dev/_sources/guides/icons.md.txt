@@ -51,6 +51,14 @@ Names have a set and a name, joined by a dot: `weather.rain`, `ui.search`, `arro
 | `social` | like, comment, repost, hashtag, trophy, sparkles |
 | `shapes` | the `vs.paths` shapes ([below](#shapes-as-icons)) |
 
+Give a set to see only its icons: `vs.icons.list("weather")` names them and `vs.icons.swatches("weather")`
+is their sheet. `vs.registry.icon.sets()` lists the sets, your own included.
+
+```python
+weather = vs.icons.swatches("weather")
+weather
+```
+
 The name alone finds an icon when no other icon ends with it, so `vs.icon("rain")` is
 `vs.icon("weather.rain")`; a name two icons share raises an error that lists both. A misspelled name
 raises `vs.errors.UnknownNameError` with the closest ones (`vs.icon("rian")`: "did you mean 'weather.rain'

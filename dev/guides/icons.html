@@ -592,6 +592,15 @@ shapes, mockups and layouts is in <a class="reference internal" href="components
 </tbody>
 </table>
 </div>
+<p>Give a set to see only its icons: <code class="docutils literal notranslate"><span class="pre">vs.icons.list(&quot;weather&quot;)</span></code> names them and <code class="docutils literal notranslate"><span class="pre">vs.icons.swatches(&quot;weather&quot;)</span></code>
+is their sheet. <code class="docutils literal notranslate"><span class="pre">vs.registry.icon.sets()</span></code> lists the sets, your own included.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">weather</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">icons</span><span class="o">.</span><span class="n">swatches</span><span class="p">(</span><span class="s2">"weather"</span><span class="p">)</span>
+<span class="n">weather</span>
+</pre></div>
+</div>
+<figure class="snippet-result align-default">
+<img alt="What the code above draws" src="../_images/guides-icons-2-0.svg" />
+</figure>
 <p>The name alone finds an icon when no other icon ends with it, so <code class="docutils literal notranslate"><span class="pre">vs.icon(&quot;rain&quot;)</span></code> is
 <code class="docutils literal notranslate"><span class="pre">vs.icon(&quot;weather.rain&quot;)</span></code>; a name two icons share raises an error that lists both. A misspelled name
 raises <code class="docutils literal notranslate"><span class="pre">vs.errors.UnknownNameError</span></code> with the closest ones (<code class="docutils literal notranslate"><span class="pre">vs.icon(&quot;rian&quot;)</span></code>: “did you mean ‘weather.rain’
@@ -610,7 +619,7 @@ look, a dark one and following the system:</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/guides-icons-2-0.svg"><img alt="What the code above draws" src="../_images/guides-icons-2-0.svg" style="width: 160px;" />
+<a class="reference internal image-reference" href="../_images/guides-icons-3-0.svg"><img alt="What the code above draws" src="../_images/guides-icons-3-0.svg" style="width: 160px;" />
 </a>
 </figure>
 </section>
@@ -629,7 +638,7 @@ while <code class="docutils literal notranslate"><span class="pre">&quot;spiral&
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/guides-icons-3-0.svg" />
+<img alt="What the code above draws" src="../_images/guides-icons-4-0.svg" />
 </figure>
 </section>
 <section id="one-symbol-many-placements">
@@ -651,7 +660,7 @@ boxes, layouts, <code class="docutils literal notranslate"><span class="pre">fit
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/guides-icons-4-0.svg"><img alt="What the code above draws" src="../_images/guides-icons-4-0.svg" style="width: 160px;" />
+<a class="reference internal image-reference" href="../_images/guides-icons-5-0.svg"><img alt="What the code above draws" src="../_images/guides-icons-5-0.svg" style="width: 160px;" />
 </a>
 </figure>
 <p>An icon is a placed linked clone (<code class="docutils literal notranslate"><span class="pre">symbol.clone(linked=True)</span></code>); reading a part turns it into an unlinked
@@ -673,7 +682,7 @@ takes any presentation attribute:</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/guides-icons-5-0.svg" />
+<img alt="What the code above draws" src="../_images/guides-icons-6-0.svg" />
 </figure>
 <p>The lines and the filled shapes are painted <code class="docutils literal notranslate"><span class="pre">currentColor</span></code>, so <code class="docutils literal notranslate"><span class="pre">color=</span></code> colors the whole icon, and an icon
 without a color takes its parent’s. <code class="docutils literal notranslate"><span class="pre">stroke=</span></code> colors the filled shapes too. A theme role that sets <code class="docutils literal notranslate"><span class="pre">color</span></code>
@@ -701,7 +710,7 @@ be colored or animated on its own without changing the other placements:</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/guides-icons-6-0.svg" />
+<img alt="What the code above draws" src="../_images/guides-icons-7-0.svg" />
 </figure>
 <p>A saved file opens as the icon again, part edits included. Clouds hide what is behind them with a clear gap (<code class="docutils literal notranslate"><span class="pre">weather.partly_cloudy</span></code>, <code class="docutils literal notranslate"><span class="pre">weather.clouds</span></code>), so a part in
 front can take another color and still read cleanly.</p>
@@ -719,7 +728,7 @@ the point on the vertex and the size in stroke widths (<a class="reference inter
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/guides-icons-7-0.svg" />
+<img alt="What the code above draws" src="../_images/guides-icons-8-0.svg" />
 </figure>
 </section>
 <section id="your-own-icon">
@@ -745,7 +754,7 @@ shape <code class="docutils literal notranslate"><span class="pre">fill=&quot;cu
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/guides-icons-8-0.svg"><img alt="What the code above draws" src="../_images/guides-icons-8-0.svg" style="width: 160px;" />
+<a class="reference internal image-reference" href="../_images/guides-icons-9-0.svg"><img alt="What the code above draws" src="../_images/guides-icons-9-0.svg" style="width: 160px;" />
 </a>
 </figure>
 <p>Start a package’s icon names with the package’s import name (<code class="docutils literal notranslate"><span class="pre">brand.badge</span></code>). A name already taken raises

@@ -541,7 +541,7 @@
 <span class="sd">    --------</span>
 <span class="sd">    &gt;&gt;&gt; import vecscript as vs</span>
 <span class="sd">    &gt;&gt;&gt; bands = vs.patterns.stripes(angle=30, gap=4, color="teal")</span>
-<span class="sd">    &gt;&gt;&gt; bands.get("width"), bands.get("patternTransform")</span>
+<span class="sd">    &gt;&gt;&gt; bands.get("width"), str(bands.get("patternTransform"))</span>
 <span class="sd">    (8, 'rotate(30)')</span>
 <span class="sd">    """</span>
     <span class="n">thick</span> <span class="o">=</span> <span class="n">gap</span> <span class="k">if</span> <span class="n">stroke_width</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">stroke_width</span>

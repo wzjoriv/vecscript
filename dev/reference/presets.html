@@ -948,7 +948,7 @@ registered with <code class="xref py py-data docutils literal notranslate"><span
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">vecscript</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">vs</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">floor</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">patterns</span><span class="o">.</span><span class="n">herringbone</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">floor</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"width"</span><span class="p">),</span> <span class="n">floor</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"patternTransform"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">floor</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"width"</span><span class="p">),</span> <span class="nb">str</span><span class="p">(</span><span class="n">floor</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"patternTransform"</span><span class="p">))</span>
 <span class="go">(20, 'rotate(45)')</span>
 </pre></div>
 </div>
@@ -1183,7 +1183,7 @@ color); None draws them black.</p></li>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">vecscript</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">vs</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">bands</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">patterns</span><span class="o">.</span><span class="n">stripes</span><span class="p">(</span><span class="n">angle</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">gap</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"teal"</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">bands</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"width"</span><span class="p">),</span> <span class="n">bands</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"patternTransform"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">bands</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"width"</span><span class="p">),</span> <span class="nb">str</span><span class="p">(</span><span class="n">bands</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"patternTransform"</span><span class="p">))</span>
 <span class="go">(8, 'rotate(30)')</span>
 </pre></div>
 </div>
@@ -1340,7 +1340,7 @@ to 512.</p></li>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">vecscript</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">vs</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">wood</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">patterns</span><span class="o">.</span><span class="n">wood</span><span class="p">(</span><span class="n">angle</span><span class="o">=</span><span class="mi">90</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">wood</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"patternTransform"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">str</span><span class="p">(</span><span class="n">wood</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"patternTransform"</span><span class="p">))</span>
 <span class="go">'rotate(90)'</span>
 </pre></div>
 </div>
@@ -6737,34 +6737,46 @@ icon is first used.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="vecscript.library.icons.list">
-<span class="sig-name descname"><span class="pre">list</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#vecscript.library.icons.list" title="Link to this definition">¶</a></dt>
-<dd><p>Every icon name, built-in and registered, alphabetically.</p>
+<span class="sig-name descname"><span class="pre">list</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tag</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/vecscript/library/icons.html#list"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#vecscript.library.icons.list" title="Link to this definition">¶</a></dt>
+<dd><p>The icon names, built-in and registered, alphabetically; with <cite>tag</cite>, the icons of one set.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>list of str</em> – The names.</p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>tag</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – A set: <code class="docutils literal notranslate"><span class="pre">&quot;ui&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;arrows&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;weather&quot;</span></code>, … (<code class="docutils literal notranslate"><span class="pre">vs.registry.icon.sets()</span></code> lists them). Defaults to
+None, every icon.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>list of str</em> – The full names (<code class="docutils literal notranslate"><span class="pre">&quot;weather.rain&quot;</span></code>).</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If no icon is in the set <cite>tag</cite>; the message lists the sets.</p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">vecscript</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">vs</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">names</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">icons</span><span class="o">.</span><span class="n">list</span><span class="p">()</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">names</span> <span class="o">==</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">names</span><span class="p">)</span>
-<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">vs</span><span class="o">.</span><span class="n">icons</span><span class="o">.</span><span class="n">list</span><span class="p">(</span><span class="s2">"time"</span><span class="p">)[:</span><span class="mi">3</span><span class="p">]</span>
+<span class="go">['time.alarm', 'time.calendar', 'time.calendar_check']</span>
 </pre></div>
 </div>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="vecscript.library.icons.swatches">
-<span class="sig-name descname"><span class="pre">swatches</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="document.html#vecscript.Document" title="vecscript.Document"><span class="pre">Document</span></a></span></span><a class="headerlink" href="#vecscript.library.icons.swatches" title="Link to this definition">¶</a></dt>
-<dd><p>A sheet of every icon with its name, as a document (<code class="docutils literal notranslate"><span class="pre">doc.add(vs.icons.swatches())</span></code>).</p>
+<span class="sig-name descname"><span class="pre">swatches</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tag</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="document.html#vecscript.Document" title="vecscript.Document"><span class="pre">Document</span></a></span></span><a class="reference internal" href="../_modules/vecscript/library/icons.html#swatches"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#vecscript.library.icons.swatches" title="Link to this definition">¶</a></dt>
+<dd><p>A sheet of the icons with their names, as a document; with <cite>tag</cite>, the icons of one set.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>Document</em> – The sheet; a notebook shows it.</p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>tag</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – A set, as for <a class="reference internal" href="#vecscript.library.icons.list" title="vecscript.library.icons.list"><code class="xref py py-func docutils literal notranslate"><span class="pre">list()</span></code></a>. Defaults to None, every icon.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><em>Document</em> – The sheet; a notebook shows it.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If no icon is in the set <cite>tag</cite>.</p>
 </dd>
 </dl>
 <p class="rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">vecscript</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">vs</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">sheet</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">icons</span><span class="o">.</span><span class="n">swatches</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">sheet</span> <span class="o">=</span> <span class="n">vs</span><span class="o">.</span><span class="n">icons</span><span class="o">.</span><span class="n">swatches</span><span class="p">(</span><span class="s2">"weather"</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">sheet</span><span class="o">.</span><span class="n">width</span> <span class="o">&gt;</span> <span class="mi">0</span>
 <span class="go">True</span>
 </pre></div>

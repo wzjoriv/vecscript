@@ -1216,6 +1216,30 @@ the same words as an element’s bounds.</p>
 </dd></dl>
 
 <dl class="py property">
+<dt class="sig sig-object py" id="vecscript.model.attributes.ViewBox.x">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">x</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#vecscript.model.attributes.ViewBox.x" title="Link to this definition">¶</a></dt>
+<dd><p>Left edge, the same number as <cite>min_x</cite>, so a view box reads like a <code class="xref py py-class docutils literal notranslate"><span class="pre">BBox</span></code>.</p>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">vecscript.model.attributes</span><span class="w"> </span><span class="kn">import</span> <span class="n">ViewBox</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ViewBox</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">50</span><span class="p">)</span><span class="o">.</span><span class="n">x</span>
+<span class="go">10</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="vecscript.model.attributes.ViewBox.y">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">y</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#vecscript.model.attributes.ViewBox.y" title="Link to this definition">¶</a></dt>
+<dd><p>Top edge, the same number as <cite>min_y</cite>, so a view box reads like a <code class="xref py py-class docutils literal notranslate"><span class="pre">BBox</span></code>.</p>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">vecscript.model.attributes</span><span class="w"> </span><span class="kn">import</span> <span class="n">ViewBox</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ViewBox</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">50</span><span class="p">)</span><span class="o">.</span><span class="n">y</span>
+<span class="go">20</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py property">
 <dt class="sig sig-object py" id="vecscript.model.attributes.ViewBox.aspect_ratio">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">aspect_ratio</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><a class="headerlink" href="#vecscript.model.attributes.ViewBox.aspect_ratio" title="Link to this definition">¶</a></dt>
 <dd><p>Width divided by height; 0 when the height is zero.</p>
@@ -1470,7 +1494,7 @@ inherited from outside a scope keeps the document’s styles. Defaults to None.<
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-attributes-32-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-attributes-34-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -1502,7 +1526,7 @@ inherited from outside a scope keeps the document’s styles. Defaults to None.<
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-attributes-33-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-attributes-35-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -1535,7 +1559,7 @@ and the descendant, child (<code class="docutils literal notranslate"><span clas
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-attributes-34-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-attributes-36-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -1573,7 +1597,7 @@ strip CSS, such as sanitized notebook previews, still see every resolved value. 
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-attributes-35-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-attributes-37-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -1759,7 +1783,7 @@ match it tests only the element itself, so other elements alike share them.</p><
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-attributes-40-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-attributes-42-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -1783,7 +1807,7 @@ match it tests only the element itself, so other elements alike share them.</p><
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-attributes-41-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-attributes-43-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -1892,7 +1916,7 @@ when the document is written, so it does not change them.</p>
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<a class="reference internal image-reference" href="../_images/api-reference-attributes-45-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-attributes-45-0-0.svg" style="width: 30px;" />
+<a class="reference internal image-reference" href="../_images/api-reference-attributes-47-0-0.svg"><img alt="What the code above draws" src="../_images/api-reference-attributes-47-0-0.svg" style="width: 30px;" />
 </a>
 </figure>
 </dd></dl>
@@ -1929,7 +1953,7 @@ default theme), so a layout built before it joins a document measures themed tex
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-attributes-46-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-attributes-48-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -1956,7 +1980,7 @@ default theme), so a layout built before it joins a document measures themed tex
 </pre></div>
 </div>
 <figure class="snippet-result align-default">
-<img alt="What the code above draws" src="../_images/api-reference-attributes-47-0-0.svg" />
+<img alt="What the code above draws" src="../_images/api-reference-attributes-49-0-0.svg" />
 </figure>
 </dd></dl>
 
@@ -2087,6 +2111,8 @@ default theme), so a layout built before it joins a document measures themed tex
 </li>
 <li><a class="reference internal" href="#vecscript.model.attributes.ViewBox"><code class="docutils literal notranslate"><span class="pre">ViewBox</span></code></a><ul>
 <li><a class="reference internal" href="#vecscript.model.attributes.ViewBox.from_string"><code class="docutils literal notranslate"><span class="pre">ViewBox.from_string()</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.model.attributes.ViewBox.x"><code class="docutils literal notranslate"><span class="pre">ViewBox.x</span></code></a></li>
+<li><a class="reference internal" href="#vecscript.model.attributes.ViewBox.y"><code class="docutils literal notranslate"><span class="pre">ViewBox.y</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.model.attributes.ViewBox.aspect_ratio"><code class="docutils literal notranslate"><span class="pre">ViewBox.aspect_ratio</span></code></a></li>
 <li><a class="reference internal" href="#vecscript.model.attributes.ViewBox.svg_value"><code class="docutils literal notranslate"><span class="pre">ViewBox.svg_value()</span></code></a></li>
 </ul>
