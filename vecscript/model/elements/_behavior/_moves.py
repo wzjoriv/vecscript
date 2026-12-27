@@ -9,7 +9,7 @@ from numbers import Real
 from typing import TYPE_CHECKING, Any, Literal
 
 from ...._internal._boxes import measured_box
-from ...._internal._constants import MATRIX_3D
+from ...._internal._constants import MATRIX_3D, MIRROR_AXES
 from ...._internal._page import split_length
 from ...transform.matrix import Matrix, Point
 from ...transform.matrix3d import Matrix3D
@@ -22,7 +22,7 @@ from ._space import SpaceMethods
 if TYPE_CHECKING:
     from ...._internal._typing import Self
     from ....document import Document
-    from ....types import Geometry, LengthLike, PaddingLike, Pivot, TransformLike
+    from ....types import Geometry, LengthLike, PaddingLike, Pivot, PointLike, TransformLike
     from ...attributes.viewbox import ViewBox
     from ...pathdata.data import BBox
     from ...pathdata.frame import PathFrame
@@ -328,6 +328,63 @@ class TransformMethods(SpaceMethods, _Host):
         BBox(x=0.0, y=-10.0, width=10.0, height=10.0)
         """
         return self.scale(1, -1, about=about, local=local)
+
+    def mirror(self, axis: Literal["x", "y"] | tuple[PointLike, PointLike] = "x", *,
+               about: Pivot | None = None) -> Self:
+        """Return a mirrored copy; the element itself does not change.
+
+        Parameters
+        ----------
+        axis : {"x", "y"} or (point, point), optional
+            ``"x"`` mirrors left-right as :meth:`flip_x` does, ``"y"`` top-bottom as :meth:`flip_y` does, and two
+            points mirror across the line through them, in parent coordinates. Defaults to ``"x"``.
+        about : str or (float, float), optional
+            Point on the mirror line for ``"x"`` and ``"y"``, as for :meth:`rotate`. Defaults to the
+            :attr:`anchor`.
+
+        Returns
+        -------
+        Transformable
+            The mirrored copy, not yet in any parent.
+
+        Raises
+        ------
+        TypeError
+            If `about` is given with a line, which already places the mirror.
+        ValueError
+            If `axis` is another word, or its two points are the same.
+
+        See Also
+        --------
+        flip_x, flip_y : Mirror the element itself.
+
+        Examples
+        --------
+        >>> import vecscript as vs
+        >>> doc = vs.Document(200, 100)
+        >>> left = doc.rect(10, 10, 40, 20)
+        >>> right = doc.add(left.mirror(about=(100, 0)))
+        >>> right.bbox
+        BBox(x=150.0, y=10.0, width=40.0, height=20.0)
+        >>> diagonal = left.mirror(((0, 0), (1, 1)))
+        >>> diagonal.bbox
+        BBox(x=10.0, y=10.0, width=20.0, height=40.0)
+        """
+        if isinstance(axis, str):
+            if axis not in MIRROR_AXES:
+                raise ValueError(f"mirror axis {axis!r}: use 'x' (left-right), 'y' (top-bottom) or two points")
+            copy = self.clone()
+            return copy.flip_x(about=about) if axis == "x" else copy.flip_y(about=about)
+        if about is not None:
+            raise TypeError("mirror() takes about= with 'x' or 'y'; a line already places the mirror")
+        (x1, y1), (x2, y2) = ((float(value) for value in point) for point in axis)
+        dx, dy = x2 - x1, y2 - y1
+        square = dx * dx + dy * dy
+        if square == 0:
+            raise ValueError(f"mirror line needs two different points, got {axis[0]!r} twice")
+        cos, sin = (dx * dx - dy * dy) / square, 2 * dx * dy / square
+        reflection = Matrix.translate(x1, y1) @ Matrix(cos, sin, sin, -cos, 0.0, 0.0) @ Matrix.translate(-x1, -y1)
+        return self.clone().apply(reflection)
 
     def apply(self, transform: TransformLike, *, local: bool = False) -> Self:
         """Compose an arbitrary transform (no pivot), in the parent frame unless *local*.

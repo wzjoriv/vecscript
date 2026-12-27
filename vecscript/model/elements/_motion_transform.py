@@ -23,6 +23,7 @@ from ..._internal._constants import (
 )
 from ..._internal._numbers import format_number
 from ..._internal._page import split_length
+from ..._internal._sides import preset_side
 from ..theme.theme import motion_defaults
 from .animation import AnimateTransform
 
@@ -563,7 +564,7 @@ class TransformPresets:
                  ease: EaseLike | None = None) -> Motion:
         """Arrive from *distance* units toward a side (``left``, ``right``, ``top``, ``bottom``)."""
         duration, ease = motion_defaults(self.element, duration, ease)
-        dx, dy = SIDES[side]
+        dx, dy = SIDES[preset_side("slide_in", side, SIDES)]
         far, late = split_length(distance, self.element)
         return self._transform("translate", f"{dx * far:g} {dy * far:g}", "0 0", duration, begin, repeat,
                                freeze, ease, {"from": [[(dx * far, dx * late), (dy * far, dy * late)]]})

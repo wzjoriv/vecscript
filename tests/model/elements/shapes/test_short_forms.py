@@ -106,3 +106,15 @@ def test_wrong_counts_list_the_accepted_forms(call, accepted):
 def test_rect_negative_size_says_how_to_mirror(size):
     with pytest.raises(ValueError, match="flip_x"):
         vs.Rect(*size)
+
+
+class TestRectFromBox:
+    def test_a_lone_bbox_draws_that_box(self):
+        box = vs.BBox(40, 40, 20, 20)
+        assert attrs(vs.Rect(box)) == {"x": 40, "y": 40, "width": 20, "height": 20}
+        assert str(vs.Document(100, 100).rect(box, fill="red")) == str(vs.Rect(40, 40, 20, 20, fill="red"))
+
+    @pytest.mark.parametrize("value", [object(), [1, 2, 3], {"w": 1}])
+    def test_other_non_numbers_are_refused(self, value):
+        with pytest.raises(TypeError, match="rect size must be a length, a point or a BBox"):
+            vs.Rect(value)

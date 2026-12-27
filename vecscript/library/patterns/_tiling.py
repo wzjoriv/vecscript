@@ -128,7 +128,7 @@ def herringbone(*, size: float = DEFAULT_GAP, gap: float = TILE_GAP, angle: floa
     --------
     >>> import vecscript as vs
     >>> floor = vs.patterns.herringbone(size=5)
-    >>> floor.get("width"), floor.get("patternTransform")
+    >>> floor.get("width"), str(floor.get("patternTransform"))
     (20, 'rotate(45)')
     """
     period = 4 * size

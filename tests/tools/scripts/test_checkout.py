@@ -3,6 +3,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
+pytest.importorskip("typer", reason="the developer tools need the dev extra")
+
 ROOT = Path(__file__).resolve().parents[3]
 CODE = """
 import subprocess, sys

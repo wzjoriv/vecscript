@@ -337,7 +337,7 @@ def wood(color: ColorLike = WOOD[0], background: ColorLike = WOOD[1], *, scale: 
     --------
     >>> import vecscript as vs
     >>> wood = vs.patterns.wood(angle=90)
-    >>> wood.get("patternTransform")
+    >>> str(wood.get("patternTransform"))
     'rotate(90)'
     """
     grain_lines = _mask(size, (scale * 10, scale), 3, "fractal", seed, table=WOOD_RINGS)

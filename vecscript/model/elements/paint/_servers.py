@@ -271,3 +271,4 @@ class Gradient(
         self._assign(gradient_units=gradient_units, spread_method=spread_method)
 
     _transform_attribute: ClassVar[str] = "gradientTransform"
+    _attribute_converters: ClassVar[dict[str, Any]] = {"gradientTransform": Transformable._attribute_converters["transform"]}

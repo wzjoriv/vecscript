@@ -10,6 +10,10 @@ from types import MappingProxyType
 from typing import Final
 
 __all__ = [
+    "MIRROR_AXES",
+    "AXIS_SIDES",
+    "CENTER_SPELLINGS",
+    "SIDE_DIRECTIONS",
     "CSS_FILTER_FUNCTIONS",
     "ACCENT",
     "BUILD_EPOCH",
@@ -1272,3 +1276,16 @@ BUILD_EPOCH: Final = datetime(1980, 1, 1, tzinfo=timezone.utc)
 CSS_FILTER_FUNCTIONS: Final = frozenset({"blur", "brightness", "contrast", "drop-shadow", "grayscale", "hue-rotate",
                                          "invert", "opacity", "saturate", "sepia"})
 """The functions a CSS ``filter`` value may call, besides ``url()``."""
+
+
+CENTER_SPELLINGS: Final = frozenset({"centre", "middle"})
+"""Other spellings of ``center`` in a point or side name (``"centre"``, ``"top_middle"``)."""
+
+AXIS_SIDES: Final = (("left", "right"), ("top", "bottom"))
+"""The sides at the start and the end of each axis: x runs from left to right, y from top to bottom."""
+
+SIDE_DIRECTIONS: Final = ("a horizontal side", "a vertical side")
+"""How an error names the sides of each axis (x's left and right are horizontal sides)."""
+
+MIRROR_AXES: Final = ("x", "y")
+"""The words ``mirror()`` takes for its axis: ``x`` mirrors left-right, ``y`` top-bottom."""

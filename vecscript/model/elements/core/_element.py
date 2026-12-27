@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import functools
 from collections.abc import Callable, Mapping
+from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, ClassVar, Final, Literal, TypeVar, overload
 
 from ...._internal import _generation
@@ -20,7 +21,7 @@ from ...._internal._constants import (
     ISOLATED_LAYERS,
 )
 from ...._internal._follow import is_follower, track
-from ...._internal._generation import _CURRENT, _IDS, _SHAPES, Attributes, Children
+from ...._internal._generation import _CURRENT, _IDS, _SHAPES, Attributes, Children, ConvertedAttributes
 from ...._internal._parts import DRAWN, EDITED, EDITS, PARTS, edited, remember
 from ...._internal._theme_frames import BUILT_IN, built_in
 from ....errors import UnknownAttributeError, UnknownKeywordError
@@ -127,6 +128,11 @@ class Element(Construction, AttributeAccess, TreeEditing, DrawingOrder, Queryabl
     _forward_common = staticmethod(forward_common)
     _z_attribute: ClassVar[bool] = False
     """True for the light sources whose ``z=`` is the SVG ``z`` attribute; elsewhere ``z=`` sets :attr:`z`."""
+    _attribute_converters: ClassVar[Mapping[str, Callable[[Any], Any]]] = {}
+    """The conversions of this class's own value-converting properties by SVG name (``{"d": ...}``); merged
+    with the bases' into :attr:`_attributes_type`, so ``set`` and ``attributes[...]`` store what they store."""
+    _attributes_type: ClassVar[type[Attributes]] = Attributes
+    """The attribute dict class of this element class: :class:`Attributes`, or a :class:`ConvertedAttributes`."""
 
     def __init_subclass__(
         cls,
@@ -145,6 +151,12 @@ class Element(Construction, AttributeAccess, TreeEditing, DrawingOrder, Queryabl
         (``{"pptx": write_badge}``).
         """
         super().__init_subclass__(**kwargs)
+        merged: dict[str, Callable[[Any], Any]] = {}
+        for base in reversed(cls.__mro__):
+            merged.update(base.__dict__.get("_attribute_converters", {}))
+        if merged != dict(cls._attributes_type.converters):
+            cls._attributes_type = type(f"{cls.__name__}Attributes", (ConvertedAttributes,),
+                                        {"__slots__": (), "converters": MappingProxyType(merged)})
         if category is not None:
             cls.category = category
         if content_model is not None:
@@ -162,7 +174,7 @@ class Element(Construction, AttributeAccess, TreeEditing, DrawingOrder, Queryabl
         **extra: AttrValue,
     ) -> None:
         fields = self.__dict__
-        fields["attributes"] = Attributes()
+        fields["attributes"] = self._attributes_type()
         fields["children"] = Children()
         fields["parent"] = None
         frame = built_in()
@@ -224,8 +236,8 @@ class Element(Construction, AttributeAccess, TreeEditing, DrawingOrder, Queryabl
     def __setattr__(self, name: str, value: AttrValue) -> None:
         if name in INSTANCE_FIELDS or name.startswith("_") and not name.endswith("_"):
             if name == "attributes":
-                if type(value) is not Attributes:
-                    value = Attributes(value)
+                if type(value) is not self._attributes_type:
+                    value = self._attributes_type(value)
             elif name == "children" and type(value) is not Children:
                 value = Children(value)
             object.__setattr__(self, name, value)

@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Any, ClassVar, Literal, TypeVar
 
 from ..._internal._component import CHILD_STATES, component
 from ..._internal._generation import bump
-from .._box_points import side_choice
+from ..._internal._sides import side_choice
 from ..elements.core import Element
 from ..pathdata.data import BBox
 from ._constants import ALIGN_SHARE, ALIGNMENTS, GRID_ALIGN, STRETCH, TRACKS, VISUAL

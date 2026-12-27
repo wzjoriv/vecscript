@@ -1,9 +1,8 @@
 {
  "tests/_document/test_converters.py": {
-  "reportArgumentType": 5
+  "reportArgumentType": 1
  },
  "tests/_document/test_document.py": {
-  "reportArgumentType": 1,
   "reportIndexIssue": 1,
   "reportOptionalMemberAccess": 3
  },
@@ -433,8 +432,7 @@
   "reportAbstractUsage": 1
  },
  "tests/model/layout/test_layout_box.py": {
-  "reportArgumentType": 1,
-  "reportOperatorIssue": 1
+  "reportArgumentType": 1
  },
  "tests/model/layout/test_layout_content.py": {
   "reportArgumentType": 3,

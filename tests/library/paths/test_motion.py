@@ -141,3 +141,12 @@ def test_a_soft_wipe_in_then_out_plays_both():
     assert _coverage(doc, 0).max() < 0.02
     assert _coverage(doc, 1.5).max() > 0.98
     assert _coverage(doc, 3.5).max() < 0.02
+
+
+@pytest.mark.parametrize("preset", ["wipe_in", "wipe_out", "slide_in"])
+def test_side_presets_say_the_side_comes_first(preset):
+    motion = vs.rect(0, 0, 10, 10).animate
+    with pytest.raises(TypeError, match=rf"{preset}\(\) takes the side first.*{preset}\('left', 1\)"):
+        getattr(motion, preset)(1)
+    with pytest.raises(ValueError, match=rf"{preset} side 'diagonal': use one of 'left'"):
+        getattr(motion, preset)("diagonal")

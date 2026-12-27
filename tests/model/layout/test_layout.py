@@ -350,3 +350,28 @@ def test_animations_of_a_layout_take_no_slot():
     assert corner(late) == (0, 12)
     params = grid.to_params()
     assert params is not None and {child.tag for child in params["children"][-2:]} == {"animate", "animateTransform"}
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_turned_children_reopen_to_the_same_digits(seed):
+    import random
+    import warnings
+
+    pick = random.Random(seed)
+    for _ in range(40):
+        doc = vs.Document(400, 400)
+        kind = pick.choice(["VStack", "HStack", "Grid"])
+        options = {"columns": 2, "align": "start", "justify": "start"} if kind == "Grid" else {}
+        layout = doc.add(getattr(vs, kind)(gap=pick.choice([0, 3.3]), padding=pick.choice([0, 2.5]), **options))
+        for _ in range(pick.randint(1, 6)):
+            shape = pick.choice([
+                lambda: vs.Rect(pick.uniform(5, 60), pick.uniform(5, 40)),
+                lambda: vs.Circle(pick.uniform(3, 20)),
+                lambda: vs.Ellipse(pick.uniform(3, 20), pick.uniform(3, 20)),
+                lambda: vs.Text("Hi there", font_size=pick.uniform(8, 20)),
+            ])()
+            layout.add(shape.rotate(pick.uniform(-180, 180)))
+        text = doc.to_string()
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            assert vs.Document.from_string(text).to_string() == text
