@@ -4,7 +4,7 @@ Reference resolution and geometry for ``<use>``.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 
 from ...._internal._boxes import measured_box
 from ...._internal._typing import Self
@@ -32,7 +32,8 @@ def _viewport_size(symbol: Element, use: Element) -> tuple[float, float] | None:
 
     around = viewport_size(use)
     sizes = []
-    for index, (name, axis) in enumerate((("width", "x"), ("height", "y"))):
+    axes: tuple[tuple[str, Literal["x", "y"]], ...] = (("width", "x"), ("height", "y"))
+    for index, (name, axis) in enumerate(axes):
         value = use.get(name)
         value = symbol.get(name) if value is None else value
         if value is not None:
