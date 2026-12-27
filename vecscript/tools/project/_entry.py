@@ -22,6 +22,8 @@ from ._config import ProjectConfig
 from ._constants import DEFAULT_NOTEBOOK_OBJECT, FONT_SUFFIXES, NOTEBOOK_SUFFIX, SCENE_MODULE
 
 if TYPE_CHECKING:
+    from typing_extensions import TypeIs
+
     from ...document import Document
     from ...library.fonts import FontBuilder
     from ...motion.video import Scene
@@ -172,8 +174,7 @@ def load_object(config: ProjectConfig) -> object:
         raise ProjectError(f"{where}: {Path(module.__file__ or target).name} has no {attribute!r}") from None
 
 
-
-def is_scene(item: object) -> bool:
+def is_scene(item: object) -> TypeIs[Scene | type[Scene]]:
     """Whether *item* is a ``vs.video.Scene`` or a Scene class.
 
     A scene exists only once ``vs.video`` is imported, so a build of pages never loads the video stack to ask.
