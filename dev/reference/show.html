@@ -584,8 +584,9 @@ in one live browser tab from a script. The guide is <a class="reference internal
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>One browser tab, opened on the first picture and updated in place by later ones.</p>
 <p>The server starts on the first <a class="reference internal" href="#vecscript.tools.show.show" title="vecscript.tools.show.show"><code class="xref py py-meth docutils literal notranslate"><span class="pre">show()</span></code></a>, on <em>port</em> or the next free one, in a daemon thread. A tab
-left open on that port by an earlier run reconnects within a second; otherwise the default browser
-opens one. When the program ends the tab keeps its last picture; a program with controls up keeps
+left open on that port by an earlier run reconnects in a moment and shows the picture; when none has
+within <em>reconnect</em> seconds the default browser opens one. The script never waits for that: it goes on
+drawing while the tab connects. When the program ends the tab keeps its last picture; a program with controls up keeps
 serving them until Ctrl+C when run from a terminal.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>

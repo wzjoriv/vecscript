@@ -526,8 +526,9 @@
 <span class="w">    </span><span class="sd">"""One browser tab, opened on the first picture and updated in place by later ones.</span>
 
 <span class="sd">    The server starts on the first :meth:`show`, on *port* or the next free one, in a daemon thread. A tab</span>
-<span class="sd">    left open on that port by an earlier run reconnects within a second; otherwise the default browser</span>
-<span class="sd">    opens one. When the program ends the tab keeps its last picture; a program with controls up keeps</span>
+<span class="sd">    left open on that port by an earlier run reconnects in a moment and shows the picture; when none has</span>
+<span class="sd">    within *reconnect* seconds the default browser opens one. The script never waits for that: it goes on</span>
+<span class="sd">    drawing while the tab connects. When the program ends the tab keeps its last picture; a program with controls up keeps</span>
 <span class="sd">    serving them until Ctrl+C when run from a terminal.</span>
 
 <span class="sd">    Parameters</span>
@@ -562,6 +563,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">reconnect</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">at_exit</span> <span class="o">=</span> <span class="n">reconnect</span><span class="p">,</span> <span class="n">at_exit</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">server</span><span class="p">:</span> <span class="n">ShowServer</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">opened</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_opener</span><span class="p">:</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_start</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ShowServer</span><span class="p">:</span>
@@ -586,6 +588,13 @@
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">opened</span><span class="p">:</span>
             <span class="k">return</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">opened</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">reconnect</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_opener</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_reach</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">server</span><span class="p">,),</span> <span class="n">name</span><span class="o">=</span><span class="s2">"vecscript-open"</span><span class="p">,</span> <span class="n">daemon</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_opener</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_reach</span><span class="p">(</span><span class="n">server</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_reach</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">server</span><span class="p">:</span> <span class="n">ShowServer</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">reconnect</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">server</span><span class="o">.</span><span class="n">seen</span><span class="o">.</span><span class="n">wait</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">reconnect</span><span class="p">):</span>
             <span class="k">return</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">opener</span><span class="p">(</span><span class="n">server</span><span class="o">.</span><span class="n">url</span><span class="p">):</span>
@@ -633,6 +642,8 @@
         <span class="n">server</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">server</span>
         <span class="k">if</span> <span class="n">server</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">opened</span><span class="p">:</span>
             <span class="k">return</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_opener</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_opener</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
         <span class="k">if</span> <span class="n">server</span><span class="o">.</span><span class="n">panels</span> <span class="ow">and</span> <span class="n">_interactive</span><span class="p">():</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">announce</span><span class="p">(</span><span class="sa">f</span><span class="s2">"vecscript: controls at </span><span class="si">{</span><span class="n">server</span><span class="o">.</span><span class="n">url</span><span class="si">}</span><span class="s2">; press Ctrl+C to stop"</span><span class="p">)</span>
             <span class="k">try</span><span class="p">:</span>
