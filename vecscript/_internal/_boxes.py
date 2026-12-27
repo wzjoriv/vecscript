@@ -14,13 +14,15 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any, TypeVar
 
+from ._constants import COMPUTED_MEMO
 from ._errors import RelativeLengthError
-from ._generation import LAYOUT_PASS, generation, shape_generation
+from ._generation import LAYOUT_PASS, generation, reshaped, shape_generation
 
 if TYPE_CHECKING:
     from ..model.elements.core import Element
 
-__all__ = ["BOXES", "PASS_BOXES", "SHAPE_BOXES", "cached_box", "cached_shape_box", "measured_box", "shape_bounded"]
+__all__ = ["BOXES", "PASS_BOXES", "SHAPE_BOXES", "cached_box", "cached_shape_box", "measured_box", "reshape",
+           "shape_bounded"]
 
 T = TypeVar("T")
 
@@ -33,6 +35,8 @@ SHAPE_BOXES = "_shape_boxes"
 {kind: box})``."""
 LEAF_TAGS = frozenset({"rect", "circle", "ellipse", "line", "polyline", "polygon", "path", "image", "text"})
 """Tags whose boxes in their own coordinates can rest on their own state alone (see :func:`shape_bounded`)."""
+ALONE_TAGS = LEAF_TAGS - {"text"}
+"""Shapes whose geometry no other element's own box reads, unless they are named or drawn as a marker."""
 
 _CONTEXT: list[Any] = []
 """Readers of the layout pass, the active theme and the static-fonts switch, bound on first use."""
@@ -194,6 +198,43 @@ def cached_shape_box(element: Element, kind: str, compute: Callable[[], T]) -> T
     return value
 
 
+def reshape(element: Element, key: str, value: Any) -> None:
+    """Write the geometry attribute *key* of *element*, keeping every other shape's boxes when nothing measures through it.
+
+    A layout sizing its box or a child rect changes that shape alone: no text or other shape measures through a
+    shape without an ``id`` outside a ``<marker>``, so their boxes stay kept (the tree generation still moves, so
+    every box around it is measured again). Any other element is written as usual.
+
+    Parameters
+    ----------
+    element : Element
+        The shape.
+    key : str
+        A geometry attribute (``"width"``, ``"d"``, ...).
+    value : object
+        The new value.
+
+    Examples
+    --------
+    >>> import vecscript as vs
+    >>> from vecscript._internal._boxes import reshape
+    >>> label, box = vs.text("a"), vs.rect(0, 0, 4, 2)
+    >>> width = label.local_bbox.width
+    >>> reshape(box, "width", 10)
+    >>> box.local_bbox.width, label.local_bbox.width == width
+    (10.0, True)
+    """
+    if not _alone(element):
+        element.attributes[key] = value
+        return
+    attributes = element.attributes
+    convert = getattr(attributes, "converters", {}).get(key)
+    reshaped(attributes, key, value if convert is None or value is None else convert(value))
+    fields = element.__dict__
+    fields.pop(SHAPE_BOXES, None)
+    fields.pop(COMPUTED_MEMO, None)
+
+
 _PLAIN: dict[type, bool] = {}
 """Whether each class measures itself with the built-in shape, image and text methods."""
 
@@ -206,3 +247,15 @@ def _measured_plainly(cls: type) -> bool:
         known = _PLAIN[cls] = (getattr(local, "__module__", "").startswith("vecscript.model.elements.")
                                and getattr(visual, "__module__", "") == "vecscript.model.elements._behavior._convert")
     return known
+
+
+def _alone(element: Element) -> bool:
+    """Whether no other element's own box reads *element*'s geometry: an unnamed shape outside any ``<marker>``."""
+    if element.tag not in ALONE_TAGS or "id" in element.attributes:
+        return False
+    node = element.parent
+    while node is not None:
+        if node.tag == "marker":
+            return False
+        node = node.parent
+    return True
