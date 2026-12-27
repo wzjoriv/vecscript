@@ -17,7 +17,7 @@ from ..elements import Transformable
 from ..elements.core import Element
 from ..pathdata.data import BBox
 from ..transform.matrix import Matrix
-from ._constants import RESIZABLE_TAGS, TOLERANCE, VISUAL
+from ._constants import RESIZABLE_TAGS, SETTLED_SHIFT, TOLERANCE, VISUAL
 
 if TYPE_CHECKING:
     from ...types import SizingMode
@@ -175,6 +175,8 @@ def _child_bbox(child: Element, measure: SizingMode = VISUAL) -> BBox | None:
 def move(child: Element, box: BBox, x: float, y: float) -> None:
     """Translate *child*, measured at *box*, so the box's top-left corner lands on ``(x, y)``.
 
+    A child already within :data:`SETTLED_SHIFT` of the spot stays, so a reopened file keeps its saved digits.
+
     A nested ``<svg>``, which takes no transform in SVG 1.1, moves by its ``x`` and ``y``.
 
     Parameters
@@ -200,7 +202,7 @@ def move(child: Element, box: BBox, x: float, y: float) -> None:
     BBox(x=5.0, y=6.0, width=4.0, height=2.0)
     """
     dx, dy = x - box.x, y - box.y
-    if abs(dx) <= TOLERANCE and abs(dy) <= TOLERANCE:
+    if abs(dx) <= SETTLED_SHIFT and abs(dy) <= SETTLED_SHIFT:
         return
     if child.tag == "svg":
         child.update(x=_number(box.x + dx), y=_number(box.y + dy))

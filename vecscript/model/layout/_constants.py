@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Final
 
+from ..._internal._constants import DEFAULT_PRECISION
+
 if TYPE_CHECKING:
     from ...types import SizingMode
 
@@ -49,6 +51,7 @@ __all__ = [
     "STRETCH",
     "TEXT_ALIGN",
     "TEXT_ALIGNS",
+    "SETTLED_SHIFT",
     "TOLERANCE",
     "VISUAL",
 ]
@@ -97,7 +100,12 @@ RESIZABLE_TAGS: Final = frozenset({"rect", "image"})
 """Tags whose ``width`` and ``height`` a layout may set to stretch them."""
 
 TOLERANCE: Final = 1e-9
-"""Moves and resizes smaller than this are skipped, so laying out twice changes nothing."""
+"""Resizes smaller than this are skipped, so laying out twice changes nothing."""
+
+SETTLED_SHIFT: Final = 10.0 ** (1 - DEFAULT_PRECISION)
+"""Moves this small or smaller are skipped: ten steps of the decimals files are saved with. A reopened file
+measures its children from rounded numbers (a turned child's angle, its size), which puts each a few steps
+off where the layout first put it; leaving those alone keeps the saved text, so it writes the same digits."""
 
 POINTS: Final[dict[str, tuple[float, float]]] = {
     "center": (0.5, 0.5),
