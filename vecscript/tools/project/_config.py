@@ -13,6 +13,7 @@ from typing import Any
 import tomlkit
 from tomlkit.exceptions import TOMLKitError
 
+from ..._internal._messages import suggest
 from ...errors import ProjectError
 from ...formats import writers as format_writers
 from ...model.color import parse_color
@@ -271,7 +272,8 @@ def find_manifest(start: Path) -> tuple[Path, Mapping[str, Any]]:
 def _unknown(source: Path, where: str, keys: Mapping[str, Any], allowed: frozenset[str]) -> None:
     for key in keys:
         if key not in allowed:
-            raise ProjectError(f"{source}: unknown key {where}{key!r}; expected one of {', '.join(sorted(allowed))}")
+            hint = suggest(key, sorted(allowed), n=1) or f"; expected one of {', '.join(sorted(allowed))}"
+            raise ProjectError(f"{source}: unknown key {where + key!r}{hint}")
 
 
 def check_size(source: Path, value: object) -> SizeSpec:
@@ -296,7 +298,8 @@ def check_formats(where: str, formats: Sequence[object]) -> tuple[str, ...]:
     names = tuple(str(name).lower() for name in formats)
     for name in names:
         if name not in known:
-            raise ProjectError(f"{where}: unknown format {name!r}; expected one of {', '.join(sorted(known))}")
+            hint = suggest(name, sorted(known), n=1) or f"; expected one of {', '.join(sorted(known))}"
+            raise ProjectError(f"{where}: unknown format {name!r}{hint}")
     return names
 
 

@@ -1,33 +1,31 @@
 """
-Notebook entries: ``main.ipynb`` written from a ``# %%`` script, and run headlessly for ``vecscript build``.
+Notebook entries: ``main.ipynb`` written from a ``# %%`` script, and read as a module for ``vecscript build``.
 """
 
 from __future__ import annotations
 
 import ast
 import json
-import os
 import sys
-from collections.abc import Sequence
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
-from ..._internal._platform import missing
 from ...errors import ProjectError
 from ._config import ProjectConfig
 from ._constants import (
+    CELL_MAGIC,
     CELL_MARKER,
-    HEADLESS_ENV,
     KERNEL,
+    MAGIC_PREFIXES,
     MAIN_GUARD,
     MARKDOWN_TAG,
     NBFORMAT,
     NBFORMAT_MINOR,
-    NOTEBOOK_TIMEOUT,
     PREVIEW_CELLS,
 )
 
-__all__ = ["headless", "kernel_object", "notebook_of", "run_notebook"]
+__all__ = ["kernel_object", "notebook_module", "notebook_of"]
 
 
 def _cells(text: str) -> list[tuple[str, str]]:
@@ -67,11 +65,6 @@ def notebook_of(script: str) -> dict[str, Any]:
             "nbformat": NBFORMAT, "nbformat_minor": NBFORMAT_MINOR}
 
 
-def headless() -> bool:
-    """Whether this kernel is running a project notebook for ``vecscript build``."""
-    return bool(os.environ.get(HEADLESS_ENV))
-
-
 def kernel_object(name: str) -> object | None:
     """The notebook's own *name* when called from inside a Jupyter kernel that defines it, else None."""
     main = sys.modules.get("__main__")
@@ -80,31 +73,36 @@ def kernel_object(name: str) -> object | None:
     return getattr(main, name, None)
 
 
-def run_notebook(config: ProjectConfig, notebook: Path, formats: Sequence[str]) -> list[Path]:
-    """Execute *notebook* in a fresh kernel and build the outputs there with its own entry object."""
-    try:
-        import nbformat
-        from nbclient import NotebookClient
-        from nbclient.exceptions import CellExecutionError
-    except ImportError:
-        raise missing("notebook", f"{config.source}: running {notebook.name}", ProjectError) from None
+def notebook_module(config: ProjectConfig, notebook: Path) -> ModuleType:
+    """Run *notebook*'s code cells as a module named after the file, skipping the cells that only show things.
+
+    A cell whose every statement is an expression (``doc``, ``vs.explore(build)``, ``project.preview()``)
+    is left out, and so are IPython magics (``%`` and ``!`` lines, ``%%`` cells), so a build runs the
+    definitions the entry needs and nothing it only displays.
+    """
     if not notebook.is_file():
-        raise ProjectError(f"{config.source}: project.entry {config.entry!r}: no notebook {notebook.name} in {config.root}")
-    document = nbformat.read(notebook, as_version=NBFORMAT)
-    document.cells.append(nbformat.v4.new_code_cell(
-        "import json as _json, os as _os, vecscript as _vecscript\n"
-        f"_os.environ.pop({HEADLESS_ENV!r}, None)\n"
-        f"print(_json.dumps([str(p) for p in _vecscript.Project.load({str(config.root)!r}).build({list(formats)!r})]))"))
-    previous = os.environ.get(HEADLESS_ENV)
-    os.environ[HEADLESS_ENV] = "1"
+        raise ProjectError(f"{config.source}: project.entry {config.entry!r}: no notebook {notebook.name} in "
+                           f"{config.root}")
     try:
-        NotebookClient(document, timeout=NOTEBOOK_TIMEOUT, resources={"metadata": {"path": str(config.root)}}).execute()
-    except CellExecutionError as error:
-        raise ProjectError(f"{notebook}: a cell failed\n{error}") from None
-    finally:
-        if previous is None:
-            os.environ.pop(HEADLESS_ENV, None)
-        else:
-            os.environ[HEADLESS_ENV] = previous
-    printed = "".join(output.get("text", "") for output in document.cells[-1].outputs if output.output_type == "stream")
-    return [Path(path) for path in json.loads(printed.strip().splitlines()[-1])]
+        cells = json.loads(notebook.read_text(encoding="utf-8"))["cells"]
+    except (ValueError, KeyError, TypeError) as error:
+        raise ProjectError(f"{notebook}: not a notebook ({error})") from None
+    module = ModuleType(notebook.stem)
+    module.__file__ = str(notebook)
+    sys.modules[notebook.stem] = module
+    for number, cell in enumerate(cells, 1):
+        if cell.get("cell_type") != "code":
+            continue
+        source = _plain_python(cell.get("source", ""))
+        tree = ast.parse(source, f"{notebook.name} cell {number}")
+        if tree.body and not all(isinstance(statement, ast.Expr) for statement in tree.body):
+            exec(compile(tree, f"{notebook.name} cell {number}", "exec"), module.__dict__)
+    return module
+
+
+def _plain_python(source: str | list[str]) -> str:
+    """A cell's source without IPython magics; a ``%%`` cell magic leaves nothing."""
+    text = "".join(source) if isinstance(source, list) else source
+    if text.lstrip().startswith(CELL_MAGIC):
+        return ""
+    return "".join(line for line in text.splitlines(keepends=True) if not line.lstrip().startswith(MAGIC_PREFIXES))

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import sys
 import types
 from pathlib import Path
@@ -169,12 +170,15 @@ def test_parse_size() -> None:
 def test_new_and_build_print_paths_as_typed_from_the_working_folder(runner: CliRunner, tmp_path: Path,
                                                                     monkeypatch: pytest.MonkeyPatch) -> None:
     made = runner.invoke(app, ["new", "club", "--preset", "social"])
-    assert made.exit_code == 0 and made.output.splitlines()[0] == "created club"
+    assert made.exit_code == 0
+    assert made.output.splitlines() == ["created club from the social preset",
+                                        "next: cd club, then vecscript preview (a live page) or vecscript build "
+                                        f"(writes output{os.sep})"]
     built = runner.invoke(app, ["build", "--format", "svg", "--path", "club"])
     assert built.exit_code == 0
-    assert built.output.split() == [str(Path("club", "output", name)) for name in ("club-link.svg", "club-square.svg")]
+    assert built.output.strip() == f"wrote 2 files to {Path('club', 'output')}{os.sep}: club-link.svg, club-square.svg"
     elsewhere = tmp_path / "elsewhere"
     elsewhere.mkdir()
     monkeypatch.chdir(elsewhere)
     again = runner.invoke(app, ["build", "--format", "svg", "--path", str(tmp_path / "club")])
-    assert again.output.split()[0] == str((tmp_path / "club" / "output" / "club-link.svg").resolve())
+    assert str((tmp_path / "club" / "output").resolve()) in again.output

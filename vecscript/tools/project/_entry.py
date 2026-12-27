@@ -8,11 +8,14 @@ import functools
 import importlib
 import os
 import sys
+import traceback
 from collections.abc import Callable, Generator, Mapping
 from contextlib import contextmanager
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from ..._internal._messages import suggest
+from ..._internal._pictured import quiet
 from ..._internal._presets import FONTS
 from ..._internal._registry import REGISTRIES
 from ...errors import ProjectError
@@ -21,13 +24,14 @@ from ...model.theme.theme import themes
 from ...motion.video import Scene
 from ._config import ProjectConfig
 from ._constants import DEFAULT_NOTEBOOK_OBJECT, FONT_SUFFIXES, NOTEBOOK_SUFFIX
+from ._notebook import notebook_module
 
 if TYPE_CHECKING:
     from ...document import Document
     from ...library.fonts import FontBuilder
 
-__all__ = ["FontPage", "Item", "NamedPage", "active_config", "activated", "entry_parts", "items_of", "load_object", "load_theme",
-           "project_scope", "register_fonts", "resolve_theme", "working_directory"]
+__all__ = ["FontPage", "Item", "NamedPage", "active_config", "activated", "entry_parts", "importing", "items_of", "load_object", "load_theme",
+           "project_frames", "project_scope", "project_traceback", "register_fonts", "resolve_theme", "working_directory"]
 
 Item = type[Scene] | Scene | Callable[..., Any]
 
@@ -66,6 +70,7 @@ class FontPage(NamedPage):
 
 _FONTS: set[tuple[tuple[Path, float], ...]] = set()
 _ACTIVE: list[ProjectConfig] = []
+_IMPORTING: list[ProjectConfig] = []
 
 
 @contextmanager
@@ -76,6 +81,11 @@ def activated(config: ProjectConfig) -> Generator[None, None, None]:
         yield
     finally:
         del _ACTIVE[max(i for i, item in enumerate(_ACTIVE) if item is config)]   # by identity: equal configs differ
+
+
+def importing() -> bool:
+    """Whether a project's entry is being imported, when a ``build()`` or ``preview()`` at its top level does nothing."""
+    return bool(_IMPORTING)
 
 
 def active_config() -> ProjectConfig | None:
@@ -148,6 +158,22 @@ def project_scope(root: Path, entry: str | None = None) -> Generator[None, None,
             registry.restore(state)
 
 
+def project_frames(root: Path, error: BaseException) -> list[traceback.FrameSummary]:
+    """The frames of *error*'s traceback that run code in the project folder *root*, outermost first."""
+    folder = root.resolve()
+    return [frame for frame in traceback.extract_tb(error.__traceback__)
+            if Path(frame.filename).resolve().is_relative_to(folder)]
+
+
+def project_traceback(root: Path, error: BaseException) -> str:
+    """*error*'s traceback through the project's own files only, or in full when none of them took part."""
+    frames = project_frames(root, error)
+    if not frames:
+        return "".join(traceback.format_exception(error))
+    shown = traceback.StackSummary.from_list(frames).format()
+    return "".join(["Traceback (most recent call last):\n", *shown, *traceback.format_exception_only(error)])
+
+
 def entry_parts(config: ProjectConfig) -> tuple[str, str]:
     """``(module or notebook, object name)`` of the entry; the object defaults to ``build``."""
     target, _, attribute = config.entry.rpartition(":") if ":" in config.entry else (config.entry, "", "")
@@ -155,21 +181,28 @@ def entry_parts(config: ProjectConfig) -> tuple[str, str]:
 
 
 def load_object(config: ProjectConfig) -> object:
-    """Import the entry module (inside :func:`project_scope`) and return the entry object."""
+    """Import the entry module or notebook (inside :func:`project_scope`) and return the entry object.
+
+    The import shows nothing: ``show()`` and ``explore()`` at the top level are kept from the screen, and a
+    ``Project.build()`` or ``preview()`` there does nothing, so only the page functions the entry names run.
+    """
     target, attribute = entry_parts(config)
     where = f"{config.source}: project.entry {config.entry!r}"
-    if target.endswith(NOTEBOOK_SUFFIX):
-        raise ProjectError(f"{where}: notebooks run through vecscript.tools.project, not import")
+    _IMPORTING.append(config)
     try:
-        module = importlib.import_module(target)
-    except ModuleNotFoundError as error:
-        if error.name != target.partition(".")[0] and error.name != target:
-            raise
-        raise ProjectError(f"{where}: no module {target!r} in {config.root}") from None
+        with quiet():
+            module = _import_entry(config, target, where)
+    finally:
+        _IMPORTING.pop()
     try:
         return getattr(module, attribute)
     except AttributeError:
-        raise ProjectError(f"{where}: {Path(module.__file__ or target).name} has no {attribute!r}") from None
+        file = Path(getattr(module, "__file__", None) or target).name
+        found = sorted(name for name, value in vars(module).items()
+                       if callable(value) and not name.startswith("_") and getattr(value, "__module__", None) == module.__name__)
+        suggestion = (suggest(attribute, found, n=1) or (f"; it defines {', '.join(found)}" if found else
+                      f"; define def {attribute}(doc): ... in it"))
+        raise ProjectError(f"{where}: {file} has no {attribute!r}{suggestion}") from None
 
 
 def items_of(config: ProjectConfig, value: object) -> list[Item]:
@@ -201,7 +234,8 @@ def resolve_theme(config: ProjectConfig, value: str, where: str) -> Theme:
         try:
             return Theme.open(path)
         except ValueError as error:
-            raise ProjectError(f"{path}: {error}") from None
+            message = str(error)
+            raise ProjectError(message if message.startswith(str(path)) else f"{path}: {message}") from None
     try:
         return themes.get(value)
     except KeyError as error:
@@ -222,3 +256,17 @@ def register_fonts(config: ProjectConfig) -> list[str]:
         return []
     _FONTS.add(key)
     return FONTS(files, replace=True)
+
+
+def _import_entry(config: ProjectConfig, target: str, where: str) -> object:
+    """The entry module: imported from the project folder, or a notebook's code cells run as one."""
+    if target.endswith(NOTEBOOK_SUFFIX):
+        return notebook_module(config, config.root / target)
+    try:
+        return importlib.import_module(target)
+    except ModuleNotFoundError as error:
+        if error.name != target.partition(".")[0] and error.name != target:
+            raise
+        modules = sorted(path.stem for path in config.root.glob("*.py"))
+        suggestion = suggest(target, modules, n=1) or f"; create {target.replace('.', '/')}.py there"
+        raise ProjectError(f"{where}: no module {target!r} in {config.root}{suggestion}") from None

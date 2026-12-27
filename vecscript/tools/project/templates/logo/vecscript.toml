@@ -1,4 +1,4 @@
-# The project: `vecscript build` writes every output below into output/, `vecscript preview` shows them live.
+# Project settings. `vecscript build` writes the [outputs] into output/; `vecscript preview` shows them live.
 [project]
 name = "{{ project_name }}"
 entry = "main:logo"       # module:function that draws the logo
@@ -12,5 +12,5 @@ ico = { sizes = [16, 32, 48] }              # the favicon: several sizes in one 
 icns = { sizes = [16, 32, 128, 256, 512] }  # the macOS app icon
 webmanifest = { short_name = "{{ project_name }}" }   # any manifest key: name, start_url, display, ...
 
-# `vecscript preview` settings go in a [preview] table: see the projects guide,
+# Live preview settings (background, layout, port...) go in a [preview] table: see the projects guide,
 # https://wzjoriv.github.io/vecscript/stable/guides/projects.html

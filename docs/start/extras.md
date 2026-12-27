@@ -205,7 +205,7 @@ with micropip). Extras marked **Not in Pyodide** need something the browser cann
   :::
   ::::
 
-- **notebook**: projects whose drawing is a notebook (`vecscript new --notebook`), run through nbclient and ipykernel ({doc}`../guides/projects`).
+- **notebook**: a kernel for projects whose drawing is a notebook (`vecscript new --notebook`); `vecscript build` reads the notebook without it ({doc}`../guides/projects`).
   **Not in Pyodide**: it starts a kernel as a separate process.
 
   ::::{tab-set}

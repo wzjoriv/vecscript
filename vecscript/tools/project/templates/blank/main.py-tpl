@@ -1,7 +1,7 @@
 """# {{ project_name }}
 
-The drawing. `vecscript build` creates a document with the size and theme from `vecscript.toml`, hands it
-to `build`, and writes every output listed there.
+The drawing. `vecscript build` makes a page with the size and theme from `vecscript.toml`, calls
+`build(doc)` to draw on it, and writes the files listed there. `vecscript preview` redraws it on every save.
 """
 
 # %%
@@ -13,10 +13,10 @@ import vecscript as vs
 MARGIN = 56
 
 # %% [markdown]
-# `build` only arranges pieces, each placed from another one: the background is the page, so its corners
-# and center place the rest. Colors come from theme roles (`theme.toml`), the title from a component, and
-# the star's halo is the star grown by an offset, less the star grown a little: a ring that follows its
-# points. The star moves with this project's own `my_rise` animation.
+# `build` places each piece from another one: the background covers the page, the title sits at its top
+# left corner and the star at its center. Colors come from roles in `theme.toml`, the title from
+# `components/`, and the star's float from `animations/`. The ring around the star is the star grown by
+# 26 minus the star grown by 14.
 
 # %%
 def build(doc: vs.Document) -> None:

@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 
 from ..._internal import _platform
+from ..._internal._pictured import REDIRECT
 from ...document import Document
 from ._constants import DEBOUNCE_SECONDS, HEADLESS_NOTE, RENDER_CACHE
 from ._control import Control
@@ -343,9 +344,15 @@ class Interactive:
 def default_backend(backend: Backend | None, delay: float) -> tuple[Backend, float]:
     """*backend* and *delay*, or without a backend: ipywidgets in a notebook, else the live browser tab.
 
+    While pictures are redirected (``vecscript run``, or a project being built), a recorder that shows nothing.
+
     A backend whose inputs wait to settle themselves (``debounced = True``, as the browser page's) redraws at once.
     """
-    if backend is None and not _platform.in_notebook():
+    if backend is None and REDIRECT.get() is not None:
+        from ._recorder import Recorder
+
+        backend = Recorder()
+    elif backend is None and not _platform.in_notebook():
         if _platform.has_display():
             from ..show import tab
 
